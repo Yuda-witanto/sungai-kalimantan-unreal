@@ -2,59 +2,72 @@
   {
     "id": "bubu_rotan",
     "name": "Bubu Rotan",
-    "ingredients": {
-      "Rotan": 6,
-      "DaunNipah": 2
-    },
+    "ingredients": {"Rotan": 6, "DaunNipah": 2},
+    "output": {"item": "BubuRotan", "count": 1},
     "seconds": 120,
     "level": 1
   },
   {
     "id": "bubu_kawat",
     "name": "Bubu Kawat",
-    "ingredients": {
-      "Kawat": 4,
-      "Bambu": 2
-    },
+    "ingredients": {"Kawat": 4, "Bambu": 2},
+    "output": {"item": "BubuKawat", "count": 1},
     "seconds": 90,
     "level": 3
   },
   {
     "id": "jala_kecil",
     "name": "Jala Kecil",
-    "ingredients": {
-      "KainJala": 3,
-      "SeratNilon": 4
-    },
+    "ingredients": {"KainJala": 3, "SeratNilon": 4},
+    "output": {"item": "JalaKecil", "count": 1},
     "seconds": 180,
     "level": 2
   },
   {
     "id": "pancing_bambu",
     "name": "Pancing Bambu",
-    "ingredients": {
-      "Bambu": 2,
-      "SeratNilon": 1
-    },
+    "ingredients": {"Bambu": 2, "SeratNilon": 1},
+    "output": {"item": "PancingBambu", "count": 1},
     "seconds": 60,
     "level": 1
   },
   {
     "id": "umpan_cacing",
     "name": "Umpan Cacing",
-    "ingredients": {
-      "UmpanCacing": 5
-    },
+    "ingredients": {"UmpanCacing": 5},
+    "output": {"item": "UmpanCacing", "count": 10},
     "seconds": 10,
     "level": 1
   },
   {
+    "id": "umpan_udang",
+    "name": "Umpan Udang Kecil",
+    "ingredients": {"UmpanUdangKecil": 3, "DaunNipah": 1},
+    "output": {"item": "UmpanUdangKecil", "count": 8},
+    "seconds": 20,
+    "level": 1
+  },
+  {
+    "id": "bekal_nelayan",
+    "name": "Bekal Nelayan",
+    "ingredients": {"IkanAsap": 1, "DaunNipah": 1},
+    "output": {"item": "BekalNelayan", "count": 1},
+    "seconds": 30,
+    "level": 1
+  },
+  {
+    "id": "perbaikan_perahu",
+    "name": "Perbaikan Perahu",
+    "ingredients": {"KayuUlin": 2, "Resin": 1},
+    "output": {"item": "KitPerbaikanPerahu", "count": 1},
+    "seconds": 90,
+    "level": 2
+  },
+  {
     "id": "perangkap_kepiting",
     "name": "Perangkap Kepiting Bakau",
-    "ingredients": {
-      "Kawat": 3,
-      "KayuUlin": 2
-    },
+    "ingredients": {"Kawat": 3, "KayuUlin": 2},
+    "output": {"item": "PerangkapKepiting", "count": 1},
     "seconds": 150,
     "level": 4
   }

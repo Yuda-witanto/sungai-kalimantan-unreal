@@ -28,6 +28,11 @@ const FRuntimeDocumentSpec DocumentSpecs[] = {
 	{TEXT("visuals"), TEXT("visual_profiles.json"), nullptr},
 	{TEXT("audio"), TEXT("audio_events.json"), nullptr},
 	{TEXT("tutorial"), TEXT("tutorial.json"), nullptr}
+	,{TEXT("crafting"), TEXT("crafting_recipes.json"), nullptr}
+	,{TEXT("upgrades"), TEXT("tool_shop_upgrades.json"), TEXT("upgrades")}
+	,{TEXT("fishing_spots"), TEXT("fishing_spots.json"), TEXT("spots")}
+	,{TEXT("conservation"), TEXT("river_conservation.json"), TEXT("regions")}
+	,{TEXT("needs"), TEXT("player_needs.json"), nullptr}
 };
 }
 
@@ -84,6 +89,12 @@ void USKRuntimeDataSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Records = nullptr;
 			bValidSchema = Root->TryGetArray(Records) && Records && Records->Num() > 0;
+		}
+		else if(FCString::Stricmp(Spec.Id,TEXT("needs"))==0)
+		{
+			const TSharedPtr<FJsonObject> Object=Root->AsObject();
+			bool bEnabled=false;
+			bValidSchema=Object.IsValid()&&Object->TryGetBoolField(TEXT("enabled"),bEnabled);
 		}
 		if (!bValidSchema)
 		{

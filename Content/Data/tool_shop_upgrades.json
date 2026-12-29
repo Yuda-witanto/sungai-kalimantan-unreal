@@ -1,14 +1,11 @@
 {
-  "items": [
-    "PancingBambu",
-    "PancingKarbon",
-    "JalaNilon",
-    "BubuRotan",
-    "BubuKawat",
-    "PerangkapKepiting",
-    "MesinKlotok",
-    "LampuKepala",
-    "KotakEs"
-  ],
-  "max_level": 5
+  "max_level": 5,
+  "upgrades": [
+    {"id": "Lambung", "base_cost": 50000, "prerequisite": null, "speed": 0.0, "current_resistance": 0.04, "capacity_kg": 20.0, "durability": 0.10, "fuel_efficiency": 0.0, "light": 0.0, "net_capacity": 0},
+    {"id": "Mesin", "base_cost": 75000, "prerequisite": null, "speed": 0.05, "current_resistance": 0.0, "capacity_kg": 0.0, "durability": 0.0, "fuel_efficiency": 0.04, "light": 0.0, "net_capacity": 0},
+    {"id": "Dayung", "base_cost": 30000, "prerequisite": null, "speed": 0.025, "current_resistance": 0.02, "capacity_kg": 0.0, "durability": 0.0, "fuel_efficiency": 0.0, "light": 0.0, "net_capacity": 0},
+    {"id": "Kapasitas", "base_cost": 45000, "prerequisite": null, "speed": 0.0, "current_resistance": 0.0, "capacity_kg": 25.0, "durability": 0.0, "fuel_efficiency": 0.0, "light": 0.0, "net_capacity": 0},
+    {"id": "Lampu", "base_cost": 35000, "prerequisite": null, "speed": 0.0, "current_resistance": 0.0, "capacity_kg": 0.0, "durability": 0.0, "fuel_efficiency": 0.0, "light": 1.0, "net_capacity": 0},
+    {"id": "Jaring", "base_cost": 60000, "prerequisite": null, "speed": 0.0, "current_resistance": 0.0, "capacity_kg": 0.0, "durability": 0.0, "fuel_efficiency": 0.0, "light": 0.0, "net_capacity": 1}
+  ]
 }

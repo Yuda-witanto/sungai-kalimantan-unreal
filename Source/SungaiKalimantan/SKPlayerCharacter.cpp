@@ -25,6 +25,8 @@
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "SKDayWeatherManager.h"
 #include "SKMinimapComponent.h"
+#include "SKCraftingComponent.h"
+#include "SKCharacterStatsComponent.h"
 #include "EngineUtils.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -78,6 +80,8 @@ ASKPlayerCharacter::ASKPlayerCharacter()
     LocalizationAccessibility = CreateDefaultSubobject<USKLocalizationAccessibilityComponent>(TEXT("LocalizationAccessibility"));
     SaveIntegrity = CreateDefaultSubobject<USKSaveIntegrityComponent>(TEXT("SaveIntegrity"));
     Minimap = CreateDefaultSubobject<USKMinimapComponent>(TEXT("Minimap"));
+    Crafting = CreateDefaultSubobject<USKCraftingComponent>(TEXT("Crafting"));
+    CharacterStats = CreateDefaultSubobject<USKCharacterStatsComponent>(TEXT("CharacterStats"));
 }
 
 void ASKPlayerCharacter::BeginPlay()
@@ -96,6 +100,19 @@ void ASKPlayerCharacter::BeginPlay()
                     if (!GraphicsSettings->LoadProfilesJson(VisualProfiles))
                     {
                         UE_LOG(LogTemp, Warning, TEXT("SK visual profiles invalid; using C++ defaults"));
+                    }
+                    if(UGameInstance* GameInstance=GetGameInstance())
+                    {
+                        if(const USKRuntimeDataSubsystem* RuntimeData=GameInstance->GetSubsystem<USKRuntimeDataSubsystem>())
+                        {
+                            FString Json;
+                            if(Crafting&&RuntimeData->GetDocument(TEXT("crafting"),Json)&&!Crafting->LoadRecipesJson(Json))
+                                UE_LOG(LogTemp,Warning,TEXT("SK crafting recipes invalid; crafting stays unavailable"));
+                            if(ToolShop&&RuntimeData->GetDocument(TEXT("upgrades"),Json)&&!ToolShop->LoadUpgradeDataJson(Json))
+                                UE_LOG(LogTemp,Warning,TEXT("SK boat upgrades invalid; C++ defaults remain active"));
+                            if(CharacterStats&&RuntimeData->GetDocument(TEXT("needs"),Json)&&!CharacterStats->LoadNeedsJson(Json))
+                                UE_LOG(LogTemp,Warning,TEXT("SK player needs invalid; C++ defaults remain active"));
+                        }
                     }
                 }
             }

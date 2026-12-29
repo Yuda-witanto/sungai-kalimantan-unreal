@@ -152,5 +152,16 @@
     "rodWeight": 0,
     "netWeight": 0,
     "trapWeight": 12
+  },
+  {
+    "id": "Tapah",
+    "name": "Ikan Tapah",
+    "category": "ikan",
+    "minWeightKg": 1.0,
+    "maxWeightKg": 8.0,
+    "pricePerKg": 120000,
+    "rodWeight": 2,
+    "netWeight": 0,
+    "trapWeight": 0
   }
 ]
