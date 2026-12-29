@@ -137,7 +137,7 @@ def validate_yaml_files():
     if not isinstance(workflow, dict):
         ERRORS.append(f"{path.relative_to(ROOT)}: workflow must be a mapping")
         return
-    triggers = workflow.get("on")
+    triggers = workflow.get("on", workflow.get(True, workflow.get("true")))
     if not isinstance(triggers, dict) or not {"workflow_dispatch", "push", "pull_request"} <= set(triggers):
         ERRORS.append(f"{path.relative_to(ROOT)}: expected dispatch, push, and pull_request triggers")
     jobs = workflow.get("jobs")
