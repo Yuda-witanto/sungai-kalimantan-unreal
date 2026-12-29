@@ -1,6 +1,7 @@
 #include "SKFishingComponent.h"
 #include "SKBubuTrap.h"
 #include "SKInventoryComponent.h"
+#include "SKCharacterStatsComponent.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -12,6 +13,15 @@ USKFishingComponent::USKFishingComponent()
 void USKFishingComponent::SetTool(ESKTool NewTool)
 {
     if (State == EState::Idle) { CurrentTool = NewTool; }
+}
+
+bool USKFishingComponent::ConsumeOwnerStamina(float Amount) const
+{
+    AActor* Owner = GetOwner();
+    USKCharacterStatsComponent* CharacterStats = Owner
+        ? Owner->FindComponentByClass<USKCharacterStatsComponent>()
+        : nullptr;
+    return !CharacterStats || CharacterStats->ConsumeStamina(Amount);
 }
 
 FVector USKFishingComponent::AimPoint(float Distance) const
@@ -126,6 +136,12 @@ void USKFishingComponent::PrimaryAction()
     switch (State)
     {
     case EState::Bite:
+        if (!ConsumeOwnerStamina(ReelStaminaCost))
+        {
+            State = EState::Idle;
+            OnEscaped.Broadcast(PendingCatch);
+            return;
+        }
         State = EState::Reeling;
         ReelPosition = 0.f;
         ReelDirection = 1.f;
@@ -157,7 +173,8 @@ void USKFishingComponent::PrimaryAction()
                 }
                 TArray<FSKCatchResult> Loot = Trap->Collect(SpeciesTable);
                 if (Loot.IsEmpty()) { return; }
-                for (const FSKCatchResult& C : Loot) { Inv->AddCatch(C); }
+                if (!Inv->AddCatches(Loot)) { return; }
+                Trap->MarkCollected();
                 OnCaught.Broadcast(Loot);
                 ActiveTraps.Remove(TrapPtr);
                 return;
@@ -171,11 +188,13 @@ void USKFishingComponent::PrimaryAction()
 
     if (CurrentTool == ESKTool::Pancing)
     {
+        if (!ConsumeOwnerStamina(RodActionStaminaCost)) { return; }
         State = EState::Casting;
         StateTimer = 0.6f;
     }
     else if (CurrentTool == ESKTool::Jala)
     {
+        if (!ConsumeOwnerStamina(NetActionStaminaCost)) { return; }
         State = EState::Netting;
         StateTimer = 1.45f;
     }
@@ -187,7 +206,15 @@ void USKFishingComponent::PrimaryAction()
         Params.Owner = GetOwner();
         ASKBubuTrap* Trap = GetWorld()->SpawnActor<ASKBubuTrap>(
             BubuTrapClass, FVector(Target.X, Target.Y, 0.f), FRotator::ZeroRotator, Params);
-        if (Trap) { ActiveTraps.Add(Trap); }
+        if (Trap)
+        {
+            if (!ConsumeOwnerStamina(TrapPlacementStaminaCost))
+            {
+                Trap->Destroy();
+                return;
+            }
+            ActiveTraps.Add(Trap);
+        }
     }
 }
 
@@ -207,7 +234,7 @@ void USKFishingComponent::FinishReeling()
             UE_LOG(LogTemp, Error, TEXT("Cannot store a catch: player has no inventory component."));
             return;
         }
-        Inv->AddCatch(PendingCatch);
+        if (!Inv->AddCatch(PendingCatch)) { return; }
         TArray<FSKCatchResult> Loot; Loot.Add(PendingCatch);
         OnCaught.Broadcast(Loot);
     }
@@ -280,8 +307,8 @@ void USKFishingComponent::TickComponent(float DeltaTime, ELevelTick TickType,
             {
                 FSKCatchResult C = RollCatch(SpeciesTable, ESKTool::Jala);
                 if (C.SpeciesId.IsNone()) { continue; }
+                if (!Inv->AddCatch(C)) { break; }
                 Loot.Add(C);
-                Inv->AddCatch(C);
             }
             if (!Loot.IsEmpty())
             {

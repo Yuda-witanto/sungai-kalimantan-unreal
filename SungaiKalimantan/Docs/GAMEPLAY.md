@@ -16,6 +16,9 @@
 - Cuaca berganti: cerah / mendung / hujan. Ikan lebih aktif saat
   fajar, senja, dan hujan (ActivityFactor).
 - Buaya muara berpatroli; bekantan & enggang sebagai fauna ambient.
+- Stamina pulih saat tidak berenang dan tidak kelaparan; aksi alat memakai
+  stamina. Kelaparan turun perlahan dan mencegah pemulihan stamina saat nol.
+  Atur `SetSwimming` dari overlap volume sungai agar renang menguras stamina.
 
 ## Ekonomi & target
 - Tiap tangkapan punya berat (kg) & nilai Rupiah (harga/kg per spesies,
@@ -25,6 +28,11 @@
 - Quest desa diterima melalui NPC, melacak tangkapan spesies tertentu, dan
   memberi Rupiah otomatis saat jumlah target terpenuhi. Maksimal tiga quest
   aktif; progres dan quest yang selesai ikut tersimpan.
+- Setiap tangkapan yang berhasil memberi XP. Ambang XP kumulatif mengikuti
+  `progression.json` (100, 400, 900, 1600, 2500); naik level menambah kapasitas
+  bawaan 2 kg. Inventaris menolak hasil yang melampaui kapasitas dan menjaga
+  tangkapan bubu tetap utuh sampai bisa diangkat.
 - Progres tersimpan lokal di perangkat: posisi pemain, isi keranjang, dan
-  uang. Panggil `SaveProgress` dari tombol Simpan/jeda di Blueprint; progres
-  dimuat otomatis saat karakter mulai. Belum ada sinkronisasi cloud.
+  uang, quest, dan stats nelayan. Panggil `SaveProgress` dari tombol
+  Simpan/jeda di Blueprint; progres dimuat otomatis saat karakter mulai.
+  Belum ada sinkronisasi cloud.

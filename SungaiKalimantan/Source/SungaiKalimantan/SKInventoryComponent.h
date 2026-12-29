@@ -15,7 +15,13 @@ public:
     USKInventoryComponent();
 
     UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
-    void AddCatch(const FSKCatchResult& Catch);
+    bool AddCatch(const FSKCatchResult& Catch);
+
+    UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
+    bool AddCatches(const TArray<FSKCatchResult>& NewCatches);
+
+    UFUNCTION(BlueprintPure, Category = "SungaiKalimantan")
+    bool CanAddCatches(const TArray<FSKCatchResult>& NewCatches) const;
 
     /** Jual semua isi keranjang (panggil saat pemain di dermaga). Mengembalikan total Rupiah. */
     UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
@@ -23,6 +29,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "SungaiKalimantan")
     int32 GetTotalValue() const;
+
+    UFUNCTION(BlueprintPure, Category = "SungaiKalimantan")
+    float GetTotalWeightKg() const;
 
     UPROPERTY(BlueprintReadOnly, SaveGame, Category = "SungaiKalimantan")
     TArray<FSKCatchResult> Catches;
@@ -33,4 +42,8 @@ public:
     DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCatchAdded, const FSKCatchResult&, Catch);
     UPROPERTY(BlueprintAssignable, Category = "SungaiKalimantan")
     FOnCatchAdded OnCatchAdded;
+
+    DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCarryCapacityReached);
+    UPROPERTY(BlueprintAssignable, Category = "SungaiKalimantan")
+    FOnCarryCapacityReached OnCarryCapacityReached;
 };

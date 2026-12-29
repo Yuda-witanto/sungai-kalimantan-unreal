@@ -9,12 +9,12 @@ UENUM(BlueprintType) enum class ESKNPCRole:uint8{Pengepul,PembuatAlat,NelayanTua
 UENUM(BlueprintType) enum class ESKMaterial:uint8{Rotan,Bambu,KayuUlin,SeratNilon,Kawat,KainJala,UmpanCacing,UmpanUdangKecil,DaunNipah,Resin};
 UENUM(BlueprintType) enum class ESKAudioEvent:uint8{AmbienceHutanSiang,AmbienceHutanMalam,SungaiArus,HujanDaun,BurungEnggang,BurungRangkong,KatakRawa,JangkrikMalam,PerahuKlotok,JalaTebar,JalaTarik,BubuPasang,BubuAngkat,PancingLempar,IkanSambar,KepitingCapit,UdangLompat,PasarPagi,DialogDesa,PetirJauh};
 USTRUCT(BlueprintType) struct FSKCharacterStats{GENERATED_BODY()
- UPROPERTY(EditAnywhere,BlueprintReadWrite)float Stamina=100.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)float Hunger=100.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)float SwimSpeed=220.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)float CarryCapacityKg=25.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)int32 Level=1;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)int32 Experience=0;};
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame)float Stamina=100.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame)float Hunger=100.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame)float SwimSpeed=220.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame)float CarryCapacityKg=25.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame)int32 Level=1;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame)int32 Experience=0;};
 USTRUCT(BlueprintType) struct FSKProgressionRow:public FTableRowBase{GENERATED_BODY()
  UPROPERTY(EditAnywhere,BlueprintReadWrite)FText Title;
  UPROPERTY(EditAnywhere,BlueprintReadWrite)int32 RequiredXP=0;

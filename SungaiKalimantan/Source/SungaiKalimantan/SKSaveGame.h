@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
 #include "SKTypesExtra.h"
+#include "SKTypesStage3.h"
 #include "SKSaveGame.generated.h"
 
 /** Persistent player data stored in the platform's local save slot. */
@@ -31,6 +32,9 @@ public:
 
     UPROPERTY(SaveGame, BlueprintReadWrite, Category = "SungaiKalimantan")
     TArray<FName> CompletedQuestIds;
+
+    UPROPERTY(SaveGame, BlueprintReadWrite, Category = "SungaiKalimantan")
+    FSKCharacterStats CharacterStats;
 
     UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
     void ActivateSystem();

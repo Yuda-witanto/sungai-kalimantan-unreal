@@ -43,8 +43,9 @@ jobs:
                       name = path.as_posix()
                       assert archive.read(name) == path.read_bytes(), name
           PY
-      - name: Check Unreal project and fishing automation test
+      - name: Check Unreal project and automation tests
         run: |
           test -f SungaiKalimantan/SungaiKalimantan.uproject
           grep -q '5.4' SungaiKalimantan/SungaiKalimantan.uproject
           test -f SungaiKalimantan/Source/SungaiKalimantan/Tests/SKFishingComponentTests.cpp
+          test -f SungaiKalimantan/Source/SungaiKalimantan/Tests/SKCharacterStatsTests.cpp

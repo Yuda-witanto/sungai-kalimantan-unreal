@@ -42,5 +42,11 @@ Karakter/stamina/progresi, UI sentuh, minimap, NPC desa, pasar, crafting alat, d
 ## Penyimpanan progres
 Karakter menyediakan fungsi Blueprint `SaveProgress` dan `LoadProgress`.
 `SaveProgress` menyimpan posisi, hasil tangkapan, dan uang ke save slot lokal
-Android; data otomatis dimuat saat karakter mulai. Hubungkan fungsi simpan ke
-tombol jeda/simpan di Blueprint. Sistem tidak mengunggah data pemain.
+Android bersama quest dan stats; data otomatis dimuat saat karakter mulai.
+Hubungkan fungsi simpan ke tombol jeda/simpan di Blueprint. Sistem tidak
+mengunggah data pemain.
+
+Stats nelayan juga tersimpan: stamina dan lapar memengaruhi aktivitas,
+tangkapan memberi XP, level menaikkan kapasitas bawaan, dan inventaris menolak
+muatan yang melebihi batas. Hubungkan event volume sungai ke `SetSwimming`
+agar konsumsi stamina renang aktif.

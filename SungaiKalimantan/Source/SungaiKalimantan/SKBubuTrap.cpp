@@ -26,20 +26,30 @@ void ASKBubuTrap::Tick(float DeltaSeconds)
 
 TArray<FSKCatchResult> ASKBubuTrap::Collect(UDataTable* SpeciesTable)
 {
-    TArray<FSKCatchResult> Results;
-    if (!bMature) { return Results; }
-    const int32 Count = FMath::RandRange(1, 3);
-    for (int32 i = 0; i < Count; ++i)
+    if (!bMature)
     {
-        FSKCatchResult Catch = USKFishingComponent::RollCatch(SpeciesTable, ESKTool::Bubu);
-        if (!Catch.SpeciesId.IsNone())
-        {
-            Results.Add(Catch);
-        }
+        return {};
     }
-    if (!Results.IsEmpty())
+    if (!bLootRolled)
+    {
+        const int32 Count = FMath::RandRange(1, 3);
+        for (int32 i = 0; i < Count; ++i)
+        {
+            FSKCatchResult Catch = USKFishingComponent::RollCatch(SpeciesTable, ESKTool::Bubu);
+            if (!Catch.SpeciesId.IsNone())
+            {
+                PendingLoot.Add(Catch);
+            }
+        }
+        bLootRolled = !PendingLoot.IsEmpty();
+    }
+    return PendingLoot;
+}
+
+void ASKBubuTrap::MarkCollected()
+{
+    if (bMature && bLootRolled && !PendingLoot.IsEmpty())
     {
         Destroy();
     }
-    return Results;
 }

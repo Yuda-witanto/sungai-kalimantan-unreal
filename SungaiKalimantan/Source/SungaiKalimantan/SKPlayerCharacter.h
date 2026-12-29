@@ -9,6 +9,7 @@ class UCameraComponent;
 class USKFishingComponent;
 class USKInventoryComponent;
 class USKQuestComponent;
+class USKCharacterStatsComponent;
 class USKSaveGame;
 class UInputMappingContext;
 class UInputAction;
@@ -50,6 +51,9 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SungaiKalimantan")
     TObjectPtr<USKQuestComponent> Quests;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SungaiKalimantan")
+    TObjectPtr<USKCharacterStatsComponent> CharacterStats;
 
     // Enhanced Input (diisi di BP_PlayerCharacter)
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")

@@ -22,9 +22,12 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "SungaiKalimantan")
     bool bMature = false;
 
-    /** Ambil isi bubu (1-3 tangkapan kategori udang/kepiting/ikan rawa). */
+    /** Ambil isi bubu; hasil tertahan sampai MarkCollected berhasil dipanggil. */
     UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
     TArray<FSKCatchResult> Collect(UDataTable* SpeciesTable);
+
+    UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
+    void MarkCollected();
 
     DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTrapMature);
     UPROPERTY(BlueprintAssignable, Category = "SungaiKalimantan")
@@ -39,4 +42,6 @@ protected:
 
 private:
     float Elapsed = 0.f;
+    bool bLootRolled = false;
+    TArray<FSKCatchResult> PendingLoot;
 };

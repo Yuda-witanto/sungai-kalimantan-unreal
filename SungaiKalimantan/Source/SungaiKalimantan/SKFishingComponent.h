@@ -6,6 +6,7 @@
 #include "SKFishingComponent.generated.h"
 
 class ASKBubuTrap;
+class USKCharacterStatsComponent;
 
 /** State machine mancing / menjala / memasang bubu.
  *  Alur pancing: Idle -> Casting -> Waiting -> Bite (jendela reaksi) -> Reeling (minigame jarum) -> Idle.
@@ -28,6 +29,18 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SungaiKalimantan")
     int32 MaxTraps = 3;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SungaiKalimantan|Stamina")
+    float RodActionStaminaCost = 2.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SungaiKalimantan|Stamina")
+    float ReelStaminaCost = 1.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SungaiKalimantan|Stamina")
+    float NetActionStaminaCost = 5.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SungaiKalimantan|Stamina")
+    float TrapPlacementStaminaCost = 3.f;
 
     UPROPERTY(BlueprintReadOnly, Category = "SungaiKalimantan")
     ESKTool CurrentTool = ESKTool::Pancing;
@@ -68,5 +81,6 @@ private:
 
     FVector AimPoint(float Distance) const;
     bool IsWaterAt(const FVector& Point) const;
+    bool ConsumeOwnerStamina(float Amount) const;
     void FinishReeling();
 };
