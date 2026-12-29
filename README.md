@@ -237,3 +237,16 @@ Icon dan splash prosedural masih berupa SVG sumber di `Docs/Assets/`. Itu
 bukan aset Android yang telah diimpor atau dibundel; tidak ada `.png`, `.umap`,
 APK, atau biner lain yang dibuat/di-commit oleh tahap ini. Build Unreal/APK
 belum dijalankan di lingkungan tanpa UE 5.5, Android SDK/NDK, dan JDK.
+
+## Tahap 18 — cerita, event dunia, dan ending
+
+`Content/Data/story_world.json` mendefinisikan cerita tiga babak, pilihan
+berdampak, event sungai berjadwal/pemicu deterministik, ending bercabang,
+epilog, jurnal, galeri kenangan, dan state New Game+. Komponen C++
+`USKStoryWorldComponent` menyediakan API untuk wiring UI/event dan menyimpan
+state ke save v12 dengan checksum; save v1–v11 tetap dapat dimuat dengan
+progres cerita baru diinisialisasi. Validasi memeriksa graph cerita, event,
+ending, dan localization ID/EN. Detail dan batas integrasi ada di
+[`Docs/TAHAP18_CERITA_EVENT_ENDING.md`](Docs/TAHAP18_CERITA_EVENT_ENDING.md).
+Editor UE 5.5, peta/Blueprint, playtest, dan APK tetap perlu diverifikasi
+terpisah; tidak ada klaim build berhasil.

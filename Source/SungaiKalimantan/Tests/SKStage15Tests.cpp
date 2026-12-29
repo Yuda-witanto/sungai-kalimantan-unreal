@@ -112,8 +112,8 @@ bool FSKStage15FishingTouchTest::RunTest(const FString&)
  TestFalse(TEXT("mistimed touch does not hook"),Fishing->HookAtTiming(0.1f));
  TestEqual(TEXT("failed timing keeps bite available"),static_cast<uint8>(Fishing->Phase),static_cast<uint8>(ESKFishingPhase::Bite));
  TestTrue(TEXT("correct touch timing hooks"),Fishing->HookAtTiming(0.5f));
- TestEqual(TEXT("new save schema is v11"),NewObject<USKSaveGame>()->SaveVersion,11);
- TestFalse(TEXT("unsupported future save remains rejected"),USKSaveManagerComponent::IsValidSaveVersion(12));
+ TestEqual(TEXT("new save schema is v12"),NewObject<USKSaveGame>()->SaveVersion,12);
+ TestFalse(TEXT("unsupported future save remains rejected"),USKSaveManagerComponent::IsValidSaveVersion(13));
  return true;
 }
 #endif

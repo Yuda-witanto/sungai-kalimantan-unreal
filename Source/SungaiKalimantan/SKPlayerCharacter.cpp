@@ -8,6 +8,7 @@
 #include "SKSaveManagerComponent.h"
 #include "Animation/SKAnimStateComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
+#include "Narrative/SKStoryWorldComponent.h"
 #include "System/SKTutorialComponent.h"
 #include "System/SKAndroidGraphicsSettings.h"
 #include "System/SKProfilingBudgetComponent.h"
@@ -67,6 +68,7 @@ ASKPlayerCharacter::ASKPlayerCharacter()
     SaveManager = CreateDefaultSubobject<USKSaveManagerComponent>(TEXT("SaveManager"));
     AnimState = CreateDefaultSubobject<USKAnimStateComponent>(TEXT("AnimState"));
     DialogueQuest = CreateDefaultSubobject<USKDialogueQuestComponent>(TEXT("DialogueQuest"));
+    StoryWorld = CreateDefaultSubobject<USKStoryWorldComponent>(TEXT("StoryWorld"));
     Tutorial = CreateDefaultSubobject<USKTutorialComponent>(TEXT("Tutorial"));
     GraphicsSettings = CreateDefaultSubobject<USKAndroidGraphicsSettings>(TEXT("GraphicsSettings"));
     ProfilingBudget = CreateDefaultSubobject<USKProfilingBudgetComponent>(TEXT("ProfilingBudget"));
@@ -139,6 +141,7 @@ void ASKPlayerCharacter::BeginPlay()
 void ASKPlayerCharacter::OnQuestRewardClaimed(FName)
 {
     if(PhotoEncyclopedia) PhotoEncyclopedia->RecordQuestCompleted();
+    if(StoryWorld) StoryWorld->RecordQuestCompleted();
 }
 
 bool ASKPlayerCharacter::EatCraftedMeal()

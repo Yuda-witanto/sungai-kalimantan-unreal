@@ -730,5 +730,212 @@ else:
                   "minimum_hunger_for_activity"):
         nonnegative_number(needs, field, needs_path)
 
+story_path = "Content/Data/story_world.json"
+story = documents.get(story_path)
+story_nodes = story.get("nodes") if isinstance(story, dict) else None
+story_events = story.get("events") if isinstance(story, dict) else None
+story_endings = story.get("endings") if isinstance(story, dict) else None
+story_node_ids = set()
+story_choice_ids = set()
+story_flags = set()
+story_journal_ids = set()
+story_memory_ids = set()
+story_edges = {}
+if not isinstance(story, dict) or story.get("schema_version") != 1:
+    errs.append(f"{story_path}: schema_version 1 and an object are required")
+if not isinstance(story_nodes, list) or not story_nodes:
+    errs.append(f"{story_path}: nodes must be a non-empty array")
+    story_nodes = []
+else:
+    story_node_ids = unique_ids(story_nodes, f"{story_path}.nodes")
+    story_node_by_id = {
+        node["id"].casefold(): node for node in story_nodes
+        if isinstance(node, dict) and isinstance(node.get("id"), str)
+    }
+    chapter_ids = set()
+    terminal_nodes = set()
+    for index, node in enumerate(story_nodes):
+        path = f"{story_path}.nodes[{index}]"
+        if not isinstance(node, dict):
+            errs.append(f"{path}: expected object")
+            continue
+        chapter = node.get("chapter")
+        if not isinstance(chapter, int) or isinstance(chapter, bool) or chapter not in (1, 2, 3):
+            errs.append(f"{path}: chapter must be 1, 2, or 3")
+        else:
+            chapter_ids.add(chapter)
+        for key in ("text_id", "journal_id", "memory_id"):
+            value = node.get(key)
+            if not isinstance(value, str) or not value.strip():
+                errs.append(f"{path}: {key} must be a non-empty localization ID")
+            elif isinstance(localization, dict) and value not in localization.get("id", {}):
+                errs.append(f"{path}: {key} {value} has no ID/EN localization")
+        journal_id = node.get("journal_id")
+        memory_id = node.get("memory_id")
+        if isinstance(journal_id, str):
+            story_journal_ids.add(journal_id.casefold())
+        if isinstance(memory_id, str):
+            story_memory_ids.add(memory_id.casefold())
+        terminal = node.get("terminal")
+        choices = node.get("choices")
+        if not isinstance(terminal, bool) or not isinstance(choices, list):
+            errs.append(f"{path}: terminal must be boolean and choices an array")
+            continue
+        if terminal:
+            terminal_nodes.add(node["id"].casefold())
+            if choices:
+                errs.append(f"{path}: terminal nodes cannot have choices")
+        elif not choices:
+            errs.append(f"{path}: non-terminal nodes require choices")
+        story_edges[node["id"].casefold()] = []
+        for choice_index, choice in enumerate(choices):
+            choice_path = f"{path}.choices[{choice_index}]"
+            if not isinstance(choice, dict):
+                errs.append(f"{choice_path}: expected object")
+                continue
+            choice_id = choice.get("id")
+            if not isinstance(choice_id, str) or not choice_id.strip():
+                errs.append(f"{choice_path}: id must be a non-empty stable ID")
+            elif choice_id.casefold() in story_choice_ids:
+                errs.append(f"{story_path}: duplicate choice id {choice_id}")
+            else:
+                story_choice_ids.add(choice_id.casefold())
+            text_id = choice.get("text_id")
+            if not isinstance(text_id, str) or not text_id.strip() or (
+                isinstance(localization, dict) and text_id not in localization.get("id", {})
+            ):
+                errs.append(f"{choice_path}: text_id must reference an ID/EN localization")
+            next_node = choice.get("next_node")
+            if not isinstance(next_node, str) or not next_node.strip():
+                errs.append(f"{choice_path}: next_node is required to prevent a story softlock")
+            else:
+                next_key = next_node.casefold()
+                story_edges[node["id"].casefold()].append(next_key)
+                target = story_node_by_id.get(next_key)
+                if target is None:
+                    errs.append(f"{choice_path}: unknown next_node {next_node}")
+                elif isinstance(chapter, int) and not isinstance(chapter, bool) and isinstance(target.get("chapter"), int) and (
+                    target["chapter"] < chapter or target["chapter"] > chapter + 1
+                ):
+                    errs.append(f"{choice_path}: story links must stay in the chapter or advance by one")
+            flag = choice.get("flag")
+            if flag is not None:
+                if not isinstance(flag, str) or not flag.strip():
+                    errs.append(f"{choice_path}: flag must be a non-empty stable ID")
+                else:
+                    story_flags.add(flag.casefold())
+            for key, minimum, maximum in (
+                ("reputation_delta", -100, 100), ("conservation_delta", -100, 100),
+                ("economy_delta", -100, 100), ("money_delta", -1000000, 1000000),
+            ):
+                value = choice.get(key, 0)
+                if not isinstance(value, int) or isinstance(value, bool) or not minimum <= value <= maximum:
+                    errs.append(f"{choice_path}: {key} must be an integer in [{minimum}, {maximum}]")
+    if chapter_ids != {1, 2, 3}:
+        errs.append(f"{story_path}: story must include all three chapters")
+    start_node = story.get("start_node") if isinstance(story, dict) else None
+    if not isinstance(start_node, str) or start_node.casefold() not in story_node_ids:
+        errs.append(f"{story_path}: start_node must reference a known node")
+    elif story_node_by_id.get(start_node.casefold(), {}).get("chapter") != 1:
+        errs.append(f"{story_path}: start_node must be in chapter 1")
+    else:
+        visiting = set()
+        resolved = set()
+
+        def visit_story_node(node_id):
+            if node_id in visiting:
+                errs.append(f"{story_path}: story graph contains a cycle at {node_id}")
+                return
+            if node_id in resolved:
+                return
+            visiting.add(node_id)
+            for next_id in story_edges.get(node_id, []):
+                if next_id in story_node_ids:
+                    visit_story_node(next_id)
+            visiting.remove(node_id)
+            resolved.add(node_id)
+
+        visit_story_node(start_node.casefold())
+        if resolved != story_node_ids:
+            errs.append(f"{story_path}: every story node must be reachable from start_node")
+        if not (resolved & terminal_nodes):
+            errs.append(f"{story_path}: at least one reachable terminal node is required")
+
+if not isinstance(story_events, list):
+    errs.append(f"{story_path}: events must be an array")
+else:
+    unique_ids(story_events, f"{story_path}.events")
+    valid_regions = {value.casefold() for value in branch_ids}
+    for index, event in enumerate(story_events):
+        path = f"{story_path}.events[{index}]"
+        if not isinstance(event, dict):
+            errs.append(f"{path}: expected object")
+            continue
+        if not isinstance(event.get("region"), str) or event["region"].casefold() not in valid_regions:
+            errs.append(f"{path}: region must reference a known river branch")
+        for key in ("title_id", "description_id", "journal_id", "memory_id"):
+            value = event.get(key)
+            if not isinstance(value, str) or not value.strip() or (
+                isinstance(localization, dict) and value not in localization.get("id", {})
+            ):
+                errs.append(f"{path}: {key} must reference an ID/EN localization")
+        for key, minimum, maximum in (
+            ("first_day", 1, 2147483647), ("repeat_days", 1, 3650),
+            ("start_minute", 0, 1439), ("duration_minutes", 1, 1440),
+            ("minimum_conservation", -100, 1000),
+        ):
+            default = 0 if key == "minimum_conservation" else None
+            value = event.get(key, default)
+            if value is None or not isinstance(value, int) or isinstance(value, bool) or not minimum <= value <= maximum:
+                errs.append(f"{path}: {key} must be an integer in [{minimum}, {maximum}]")
+        start_minute, duration = event.get("start_minute"), event.get("duration_minutes")
+        if isinstance(start_minute, int) and isinstance(duration, int) and start_minute + duration > 1440:
+            errs.append(f"{path}: scheduled event window must remain within one day")
+        rain = event.get("minimum_rain_01", 0)
+        if isinstance(rain, bool) or not isinstance(rain, (int, float)) or not math.isfinite(rain) or not 0 <= rain <= 1:
+            errs.append(f"{path}: minimum_rain_01 must be in [0, 1]")
+        required_flag = event.get("required_flag")
+        if required_flag is not None and (
+            not isinstance(required_flag, str) or required_flag.casefold() not in story_flags
+        ):
+            errs.append(f"{path}: required_flag must be set by a story choice")
+
+if not isinstance(story_endings, list) or len(story_endings) < 3:
+    errs.append(f"{story_path}: at least three branching endings are required")
+else:
+    ending_ids = unique_ids(story_endings, f"{story_path}.endings")
+    fallback_count = 0
+    priorities = set()
+    for index, ending in enumerate(story_endings):
+        path = f"{story_path}.endings[{index}]"
+        if not isinstance(ending, dict):
+            errs.append(f"{path}: expected object")
+            continue
+        for key in ("title_id", "epilogue_id", "journal_id"):
+            value = ending.get(key)
+            if not isinstance(value, str) or not value.strip() or (
+                isinstance(localization, dict) and value not in localization.get("id", {})
+            ):
+                errs.append(f"{path}: {key} must reference an ID/EN localization")
+        for key, minimum, maximum in (
+            ("minimum_quests", 0, 2147483647), ("minimum_reputation", -100, 100),
+            ("minimum_conservation", -100, 1000), ("minimum_economy", -100, 100),
+            ("priority", -100000, 100000),
+        ):
+            value = ending.get(key, 0)
+            if not isinstance(value, int) or isinstance(value, bool) or not minimum <= value <= maximum:
+                errs.append(f"{path}: {key} must be an integer in [{minimum}, {maximum}]")
+        if ending.get("fallback") is True:
+            fallback_count += 1
+        elif not isinstance(ending.get("fallback"), bool):
+            errs.append(f"{path}: fallback must be boolean")
+        priority = ending.get("priority")
+        if isinstance(priority, int) and not isinstance(priority, bool):
+            if priority in priorities:
+                errs.append(f"{story_path}: ending priorities must be unique for deterministic selection")
+            priorities.add(priority)
+    if fallback_count != 1:
+        errs.append(f"{story_path}: exactly one fallback ending is required to avoid a softlock")
+
 print("ERROR:", errs if errs else "tidak ada")
 sys.exit(1 if errs else 0)
