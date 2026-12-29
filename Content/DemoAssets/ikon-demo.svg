@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="256" viewBox="0 0 768 256">
+<title>Ikon Demo Sungai Kalimantan</title>
+<rect width="768" height="256" fill="#123524"/>
+<g id="perahu"><path d="M20 150 L110 150 L88 185 L42 185Z" fill="#e9c46a"/><path d="M42 150 L65 105 L92 150Z" fill="#b23a48"/><path d="M15 210 q25-15 50 0 t50 0" fill="none" stroke="#2a9d8f" stroke-width="10"/></g>
+<g id="ikan" transform="translate(128 0)"><path d="M15 128 Q60 75 105 128 Q60 180 15 128Z" fill="#2a9d8f"/><path d="M100 128 L125 95 V160Z" fill="#0e7c86"/><circle cx="42" cy="118" r="7" fill="#123524"/></g>
+<g id="mangrove" transform="translate(256 0)"><ellipse cx="64" cy="90" rx="52" ry="42" fill="#2e7d32"/><path d="M64 125 V205 M35 205 L64 160 L95 205" stroke="#8d6e63" stroke-width="11" fill="none"/></g>
+<g id="peta" transform="translate(384 0)"><rect x="18" y="55" width="92" height="130" rx="10" fill="#e9c46a"/><path d="M30 160 Q55 105 78 130 T100 80" fill="none" stroke="#0e7c86" stroke-width="9"/><circle cx="88" cy="92" r="10" fill="#b23a48"/></g>
+<g id="pancing" transform="translate(512 0)"><path d="M25 205 Q70 70 115 55" fill="none" stroke="#e9c46a" stroke-width="10"/><path d="M115 55 V140" stroke="#caf0f8" stroke-width="4"/><circle cx="115" cy="150" r="9" fill="#b23a48"/></g>
+<g id="daun" transform="translate(640 0)"><path d="M64 35 Q120 80 95 155 Q75 210 30 195 Q15 110 64 35Z" fill="#43aa8b"/><path d="M45 190 Q65 115 90 65" fill="none" stroke="#123524" stroke-width="7"/></g>
+</svg>
