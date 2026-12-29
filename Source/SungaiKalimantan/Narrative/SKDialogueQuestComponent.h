@@ -23,6 +23,7 @@ USTRUCT(BlueprintType) struct FSKDialogueQuest{
  GENERATED_BODY()
  UPROPERTY(EditAnywhere,BlueprintReadWrite) FName Id;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) FText Title;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) FText TitleEn;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) FName GiverNpc;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) FName RequiredSpecies;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) int32 RequiredCount=1;
@@ -37,6 +38,11 @@ USTRUCT(BlueprintType) struct FSKDialogueQuest{
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> CompleteLines;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> LowReputationLines;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> HighReputationLines;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> OfferLinesEn;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> ProgressLinesEn;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> CompleteLinesEn;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> LowReputationLinesEn;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> HighReputationLinesEn;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) int32 ReputationThreshold=10;
  UPROPERTY(BlueprintReadOnly) ESKDialogueQuestState State=ESKDialogueQuestState::Available;
  UPROPERTY(BlueprintReadOnly) int32 Progress=0;
@@ -49,6 +55,10 @@ class SUNGAIKALIMANTAN_API USKDialogueQuestComponent:public UActorComponent{
  GENERATED_BODY() public:
  DECLARE_MULTICAST_DELEGATE(FOnQuestChanged);
  FOnQuestChanged OnQuestChanged;
+ DECLARE_MULTICAST_DELEGATE_OneParam(FOnQuestRewardClaimed,FName);
+ FOnQuestRewardClaimed OnQuestRewardClaimed;
+ DECLARE_MULTICAST_DELEGATE_TwoParams(FOnDialogueLine,FName,const FText&);
+ FOnDialogueLine OnDialogueLine;
  USKDialogueQuestComponent();
  virtual void BeginPlay() override;
  UPROPERTY(BlueprintReadOnly) TArray<FSKDialogueQuest> Quests;

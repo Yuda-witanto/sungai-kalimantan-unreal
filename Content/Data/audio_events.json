@@ -2,101 +2,141 @@
   {
     "event": "AmbienceHutanSiang",
     "loop": true,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_AmbienceProcedural",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "AmbienceHutanMalam",
     "loop": true,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_AmbienceProcedural",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "SungaiArus",
     "loop": true,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_RiverFlowProcedural",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "HujanDaun",
     "loop": true,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_RainLayerProcedural",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "BurungEnggang",
     "loop": false,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_WildlifeEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "BurungRangkong",
     "loop": false,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_WildlifeEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "KatakRawa",
     "loop": false,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_WildlifeEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "JangkrikMalam",
     "loop": true,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_AmbienceProcedural",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "PerahuKlotok",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "JalaTebar",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "JalaTarik",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "BubuPasang",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "BubuAngkat",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "PancingLempar",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "IkanSambar",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "KepitingCapit",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "UdangLompat",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "PasarPagi",
     "loop": false,
+    "bus": "SFX",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "DialogDesa",
     "loop": false,
+    "bus": "Dialogue",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   },
   {
     "event": "PetirJauh",
     "loop": false,
+    "bus": "Ambience",
+    "metasound_placeholder": "MSK_OneShotEvent",
     "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
   }
 ]

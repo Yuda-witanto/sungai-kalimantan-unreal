@@ -21,7 +21,12 @@ const FRuntimeDocumentSpec DocumentSpecs[] = {
 	{TEXT("regions"), TEXT("world_branches.json"), TEXT("branches")},
 	{TEXT("quests"), TEXT("dialogue_quests.json"), TEXT("quests")},
 	{TEXT("npcs"), TEXT("npc_village.json"), nullptr},
-	{TEXT("items"), TEXT("market_catalog.json"), TEXT("items")}
+	{TEXT("items"), TEXT("market_catalog.json"), TEXT("items")},
+	{TEXT("localization"), TEXT("localization_id_en.json"), nullptr},
+	{TEXT("minimap"), TEXT("minimap_markers.json"), nullptr},
+	{TEXT("achievements"), TEXT("encyclopedia_achievements.json"), TEXT("achievements")},
+	{TEXT("audio"), TEXT("audio_events.json"), nullptr},
+	{TEXT("tutorial"), TEXT("tutorial.json"), nullptr}
 };
 }
 
@@ -49,6 +54,20 @@ void USKRuntimeDataSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 			const TArray<TSharedPtr<FJsonValue>>* Records = nullptr;
 			bValidSchema = Object.IsValid() && Object->TryGetArrayField(Spec.ArrayKey, Records) &&
 				Records && Records->Num() > 0;
+		}
+		else if (FCString::Stricmp(Spec.Id,TEXT("localization"))==0)
+		{
+			const TSharedPtr<FJsonObject> Object=Root->AsObject();
+			const TSharedPtr<FJsonObject>* Id=nullptr;
+			const TSharedPtr<FJsonObject>* En=nullptr;
+			bValidSchema=Object.IsValid()&&Object->TryGetObjectField(TEXT("id"),Id)&&
+				Object->TryGetObjectField(TEXT("en"),En)&&Id&&En&&Id->IsValid()&&En->IsValid();
+		}
+		else if (FCString::Stricmp(Spec.Id,TEXT("tutorial"))==0)
+		{
+			const TSharedPtr<FJsonObject> Object=Root->AsObject();
+			const TArray<TSharedPtr<FJsonValue>>* Steps=nullptr;
+			bValidSchema=Object.IsValid()&&Object->TryGetArrayField(TEXT("steps"),Steps)&&Steps&&Steps->Num()>0;
 		}
 		else
 		{

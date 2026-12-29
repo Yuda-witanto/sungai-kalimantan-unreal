@@ -56,8 +56,25 @@ for rel in ["Source/SungaiKalimantan/Hydro/SKRiverFlowFieldSubsystem.cpp",
             "Docs/TAHAP10_STABILISASI_GAMEPLAY_SAVE_TEST.md",
             "Docs/TAHAP12_RUNTIME_DATA_PATROL_QUEST_MARKET.md"]:
     if not (root/rel).exists(): errs.append(f"hilang: {rel}")
+for rel in ["Source/SungaiKalimantan/SKHUDWidget.cpp",
+            "Source/SungaiKalimantan/SKMinimapComponent.cpp",
+            "Source/SungaiKalimantan/SKAudioManager.cpp",
+            "Source/SungaiKalimantan/System/SKLocalizationAccessibilityComponent.cpp",
+            "Source/SungaiKalimantan/System/SKPhotoEncyclopediaAchievementComponent.cpp",
+            "Source/SungaiKalimantan/Tests/SKStage13Tests.cpp",
+            "Content/Data/localization_id_en.json",
+            "Content/Data/accessibility.json",
+            "Content/Data/audio_events.json",
+            "Content/Data/encyclopedia_achievements.json",
+            "Content/Data/minimap_markers.json",
+            "Content/Data/tutorial.json",
+            "Docs/TAHAP13_HUD_AUDIO_LOKALISASI_AKSESIBILITAS.md"]:
+    if not (root/rel).exists(): errs.append(f"hilang: {rel}")
 game_ini = (root/"Config/DefaultGame.ini").read_text()
 if '[/Script/UnrealEd.ProjectPackagingSettings]' not in game_ini or 'DirectoriesToAlwaysStageAsUFS=(Path="Data")' not in game_ini:
     errs.append("Config/DefaultGame.ini: runtime Content/Data not staged as UFS")
+engine_ini = (root/"Config/DefaultEngine.ini").read_text()
+if '[/Script/Engine.UserInterfaceSettings]' not in engine_ini or 'DPIScaleRule=ShortestSide' not in engine_ini:
+    errs.append("Config/DefaultEngine.ini: shortest-side DPI scaling is not enabled")
 print("ERROR:", errs if errs else "tidak ada")
 sys.exit(1 if errs else 0)

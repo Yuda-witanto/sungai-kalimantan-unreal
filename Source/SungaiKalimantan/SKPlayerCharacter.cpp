@@ -23,6 +23,7 @@
 #include "System/SKSaveIntegrityComponent.h"
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "SKDayWeatherManager.h"
+#include "SKMinimapComponent.h"
 #include "EngineUtils.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -75,6 +76,7 @@ ASKPlayerCharacter::ASKPlayerCharacter()
     PhotoEncyclopedia = CreateDefaultSubobject<USKPhotoEncyclopediaAchievementComponent>(TEXT("PhotoEncyclopedia"));
     LocalizationAccessibility = CreateDefaultSubobject<USKLocalizationAccessibilityComponent>(TEXT("LocalizationAccessibility"));
     SaveIntegrity = CreateDefaultSubobject<USKSaveIntegrityComponent>(TEXT("SaveIntegrity"));
+    Minimap = CreateDefaultSubobject<USKMinimapComponent>(TEXT("Minimap"));
 }
 
 void ASKPlayerCharacter::BeginPlay()
@@ -83,6 +85,7 @@ void ASKPlayerCharacter::BeginPlay()
     if (Inventory && DialogueQuest)
     {
         Inventory->OnCatchAdded.AddUniqueDynamic(this, &ASKPlayerCharacter::OnCatchAdded);
+        DialogueQuest->OnQuestRewardClaimed.AddUObject(this,&ASKPlayerCharacter::OnQuestRewardClaimed);
     }
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
@@ -92,6 +95,11 @@ void ASKPlayerCharacter::BeginPlay()
             if (MappingContext) { Subsystem->AddMappingContext(MappingContext, 0); }
         }
     }
+}
+
+void ASKPlayerCharacter::OnQuestRewardClaimed(FName)
+{
+    if(PhotoEncyclopedia) PhotoEncyclopedia->RecordQuestCompleted();
 }
 
 void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
@@ -113,6 +121,7 @@ void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
         DialogueQuest->SetEnvironmentalConditions(Rain01, FlowSpeed);
         DialogueQuest->RecordCatch(Catch.SpeciesId);
     }
+    if (PhotoEncyclopedia) { PhotoEncyclopedia->RecordSpeciesCatch(Catch.SpeciesId); }
 }
 
 void ASKPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -132,6 +141,7 @@ void ASKPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 void ASKPlayerCharacter::OnMove(const FInputActionValue& Value)
 {
     const FVector2D Axis = Value.Get<FVector2D>();
+    if(!Axis.IsNearlyZero()&&Tutorial)Tutorial->ReportAction(ESKTutorialStep::Move);
     const FRotator YawRotation(0.f, GetControlRotation().Yaw, 0.f);
     AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X), Axis.Y);
     AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Axis.X);
@@ -140,6 +150,7 @@ void ASKPlayerCharacter::OnMove(const FInputActionValue& Value)
 void ASKPlayerCharacter::OnLook(const FInputActionValue& Value)
 {
     const FVector2D Axis = Value.Get<FVector2D>();
+    if(!Axis.IsNearlyZero()&&Tutorial)Tutorial->ReportAction(ESKTutorialStep::LookRiver);
     AddControllerYawInput(Axis.X);
     AddControllerPitchInput(Axis.Y);
 }
@@ -151,14 +162,27 @@ void ASKPlayerCharacter::OnPrimary()
     switch (Fishing->CurrentTool)
     {
     case ESKTool::Pancing:
-        if (FishingSession->Phase == ESKFishingPhase::Bite) { FishingSession->Hook(); }
-        else if (FishingSession->Phase == ESKFishingPhase::Fight) { FishingSession->SetReelInput(1.f); }
+        if (FishingSession->Phase == ESKFishingPhase::Bite)
+        {
+            if(Tutorial)Tutorial->ReportAction(ESKTutorialStep::WaitBite);
+            if(FishingSession->Hook()&&Tutorial)Tutorial->ReportAction(ESKTutorialStep::HookAndReel);
+        }
+        else if (FishingSession->Phase == ESKFishingPhase::Fight)
+        { FishingSession->SetReelInput(1.f);if(Tutorial)Tutorial->ReportAction(ESKTutorialStep::HookAndReel); }
         else { FishingSession->BeginCast(Target); Tutorial->ReportAction(ESKTutorialStep::Cast); }
         break;
     case ESKTool::Jala: Net->ThrowNetAt(Target, Inventory, 20261230); Tutorial->ReportAction(ESKTutorialStep::ThrowNet); break;
     case ESKTool::Bubu:
-        if (Bubu->CollectNearest(GetActorLocation(), Inventory, 20261230).Num() == 0)
-        { Bubu->PlaceBubuAt(Target); }
+        {
+        const TArray<FSKCatchResult> Collected=Bubu->CollectNearest(GetActorLocation(), Inventory, 20261230);
+        if(Collected.Num()>0)
+        {
+            if(PhotoEncyclopedia)PhotoEncyclopedia->RecordBubuCatch(Collected.Num());
+            if(Tutorial)Tutorial->ReportAction(ESKTutorialStep::CollectBubu);
+        }
+        if (Collected.Num() == 0)
+        { if(Bubu->PlaceBubuAt(Target)&&Tutorial)Tutorial->ReportAction(ESKTutorialStep::PlaceBubu); }
+        }
         break;
     }
 }

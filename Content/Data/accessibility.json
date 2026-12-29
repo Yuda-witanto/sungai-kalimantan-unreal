@@ -6,6 +6,9 @@
   ],
   "high_contrast": true,
   "one_hand": true,
+  "reduce_motion": true,
+  "subtitles": true,
+  "battery_saver": true,
   "vibration": true,
   "colorblind_modes": [
     "protan",

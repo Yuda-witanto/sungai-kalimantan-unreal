@@ -151,3 +151,17 @@ Rincian, perintah validator, automation tests, dan batasan verifikasi UE 5.5:
 `Docs/TAHAP12_RUNTIME_DATA_PATROL_QUEST_MARKET.md`. Validator proyek/data
 dijalankan; C++ automation, compile Editor, dan APK belum dijalankan di
 lingkungan ini.
+
+## Tahap 13 — HUD, audio, lokalisasi, aksesibilitas, dan progres
+
+HUD kini menampilkan waktu/cuaca/arus, region-minimap/kompas, uang/reputasi,
+quest dan prompt di safe zone dengan DPI scaling. String table JSON ID/EN
+memasok UI/tutorial/quest/dialog; preferensi aksesibilitas dan audio tersimpan,
+dan achievement/statistik/claim anti-duplikasi ikut save v10. Data event audio
+menyediakan bus/MetaSound placeholders tanpa aset suara biner. Validator/CI
+mencakup localization, achievement, accessibility, minimap, tutorial dan audio.
+
+Perincian implementasi, hasil validasi yang dapat dijalankan, pemeriksaan UE
+5.5 yang masih harus dilakukan, dan fitur yang sengaja belum diklaim selesai
+ada di `Docs/TAHAP13_HUD_AUDIO_LOKALISASI_AKSESIBILITAS.md`. Belum ada klaim
+compile UE, automation C++, atau APK berhasil.

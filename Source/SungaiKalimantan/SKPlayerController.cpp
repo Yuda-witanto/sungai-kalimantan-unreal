@@ -1,6 +1,7 @@
 #include "SKPlayerController.h"
 #include "SKPlayerCharacter.h"
 #include "SKBoatPawn.h"
+#include "System/SKTutorialComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 bool ASKPlayerController::ToggleBoat(){
@@ -12,4 +13,4 @@ bool ASKPlayerController::ToggleBoat(){
   BoatPawn=World->SpawnActor<ASKBoatPawn>(ASKBoatPawn::StaticClass(),FVector(At.X,At.Y,20.f),CharacterPawn->GetActorRotation());}
  if(!CharacterPawn||!BoatPawn)return false;
  if(bOnBoat){Possess(CharacterPawn);CharacterPawn->SetActorLocation(BoatPawn->GetActorLocation()+FVector(0,0,220));bOnBoat=false;}
- else{Possess(BoatPawn);bOnBoat=true;} return true;}
+ else{Possess(BoatPawn);bOnBoat=true;if(CharacterPawn->Tutorial)CharacterPawn->Tutorial->ReportAction(ESKTutorialStep::DriveKlotok);} return true;}
