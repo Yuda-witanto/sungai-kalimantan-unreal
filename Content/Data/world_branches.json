@@ -26,6 +26,13 @@
       "travel_minutes_from_main": 24
     },
     {
+      "id": "DanauTapah",
+      "axis": "y",
+      "min_cm": 6000,
+      "max_cm": 16000,
+      "travel_minutes_from_main": 28
+    },
+    {
       "id": "RawaGambut",
       "axis": "x",
       "min_cm": 12000,

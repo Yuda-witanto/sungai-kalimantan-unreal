@@ -6,7 +6,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 
 USKCharacterStatsComponent::USKCharacterStatsComponent(){PrimaryComponentTick.bCanEverTick=true;}
-void USKCharacterStatsComponent::AddExperience(int32 XP){Stats.Experience=static_cast<int32>(FMath::Min<int64>(MAX_int32,static_cast<int64>(Stats.Experience)+FMath::Max(0,XP)));while(Stats.Level>0&&Stats.Experience>=XPForNextLevel()){Stats.Experience-=XPForNextLevel();Stats.Level++;Stats.CarryCapacityKg+=2.f;}}
+void USKCharacterStatsComponent::AddExperience(int32 XP){Stats.Level=FMath::Max(Stats.Level,1);Stats.Experience=static_cast<int32>(FMath::Min<int64>(MAX_int32,static_cast<int64>(Stats.Experience)+FMath::Max(0,XP)));while(Stats.Level<MAX_int32&&Stats.Experience>=XPForNextLevel()){Stats.Experience-=XPForNextLevel();Stats.Level++;Stats.CarryCapacityKg=FMath::Min(100000.f,Stats.CarryCapacityKg+2.f);}}
 bool USKCharacterStatsComponent::ConsumeStamina(float A){if(!FMath::IsFinite(A)||A<0.f||Stats.Stamina<A)return false;Stats.Stamina-=A;return true;}
 void USKCharacterStatsComponent::TickSurvival(float D,bool Swim)
 {
@@ -15,7 +15,7 @@ void USKCharacterStatsComponent::TickSurvival(float D,bool Swim)
  const float Regen=bRestingAtDock?DockRestStaminaPerMinute:(Swim?-StaminaLossPerMinuteSwimming:StaminaRegenPerMinute);
  Stats.Stamina=FMath::Clamp(Stats.Stamina+D*Regen/60.f,0.f,100.f);
 }
-int32 USKCharacterStatsComponent::XPForNextLevel() const{return 100*Stats.Level*Stats.Level;}
+int32 USKCharacterStatsComponent::XPForNextLevel() const{return static_cast<int32>(FMath::Min<int64>(MAX_int32,100LL*FMath::Max(Stats.Level,1)*FMath::Max(Stats.Level,1)));}
 
 void USKCharacterStatsComponent::TickComponent(float DeltaSeconds,ELevelTick TickType,FActorComponentTickFunction* ThisTickFunction)
 {

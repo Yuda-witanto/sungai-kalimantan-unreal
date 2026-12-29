@@ -7,6 +7,9 @@
 #include "World/SKSeasonWeatherComponent.h"
 #include "SKDayWeatherManager.h"
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
+#include "World/SKWorldExpansionComponent.h"
+#include "Ecology/SKRiverConservationComponent.h"
+#include "SKCraftingComponent.h"
 #include "Engine/GameInstance.h"
 #include "EngineUtils.h"
 
@@ -118,6 +121,9 @@ void USKMarketComponent::RefreshEnvironmentalConditions()
   if(const UWorld* World=Owner->GetWorld())
    if(const USKRiverFlowFieldSubsystem* Flow=World->GetSubsystem<USKRiverFlowFieldSubsystem>())
     FlowSpeed=Flow->SampleRiver(Owner->GetActorLocation()).FlowVelocityCmPerSec.Size();
+  if(const USKWorldExpansionComponent* Expansion=Owner->FindComponentByClass<USKWorldExpansionComponent>())
+   if(const USKRiverConservationComponent* Conservation=Owner->FindComponentByClass<USKRiverConservationComponent>())
+    ConservationMultiplier=Conservation->FishPriceMultiplier(Expansion->BranchAt(Owner->GetActorLocation()));
  }
  SetEnvironmentalConditions(Rain,FlowSpeed);
 }
@@ -127,14 +133,15 @@ int32 USKMarketComponent::QuoteItem(FName ItemId) const
  const FSKMarketItem* Item=Catalog.Find(ItemId);
  if(!Item||Item->UnitPriceRupiah<0||!IsMarketStateValid())return 0;
  const double Quote=static_cast<double>(Item->UnitPriceRupiah)*FMath::Clamp(BaseMultiplier,0.7f,1.4f)*
-  FMath::Clamp(EnvironmentalMultiplier,0.8f,1.2f);
+  FMath::Clamp(EnvironmentalMultiplier,0.8f,1.2f)*FMath::Clamp(ConservationMultiplier,1.f,1.15f);
  return static_cast<int32>(FMath::Min<double>(FMath::FloorToDouble(Quote+0.5),MAX_int32));
 }
 
 bool USKMarketComponent::IsMarketStateValid() const
 {
  if(!FMath::IsFinite(BaseMultiplier)||BaseMultiplier<0.7f||BaseMultiplier>1.4f||
-    !FMath::IsFinite(EnvironmentalMultiplier)||EnvironmentalMultiplier<0.8f||EnvironmentalMultiplier>1.2f)return false;
+    !FMath::IsFinite(EnvironmentalMultiplier)||EnvironmentalMultiplier<0.8f||EnvironmentalMultiplier>1.2f||
+    !FMath::IsFinite(ConservationMultiplier)||ConservationMultiplier<1.f||ConservationMultiplier>1.15f)return false;
  for(const TPair<FName,float>& Demand:DemandBySpecies)
   if(Demand.Key.IsNone()||!FMath::IsFinite(Demand.Value)||Demand.Value<0.f)return false;
  return true;
@@ -150,8 +157,13 @@ bool USKMarketComponent::BuyItem(FName ItemId,int32 Quantity,USKInventoryCompone
  const int64 Total=static_cast<int64>(Unit)*Quantity;
  const int64 Owned=Inventory->Goods.FindRef(ItemId);
  if(Total>Inventory->MoneyRupiah||Owned<0||Owned+Quantity>MAX_int32)return false;
+ const int64 MaterialValue=StaticEnum<ESKMaterial>()->GetValueByNameString(ItemId.ToString());
+ USKCraftingComponent* Crafting=GetOwner()?GetOwner()->FindComponentByClass<USKCraftingComponent>():nullptr;
+ if(MaterialValue!=INDEX_NONE&&Crafting&&
+    static_cast<int64>(Crafting->Materials.FindRef(static_cast<ESKMaterial>(MaterialValue)))+Quantity>MAX_int32)return false;
  Inventory->MoneyRupiah-=static_cast<int32>(Total);
- Inventory->Goods.Add(ItemId,static_cast<int32>(Owned+Quantity));
+ if(MaterialValue!=INDEX_NONE&&Crafting)Crafting->AddMaterial(static_cast<ESKMaterial>(MaterialValue),Quantity);
+ else Inventory->Goods.Add(ItemId,static_cast<int32>(Owned+Quantity));
  Item->Stock-=Quantity;
  return true;
 }
@@ -178,7 +190,8 @@ int32 USKMarketComponent::QuoteCatch(const FSKCatchResult& C) const{
  const float* Demand=DemandBySpecies.Find(C.SpeciesId);
  const float Multiplier=Demand?*Demand:1.f;
  if(!FMath::IsFinite(Multiplier)||Multiplier<0.f)return 0;
- const double Quote=static_cast<double>(C.ValueRupiah)*BaseMultiplier*EnvironmentalMultiplier*Multiplier;
+ const double Quote=static_cast<double>(C.ValueRupiah)*BaseMultiplier*EnvironmentalMultiplier*
+  ConservationMultiplier*Multiplier;
  const double Rounded=FMath::Min<double>(Quote+0.5,static_cast<double>(MAX_int32));
  return static_cast<int32>(static_cast<int64>(Rounded));
 }

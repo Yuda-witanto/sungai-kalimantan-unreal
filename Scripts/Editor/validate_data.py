@@ -332,6 +332,8 @@ for index, item in enumerate(species):
     if not isinstance(item, dict):
         errs.append(f"{path}: expected object")
         continue
+    if "rare" in item and not isinstance(item["rare"], bool):
+        errs.append(f"{path}: rare must be boolean")
     minimum = nonnegative_number(item, "minWeightKg", path, positive=True)
     maximum = nonnegative_number(item, "maxWeightKg", path, positive=True)
     nonnegative_number(item, "pricePerKg", path)
@@ -487,11 +489,12 @@ while len(resolved) < len(dialogue_ids):
 
 catalog_path = "Content/Data/market_catalog.json"
 catalog = documents.get(catalog_path)
+catalog_item_ids = set()
 if not isinstance(catalog, dict) or not isinstance(catalog.get("items"), list) or not catalog["items"]:
     errs.append(f"{catalog_path}: items must be a non-empty array")
 else:
     catalog_items = catalog["items"]
-    unique_ids(catalog_items, catalog_path)
+    catalog_item_ids = unique_ids(catalog_items, catalog_path)
     for index, item in enumerate(catalog_items):
         path = f"{catalog_path}.items[{index}]"
         if not isinstance(item, dict):
@@ -505,6 +508,7 @@ else:
 
 branches_path = "Content/Data/world_branches.json"
 world = documents.get(branches_path)
+branch_ids = set()
 if not isinstance(world, dict):
     errs.append(f"{branches_path}: expected an object")
 else:
@@ -567,6 +571,7 @@ else:
 recipes_path = "Content/Data/crafting_recipes.json"
 recipes = records(recipes_path)
 unique_ids(recipes, recipes_path)
+recipe_output_ids = set()
 material_header = ROOT / "Source/SungaiKalimantan/SKTypesStage3.h"
 material_match = re.search(r"enum\s+class\s+ESKMaterial\s*:\s*uint8\s*\{([^}]*)\}", material_header.read_text())
 material_ids = {
@@ -583,6 +588,8 @@ for index, recipe in enumerate(recipes):
         continue
     nonnegative_number(recipe, "seconds", path, positive=True)
     nonnegative_number(recipe, "level", path, positive=True)
+    if not isinstance(recipe.get("name"), str) or not recipe["name"].strip():
+        errs.append(f"{path}: name must be a non-empty string")
     ingredients = recipe.get("ingredients")
     if not isinstance(ingredients, dict) or not ingredients:
         errs.append(f"{path}: ingredients must be a non-empty object")
@@ -597,6 +604,8 @@ for index, recipe in enumerate(recipes):
         errs.append(f"{path}: output.item must be a non-empty string")
     elif not isinstance(output.get("count"), int) or isinstance(output.get("count"), bool) or output["count"] <= 0:
         errs.append(f"{path}: output.count must be a positive integer")
+    else:
+        recipe_output_ids.add(output["item"].casefold())
 
 upgrades_path = "Content/Data/tool_shop_upgrades.json"
 upgrades = documents.get(upgrades_path)
@@ -606,6 +615,7 @@ else:
     items = upgrades["upgrades"]
     unique_ids(items, f"{upgrades_path}.upgrades")
     nonnegative_number(upgrades, "max_level", upgrades_path, positive=True)
+    upgrade_ids = {item["id"].casefold() for item in items if isinstance(item, dict) and isinstance(item.get("id"), str)}
     for index, item in enumerate(items):
         path = f"{upgrades_path}.upgrades[{index}]"
         if not isinstance(item, dict):
@@ -614,6 +624,10 @@ else:
         nonnegative_number(item, "base_cost", path, positive=True)
         if item.get("prerequisite") is not None and not isinstance(item.get("prerequisite"), str):
             errs.append(f"{path}: prerequisite must be a string or null")
+        elif isinstance(item.get("prerequisite"), str) and item["prerequisite"].casefold() not in upgrade_ids:
+            errs.append(f"{path}: unknown prerequisite")
+        elif isinstance(item.get("prerequisite"), str) and item["prerequisite"].casefold() == str(item.get("id", "")).casefold():
+            errs.append(f"{path}: item cannot require itself")
         for effect in ("speed", "current_resistance", "capacity_kg", "durability", "fuel_efficiency", "light"):
             nonnegative_number(item, effect, path)
         capacity = item.get("net_capacity")
@@ -686,6 +700,24 @@ else:
             continue
         for field in ("cost", "quality_gain", "reputation"):
             nonnegative_number(action, field, path)
+        cost = action.get("cost", 0)
+        if isinstance(cost, (int, float)) and not isinstance(cost, bool) and cost > 0 and (
+            not isinstance(action.get("item"), str) or not action["item"].strip()
+        ):
+            errs.append(f"{path}: item required when cost is positive")
+        elif isinstance(action.get("item"), str) and action["item"].casefold() not in recipe_output_ids | catalog_item_ids:
+            errs.append(f"{path}: item must be craftable or available in the market")
+quality_effects = conservation.get("quality_effects") if isinstance(conservation, dict) else None
+if not isinstance(quality_effects, dict):
+    errs.append(f"{conservation_path}: quality_effects must be an object")
+else:
+    activity_min = nonnegative_number(quality_effects, "fish_activity_min", conservation_path)
+    activity_max = nonnegative_number(quality_effects, "fish_activity_max", conservation_path)
+    price_bonus = nonnegative_number(quality_effects, "price_bonus_max", conservation_path)
+    if activity_min is not None and activity_max is not None and (activity_min > activity_max or activity_max > 2):
+        errs.append(f"{conservation_path}: fish activity range must be ordered within [0, 2]")
+    if price_bonus is not None and price_bonus > 1:
+        errs.append(f"{conservation_path}: price_bonus_max must be in [0, 1]")
 
 needs_path = "Content/Data/player_needs.json"
 needs = documents.get(needs_path)

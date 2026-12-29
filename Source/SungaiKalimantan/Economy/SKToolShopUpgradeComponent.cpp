@@ -60,7 +60,9 @@ bool USKToolShopUpgradeComponent::LoadUpgradeDataJson(const FString& Json)
      !Item->TryGetNumberField(TEXT("light"),Light)||!Item->TryGetNumberField(TEXT("net_capacity"),Net)||
      !FMath::IsFinite(Speed)||!FMath::IsFinite(Resistance)||!FMath::IsFinite(Capacity)||
      !FMath::IsFinite(Durability)||!FMath::IsFinite(Fuel)||!FMath::IsFinite(Light)||!FMath::IsFinite(Net)||
-     Speed<0||Resistance<0||Capacity<0||Durability<0||Fuel<0||Light<0||Net<0||FMath::FloorToDouble(Net)!=Net)
+     Speed<0||Resistance<0||Capacity<0||Durability<0||Fuel<0||Light<0||Net<0||
+     Speed>MAX_int32||Resistance>MAX_int32||Capacity>MAX_int32||Durability>MAX_int32||
+     Fuel>MAX_int32||Light>MAX_int32||Net>MAX_int32||FMath::FloorToDouble(Net)!=Net)
    return false;
   const TSharedPtr<FJsonValue>* PrerequisiteValue=Item->Values.Find(TEXT("prerequisite"));
   if(!PrerequisiteValue)return false;
@@ -96,7 +98,8 @@ FSKBoatUpgradeEffects USKToolShopUpgradeComponent::BoatEffects() const
   Total.Durability+=Entry.Value.PerLevel.Durability*Level;
   Total.FuelEfficiency+=Entry.Value.PerLevel.FuelEfficiency*Level;
   Total.Light+=Entry.Value.PerLevel.Light*Level;
-  Total.NetCapacity+=Entry.Value.PerLevel.NetCapacity*Level;
+  Total.NetCapacity=static_cast<int32>(FMath::Min<int64>(MAX_int32,
+   static_cast<int64>(Total.NetCapacity)+static_cast<int64>(Entry.Value.PerLevel.NetCapacity)*Level));
  }
  Total.Speed=FMath::Clamp(Total.Speed,0.f,1.f);
  Total.CurrentResistance=FMath::Clamp(Total.CurrentResistance,0.f,1.f);

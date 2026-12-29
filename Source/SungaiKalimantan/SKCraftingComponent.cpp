@@ -3,6 +3,7 @@
 #include "Dom/JsonValue.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "SKInventoryComponent.h"
 
 USKCraftingComponent::USKCraftingComponent()
 {
@@ -11,7 +12,8 @@ USKCraftingComponent::USKCraftingComponent()
 
 void USKCraftingComponent::AddMaterial(ESKMaterial M,int32 C)
 {
- if(C>0)Materials.FindOrAdd(M)=static_cast<int32>(FMath::Min<int64>(MAX_int32,
+ if(C>0&&StaticEnum<ESKMaterial>()->IsValidEnumValue(static_cast<int64>(M)))
+  Materials.FindOrAdd(M)=static_cast<int32>(FMath::Min<int64>(MAX_int32,
   static_cast<int64>(Materials.FindRef(M))+C));
 }
 
@@ -35,6 +37,7 @@ bool USKCraftingComponent::Craft(const FSKRecipeRow& R,int32 L)
 
 bool USKCraftingComponent::LoadRecipesJson(const FString& Json)
 {
+ if(QueueLength()>0)return false;
  TSharedPtr<FJsonValue> Root;
  const TArray<TSharedPtr<FJsonValue>>* Items=nullptr;
  if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root)||!Root.IsValid()||
@@ -77,12 +80,60 @@ bool USKCraftingComponent::QueueRecipe(FName RecipeId,int32 PlayerLevel)
 {
  const FSKCraftingRecipe* Recipe=Recipes.Find(RecipeId);
  if(!Recipe||PlayerLevel<Recipe->RequiredLevel||QueueLength()>=5)return false;
+ int64 ReservedOutput=Recipe->ResultCount;
+ if(!ActiveRecipe.IsNone())
+  if(const FSKCraftingRecipe* Active=Recipes.Find(ActiveRecipe);Active&&Active->ResultItem==Recipe->ResultItem)
+   ReservedOutput+=Active->ResultCount;
+ for(FName Pending:PendingRecipes)
+  if(const FSKCraftingRecipe* Queued=Recipes.Find(Pending);Queued&&Queued->ResultItem==Recipe->ResultItem)
+   ReservedOutput+=Queued->ResultCount;
+ const USKInventoryComponent* Inventory=GetOwner()?GetOwner()->FindComponentByClass<USKInventoryComponent>():nullptr;
+ const int64 ExistingOutput=Inventory?Inventory->Goods.FindRef(Recipe->ResultItem):CraftedItems.FindRef(Recipe->ResultItem);
+ if(ExistingOutput<0||ExistingOutput+ReservedOutput>MAX_int32)return false;
  for(const TPair<ESKMaterial,int32>& Ingredient:Recipe->Ingredients)
   if(Materials.FindRef(Ingredient.Key)<Ingredient.Value)return false;
  for(const TPair<ESKMaterial,int32>& Ingredient:Recipe->Ingredients)
   Materials[Ingredient.Key]-=Ingredient.Value;
  PendingRecipes.Add(RecipeId);
  StartNextRecipe();
+ return true;
+}
+
+bool USKCraftingComponent::ConsumeItem(FName Item,int32 Count)
+{
+ if(USKInventoryComponent* Inventory=GetOwner()?GetOwner()->FindComponentByClass<USKInventoryComponent>():nullptr)
+ {
+  const int32* Have=Inventory->Goods.Find(Item);
+  if(Have&&*Have>=Count&&Count>0)
+  {
+   const int32 Remaining=*Have-Count;
+   if(Remaining==0)Inventory->Goods.Remove(Item);else Inventory->Goods.Add(Item,Remaining);
+   return true;
+  }
+ }
+ const int32* Have=CraftedItems.Find(Item);
+ if(Item.IsNone()||Count<=0||!Have||*Have<Count)return false;
+ CraftedItems[Item]-=Count;
+ return true;
+}
+
+int32 USKCraftingComponent::ItemCount(FName Item) const
+{
+ if(const USKInventoryComponent* Inventory=GetOwner()?GetOwner()->FindComponentByClass<USKInventoryComponent>():nullptr)
+  if(const int32* Count=Inventory->Goods.Find(Item))return *Count;
+ return CraftedItems.FindRef(Item);
+}
+
+bool USKCraftingComponent::ImportMaterialGoods(USKInventoryComponent* Inventory,FName MaterialId,int32 Count)
+{
+ if(!Inventory||MaterialId.IsNone()||Count<=0)return false;
+ const int64 EnumValue=StaticEnum<ESKMaterial>()->GetValueByNameString(MaterialId.ToString());
+ const int32* Goods=Inventory->Goods.Find(MaterialId);
+ if(EnumValue==INDEX_NONE||!Goods||*Goods<Count||
+    static_cast<int64>(Materials.FindRef(static_cast<ESKMaterial>(EnumValue)))+Count>MAX_int32)return false;
+ const int32 Remaining=*Goods-Count;
+ if(Remaining==0)Inventory->Goods.Remove(MaterialId);else Inventory->Goods.Add(MaterialId,Remaining);
+ AddMaterial(static_cast<ESKMaterial>(EnumValue),Count);
  return true;
 }
 
@@ -105,8 +156,13 @@ void USKCraftingComponent::TickComponent(float DeltaTime,ELevelTick TickType,FAc
   CraftSecondsRemaining-=Step;Remaining-=Step;
   if(CraftSecondsRemaining>0.f)break;
   if(const FSKCraftingRecipe* Recipe=Recipes.Find(ActiveRecipe))
-   CraftedItems.FindOrAdd(Recipe->ResultItem)=static_cast<int32>(FMath::Min<int64>(MAX_int32,
-    static_cast<int64>(CraftedItems.FindRef(Recipe->ResultItem))+Recipe->ResultCount));
+  {
+   if(USKInventoryComponent* Inventory=GetOwner()?GetOwner()->FindComponentByClass<USKInventoryComponent>():nullptr)
+    Inventory->Goods.FindOrAdd(Recipe->ResultItem)=static_cast<int32>(FMath::Min<int64>(MAX_int32,
+     static_cast<int64>(Inventory->Goods.FindRef(Recipe->ResultItem))+Recipe->ResultCount));
+   else CraftedItems.FindOrAdd(Recipe->ResultItem)=static_cast<int32>(FMath::Min<int64>(MAX_int32,
+     static_cast<int64>(CraftedItems.FindRef(Recipe->ResultItem))+Recipe->ResultCount));
+  }
   ActiveRecipe=NAME_None;StartNextRecipe();
  }
 }
@@ -125,15 +181,25 @@ void USKCraftingComponent::CancelCrafting()
 bool USKCraftingComponent::RestoreState(const TMap<ESKMaterial,int32>& InMaterials,
  const TMap<FName,int32>& InItems,const TArray<FName>& InQueue,FName InActiveRecipe,float InSecondsRemaining)
 {
+ if(!CanRestoreState(InMaterials,InItems,InQueue,InActiveRecipe,InSecondsRemaining))return false;
+ Materials=InMaterials;CraftedItems=InItems;PendingRecipes=InQueue;
+ ActiveRecipe=InActiveRecipe;CraftSecondsRemaining=InSecondsRemaining;
+ if(ActiveRecipe.IsNone())StartNextRecipe();
+ return true;
+}
+
+bool USKCraftingComponent::CanRestoreState(const TMap<ESKMaterial,int32>& InMaterials,
+ const TMap<FName,int32>& InItems,const TArray<FName>& InQueue,FName InActiveRecipe,float InSecondsRemaining) const
+{
  if(InQueue.Num()>4||(!InActiveRecipe.IsNone()&&!Recipes.Contains(InActiveRecipe))||
     (InActiveRecipe.IsNone()&&InSecondsRemaining!=0.f)||!FMath::IsFinite(InSecondsRemaining)||InSecondsRemaining<0.f)
   return false;
- for(const TPair<ESKMaterial,int32>& Entry:InMaterials)if(Entry.Value<0)return false;
+ for(const TPair<ESKMaterial,int32>& Entry:InMaterials)
+  if(Entry.Value<0||!StaticEnum<ESKMaterial>()->IsValidEnumValue(static_cast<int64>(Entry.Key)))return false;
  for(const TPair<FName,int32>& Entry:InItems)if(Entry.Key.IsNone()||Entry.Value<0)return false;
  for(FName Id:InQueue)if(!Recipes.Contains(Id))return false;
- if(!InActiveRecipe.IsNone()&&InSecondsRemaining>Recipes.FindChecked(InActiveRecipe).CraftSeconds)return false;
- Materials=InMaterials;CraftedItems=InItems;PendingRecipes=InQueue;
- ActiveRecipe=InActiveRecipe;CraftSecondsRemaining=InSecondsRemaining;
+ if(!InActiveRecipe.IsNone()&&
+    (InSecondsRemaining<=0.f||InSecondsRemaining>Recipes.FindChecked(InActiveRecipe).CraftSeconds))return false;
  return true;
 }
 

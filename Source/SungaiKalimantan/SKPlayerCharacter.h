@@ -24,6 +24,7 @@ class USKWorldExpansionComponent; class USKSeasonWeatherComponent; class USKFaun
 class USKMinimapComponent;
 class USKCraftingComponent;
 class USKCharacterStatsComponent;
+class USKRiverConservationComponent;
 class UInputMappingContext;
 class UInputAction;
 
@@ -84,6 +85,8 @@ public:
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKMinimapComponent> Minimap;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKCraftingComponent> Crafting;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKCharacterStatsComponent> CharacterStats;
+    UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKRiverConservationComponent> Conservation;
+    UFUNCTION(BlueprintCallable,Category="SungaiKalimantan|Needs") bool EatCraftedMeal();
     // Enhanced Input (diisi di BP_PlayerCharacter)
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
     TObjectPtr<UInputMappingContext> MappingContext;

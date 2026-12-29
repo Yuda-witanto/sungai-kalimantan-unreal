@@ -8,8 +8,8 @@
   ],
   "actions": [
     {"id": "angkat_sampah", "cost": 0, "quality_gain": 2.0, "reputation": 2},
-    {"id": "tanam_bakau", "cost": 1, "quality_gain": 3.0, "reputation": 3},
-    {"id": "tanam_pohon", "cost": 1, "quality_gain": 1.5, "reputation": 2}
+    {"id": "tanam_bakau", "cost": 1, "item": "bibit_bakau", "quality_gain": 3.0, "reputation": 3},
+    {"id": "tanam_pohon", "cost": 1, "item": "bibit_pohon", "quality_gain": 1.5, "reputation": 2}
   ],
   "quality_effects": {"fish_activity_min": 0.75, "fish_activity_max": 1.25, "price_bonus_max": 0.15}
 }

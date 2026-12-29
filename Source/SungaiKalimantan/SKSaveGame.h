@@ -2,13 +2,14 @@
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
 #include "SKTypes.h"
+#include "SKTypesStage3.h"
 #include "SKBubuComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
 #include "SKMarketComponent.h"
 #include "Economy/SKReputationMarketEventComponent.h"
 #include "System/SKPhotoEncyclopediaAchievementComponent.h"
 #include "SKSaveGame.generated.h"
-/** Save versi 10: gameplay, pasar, aksesibilitas, achievement, dan statistik. */
+/** Save versi 11: gameplay, crafting, konservasi, upgrade perahu, dan kebutuhan pemain. */
 UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GENERATED_BODY() public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 MoneyRupiah=0;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") TArray<FSKCatchResult> Catches;
@@ -17,7 +18,7 @@ UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GE
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") float DayMinutes=440.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") TArray<FVector> BubuLocationsCm;
  UPROPERTY() TArray<FSKPlacedBubu> PlacedBubu;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 SaveVersion=10;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 SaveVersion=11;
  UPROPERTY() TArray<FSKDialogueQuestSaveState> QuestStates;
  UPROPERTY() TMap<FName,int32> Goods;
  UPROPERTY() TMap<FName,int32> MarketStock;
@@ -42,4 +43,18 @@ UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GE
  UPROPERTY() bool bSubtitles=true;
  UPROPERTY() bool bVibration=true;
  UPROPERTY() bool bBatterySaver=false;
+ UPROPERTY() TMap<ESKMaterial,int32> CraftingMaterials;
+ UPROPERTY() TMap<FName,int32> CraftedItems;
+ UPROPERTY() TArray<FName> CraftQueue;
+ UPROPERTY() FName ActiveCraft;
+ UPROPERTY() float CraftSecondsRemaining=0.f;
+ UPROPERTY() TMap<FName,int32> BoatUpgradeLevels;
+ UPROPERTY() TMap<FName,float> ConservationQuality;
+ UPROPERTY() TMap<FName,int32> ConservationTrash;
+ UPROPERTY() TMap<FName,int32> ConservationTrees;
+ UPROPERTY() TSet<FName> ConservationEventIdsV11;
+ UPROPERTY() int32 TrashCollected=0;
+ UPROPERTY() int32 TreesPlanted=0;
+ UPROPERTY() FSKCharacterStats CharacterStats;
+ UPROPERTY() bool bNeedsEnabled=true;
 };

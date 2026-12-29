@@ -27,12 +27,13 @@ const FRuntimeDocumentSpec DocumentSpecs[] = {
 	{TEXT("achievements"), TEXT("encyclopedia_achievements.json"), TEXT("achievements")},
 	{TEXT("visuals"), TEXT("visual_profiles.json"), nullptr},
 	{TEXT("audio"), TEXT("audio_events.json"), nullptr},
-	{TEXT("tutorial"), TEXT("tutorial.json"), nullptr}
-	,{TEXT("crafting"), TEXT("crafting_recipes.json"), nullptr}
-	,{TEXT("upgrades"), TEXT("tool_shop_upgrades.json"), TEXT("upgrades")}
-	,{TEXT("fishing_spots"), TEXT("fishing_spots.json"), TEXT("spots")}
-	,{TEXT("conservation"), TEXT("river_conservation.json"), TEXT("regions")}
-	,{TEXT("needs"), TEXT("player_needs.json"), nullptr}
+	{TEXT("tutorial"), TEXT("tutorial.json"), nullptr},
+	{TEXT("crafting"), TEXT("crafting_recipes.json"), nullptr},
+	{TEXT("upgrades"), TEXT("tool_shop_upgrades.json"), TEXT("upgrades")},
+	{TEXT("fishing_spots"), TEXT("fishing_spots.json"), TEXT("spots")},
+	{TEXT("conservation"), TEXT("river_conservation.json"), TEXT("regions")},
+	{TEXT("needs"), TEXT("player_needs.json"), nullptr},
+	{TEXT("species"), TEXT("species.json"), nullptr}
 };
 }
 

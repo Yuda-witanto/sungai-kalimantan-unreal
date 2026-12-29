@@ -29,8 +29,9 @@ bool FSKNetBubuSaveTest::RunTest(const FString&){
  TestTrue(TEXT("save v7 valid"),USKSaveManagerComponent::IsValidSaveVersion(7));
  TestTrue(TEXT("save v8 valid"),USKSaveManagerComponent::IsValidSaveVersion(8));
  TestTrue(TEXT("save v9 valid"),USKSaveManagerComponent::IsValidSaveVersion(9));
+ TestTrue(TEXT("save v11 valid"),USKSaveManagerComponent::IsValidSaveVersion(11));
  TestFalse(TEXT("save masa depan ditolak"),USKSaveManagerComponent::IsValidSaveVersion(99));
- TestEqual(TEXT("save baru memakai versi 9"),NewObject<USKSaveGame>()->SaveVersion,9);
+ TestEqual(TEXT("save baru memakai versi 11"),NewObject<USKSaveGame>()->SaveVersion,11);
  auto* Fishing=NewObject<USKFishingComponent>();
  Fishing->RestoreToolForLoad(ESKTool::Jala);
  TestEqual(TEXT("load restores selected tool"),(int32)Fishing->CurrentTool,(int32)ESKTool::Jala);

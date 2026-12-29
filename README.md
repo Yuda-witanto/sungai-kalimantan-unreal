@@ -186,3 +186,19 @@ python3 Scripts/Editor/validate_data.py
 ```
 
 Belum ada klaim compile Unreal, automation C++, profiling Android, atau APK.
+
+## Tahap 15 — memancing, crafting, upgrade perahu, konservasi
+
+Fishing spots regional berbasis waktu/cuaca membatasi spesies yang dipilih
+habitat; spesies/tangkapan menggunakan data JSON, tersedia timing hook dan
+pilihan lepas/simpan. Crafting memiliki antrean reservasi bahan dan refund saat
+batal, output masuk inventaris; pasar menyediakan bahan. Upgrade lambung,
+mesin/dayung, kapasitas, lampu dan jaring memberi efek runtime ke perahu.
+Konservasi melacak sampah, penanaman, kualitas air, reputasi, multiplier ikan
+dan pasar. Kebutuhan pemain kasual, makanan crafted dan istirahat dermaga
+tersedia. State Tahap 15 disimpan dengan checksum save v11.
+
+Detail implementasi serta batasan UI, panen hutan, warga, asset dan pengujian
+UE 5.5 ada di `Docs/TAHAP15_MEMANCING_CRAFTING_KONSERVASI.md`. Validator Python
+dan CI memeriksa kontrak data; compile Unreal, automation C++, playtest dan APK
+belum dijalankan atau diklaim.
