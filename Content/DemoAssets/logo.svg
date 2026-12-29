@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+<title>Logo Sungai Kalimantan</title>
+<rect width="1200" height="480" rx="48" fill="#123524"/>
+<circle cx="600" cy="150" r="62" fill="#f4a261"/>
+<path d="M180 300 Q360 230 600 295 T1020 285" fill="none" stroke="#2a9d8f" stroke-width="34" stroke-linecap="round"/>
+<path d="M230 360 Q430 300 600 350 T970 345" fill="none" stroke="#0e7c86" stroke-width="26" stroke-linecap="round"/>
+<path d="M500 250 L700 250 L650 300 L545 300Z" fill="#e9c46a"/><path d="M545 250 L600 195 L660 250Z" fill="#b23a48"/>
+<text x="600" y="150" text-anchor="middle" font-family="Georgia,serif" font-size="82" font-weight="700" fill="#fff8e1">SUNGAI</text>
+<text x="600" y="435" text-anchor="middle" font-family="Georgia,serif" font-size="76" font-weight="700" letter-spacing="10" fill="#ffe8a3">KALIMANTAN</text>
+</svg>
