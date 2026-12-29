@@ -106,3 +106,24 @@ Mesh prosedural runtime, anim state karakter/fauna, dialog+3 quest desa playable
 
 ## Tahap 9 — dunia besar
 Multi-cabang, desa kedua, musim/cuaca ekstrem, fauna AI, ikan detail, toko/upgrade, reputasi/event pasar, foto/ensiklopedia/achievement, ID/EN, aksesibilitas, anti-cheat save, test luas. Lihat Docs/TAHAP9_DUNIA_BESAR.md. APK belum dibuild.
+
+## Tahap 10 — stabilisasi gameplay, save/load, validasi
+Save baru memakai versi 8, menyimpan state/progres quest serta checksum payload;
+save versi 7 masih dapat dimuat sebagai format lama tanpa progres quest. Load
+menolak payload rusak/tidak valid tanpa menerapkan sebagian state. Tangkapan
+inventaris kini menggerakkan progres quest dan validasi tanpa Unreal memeriksa
+aturan harga/reward, bobot, ID, referensi spesies, resep, serta katalog item.
+Rincian, prosedur UE 5.5, dan batasan ada di
+`Docs/TAHAP10_STABILISASI_GAMEPLAY_SAVE_TEST.md`.
+
+Validasi yang dapat dijalankan tanpa Unreal:
+
+```sh
+python3 Tools/validate_project.py
+python3 Scripts/Editor/validate_data.py
+```
+
+Kedua validator dijalankan dalam CI. Tes C++ automation mencakup state
+quest/save, tetapi belum dijalankan di Unreal pada lingkungan ini. Belum ada
+menu, layar pause/game-over/restart yang lengkap atau peta/asset input yang
+memungkinkan uji end-to-end; tidak ada klaim compile Editor atau APK berhasil.

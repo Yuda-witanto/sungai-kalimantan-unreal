@@ -18,6 +18,8 @@ class SUNGAIKALIMANTAN_API USKBubuComponent:public UActorComponent{GENERATED_BOD
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") float MatureSeconds=60.f;
  UPROPERTY(BlueprintReadOnly,Category="SungaiKalimantan") TArray<FSKPlacedBubu> Placed;
  UFUNCTION(BlueprintCallable,Category="SungaiKalimantan") bool PlaceBubuAt(const FVector& TargetCm);
+ bool CanRestorePlaced(const TArray<FSKPlacedBubu>& Saved) const;
+ bool RestorePlaced(const TArray<FSKPlacedBubu>& Saved);
  UFUNCTION(BlueprintCallable,Category="SungaiKalimantan") TArray<FSKCatchResult> CollectNearest(const FVector& PlayerCm,USKInventoryComponent* Inventory,int32 Seed);
  static float BubuSuitability(float DepthCm,float DistanceToBankCm,float FlowCmPerSec);
 };

@@ -3,6 +3,12 @@
 #include "Components/ActorComponent.h"
 #include "SKDialogueQuestComponent.generated.h"
 UENUM(BlueprintType) enum class ESKDialogueQuestState:uint8{Locked,Available,Active,ReadyToClaim,Completed};
+USTRUCT(BlueprintType) struct FSKDialogueQuestSaveState{
+ GENERATED_BODY()
+ UPROPERTY() FName Id;
+ UPROPERTY() ESKDialogueQuestState State=ESKDialogueQuestState::Available;
+ UPROPERTY() int32 Progress=0;
+};
 USTRUCT(BlueprintType) struct FSKDialogueQuest{
  GENERATED_BODY()
  UPROPERTY(EditAnywhere,BlueprintReadWrite) FName Id;
@@ -30,5 +36,9 @@ class SUNGAIKALIMANTAN_API USKDialogueQuestComponent:public UActorComponent{
  UFUNCTION(BlueprintCallable) bool ClaimQuest(FName Id,int32& OutRupiah,int32& OutXP);
  UFUNCTION(BlueprintCallable) FText NextLine(FName Id) const;
  UFUNCTION(BlueprintPure) ESKDialogueQuestState StateOf(FName Id) const;
+ TArray<FSKDialogueQuestSaveState> GetSaveState() const;
+ bool CanRestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState) const;
+ bool RestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState);
+ void ResetSaveState();
 private: FSKDialogueQuest* Find(FName Id); const FSKDialogueQuest* Find(FName Id) const;
 };

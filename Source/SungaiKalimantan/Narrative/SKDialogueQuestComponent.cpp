@@ -9,11 +9,11 @@ USKDialogueQuestComponent::USKDialogueQuestComponent(){
   TEXT("Baung naik selepas hujan di lubuk dalam. Bawakan dua ekor, Nak."),
   TEXT("Lubuknya di hilir akar besar. Sabar, jangan berisik di perahu."),
   TEXT("Nah, ini baung sungguhan. Ambil upahmu.")));
- Quests.Add(Q("quest_kepiting_bakau",TEXT("Kepiting Bakau Pagi"),"ibu_warung","kepiting_bakau",3,90000,70,
+ Quests.Add(Q("quest_kepiting_bakau",TEXT("Kepiting Bakau Pagi"),"ibu_warung","KepitingBakau",3,90000,70,
   TEXT("Warung perlu tiga kepiting bakau sebelum pasar ramai."),
   TEXT("Pasang bubu dekat lumpur bakau saat air mulai surut."),
   TEXT("Segar semua. Besok pelanggan pasti datang.")));
- Quests.Add(Q("quest_udang_galah",TEXT("Udang Galah Pengepul"),"pengepul","udang_galah",5,150000,100,
+ Quests.Add(Q("quest_udang_galah",TEXT("Udang Galah Pengepul"),"pengepul","UdangGalah",5,150000,100,
   TEXT("Pengepul kota minta lima udang galah capit biru."),
   TEXT("Bubu di lubuk tenang lebih baik daripada arus deras."),
   TEXT("Capitnya panjang, harga bagus. Kerja rapi.")));
@@ -21,14 +21,18 @@ USKDialogueQuestComponent::USKDialogueQuestComponent(){
 FSKDialogueQuest* USKDialogueQuestComponent::Find(FName Id){for(auto&q:Quests)if(q.Id==Id)return&q;return nullptr;}
 const FSKDialogueQuest* USKDialogueQuestComponent::Find(FName Id)const{for(const auto&q:Quests)if(q.Id==Id)return&q;return nullptr;}
 bool USKDialogueQuestComponent::AcceptQuest(FName Id){auto*q=Find(Id);
- if(!q||q->State!=ESKDialogueQuestState::Available)return false;q->State=ESKDialogueQuestState::Active;return true;}
+ if(!q||q->RequiredCount<=0||q->RewardRupiah<0||q->RewardXP<0||
+    q->State!=ESKDialogueQuestState::Available)return false;q->State=ESKDialogueQuestState::Active;return true;}
 int32 USKDialogueQuestComponent::RecordCatch(FName Species,int32 Count){int32 Changed=0;
+ if(Species.IsNone()||Count<=0)return 0;
  for(auto&q:Quests)if(q.State==ESKDialogueQuestState::Active&&q.RequiredSpecies==Species){
-  q.Progress=FMath::Min(q.RequiredCount,q.Progress+FMath::Max(0,Count));Changed++;
+  if(q.RequiredCount<=0||q.Progress<0||q.Progress>=q.RequiredCount)continue;
+  q.Progress=static_cast<int32>(FMath::Min<int64>(q.RequiredCount,static_cast<int64>(q.Progress)+Count));Changed++;
   if(q.Progress>=q.RequiredCount)q.State=ESKDialogueQuestState::ReadyToClaim;}
  return Changed;}
 bool USKDialogueQuestComponent::ClaimQuest(FName Id,int32& Rp,int32& XP){Rp=0;XP=0;auto*q=Find(Id);
- if(!q||q->State!=ESKDialogueQuestState::ReadyToClaim)return false;
+ if(!q||q->RequiredCount<=0||q->RewardRupiah<0||q->RewardXP<0||
+    q->State!=ESKDialogueQuestState::ReadyToClaim)return false;
  Rp=q->RewardRupiah;XP=q->RewardXP;q->State=ESKDialogueQuestState::Completed;return true;}
 FText USKDialogueQuestComponent::NextLine(FName Id)const{const auto*q=Find(Id);if(!q)return FText::GetEmpty();
  if(q->State==ESKDialogueQuestState::Available&&q->OfferLines.Num())return q->OfferLines[0];
@@ -36,3 +40,37 @@ FText USKDialogueQuestComponent::NextLine(FName Id)const{const auto*q=Find(Id);i
  if(q->CompleteLines.Num())return q->CompleteLines[0];return FText::GetEmpty();}
 ESKDialogueQuestState USKDialogueQuestComponent::StateOf(FName Id)const{const auto*q=Find(Id);
  return q?q->State:ESKDialogueQuestState::Locked;}
+TArray<FSKDialogueQuestSaveState> USKDialogueQuestComponent::GetSaveState()const{
+ TArray<FSKDialogueQuestSaveState> Result;Result.Reserve(Quests.Num());
+ for(const FSKDialogueQuest& Quest:Quests){
+  FSKDialogueQuestSaveState State;State.Id=Quest.Id;State.State=Quest.State;State.Progress=Quest.Progress;
+  Result.Add(State);
+ }
+ return Result;
+}
+bool USKDialogueQuestComponent::CanRestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState)const{
+ if(SaveState.Num()!=Quests.Num())return false;
+ TSet<FName> Seen;
+ for(const FSKDialogueQuestSaveState& State:SaveState){
+  const FSKDialogueQuest* Quest=Find(State.Id);
+  if(!Quest||Seen.Contains(State.Id)||static_cast<uint8>(State.State)>static_cast<uint8>(ESKDialogueQuestState::Completed)||
+     Quest->RequiredCount<=0||Quest->RewardRupiah<0||Quest->RewardXP<0||
+     State.Progress<0||State.Progress>Quest->RequiredCount||
+     ((State.State==ESKDialogueQuestState::Locked||State.State==ESKDialogueQuestState::Available)&&State.Progress!=0)||
+     (State.State==ESKDialogueQuestState::Active&&State.Progress>=Quest->RequiredCount)||
+     ((State.State==ESKDialogueQuestState::ReadyToClaim||State.State==ESKDialogueQuestState::Completed)&&State.Progress!=Quest->RequiredCount))
+   return false;
+  Seen.Add(State.Id);
+ }
+ return true;
+}
+bool USKDialogueQuestComponent::RestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState){
+ if(!CanRestoreSaveState(SaveState))return false;
+ for(const FSKDialogueQuestSaveState& State:SaveState){
+  FSKDialogueQuest* Quest=Find(State.Id);Quest->State=State.State;Quest->Progress=State.Progress;
+ }
+ return true;
+}
+void USKDialogueQuestComponent::ResetSaveState(){
+ for(FSKDialogueQuest& Quest:Quests){Quest.State=ESKDialogueQuestState::Available;Quest.Progress=0;}
+}

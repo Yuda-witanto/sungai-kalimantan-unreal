@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "SKTypes.h"
 #include "SKPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -94,6 +95,8 @@ public:
     TObjectPtr<UInputAction> ToolTrapAction;
 
 private:
+    UFUNCTION()
+    void OnCatchAdded(const FSKCatchResult& Catch);
     void OnMove(const struct FInputActionValue& Value);
     void OnLook(const struct FInputActionValue& Value);
     void OnPrimary();

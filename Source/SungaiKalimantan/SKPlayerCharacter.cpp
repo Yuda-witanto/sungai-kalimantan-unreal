@@ -77,6 +77,10 @@ ASKPlayerCharacter::ASKPlayerCharacter()
 void ASKPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    if (Inventory && DialogueQuest)
+    {
+        Inventory->OnCatchAdded.AddUniqueDynamic(this, &ASKPlayerCharacter::OnCatchAdded);
+    }
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
         if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
@@ -84,6 +88,14 @@ void ASKPlayerCharacter::BeginPlay()
         {
             if (MappingContext) { Subsystem->AddMappingContext(MappingContext, 0); }
         }
+    }
+}
+
+void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
+{
+    if (DialogueQuest)
+    {
+        DialogueQuest->RecordCatch(Catch.SpeciesId);
     }
 }
 
