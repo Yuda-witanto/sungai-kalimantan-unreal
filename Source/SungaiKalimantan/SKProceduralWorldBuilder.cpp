@@ -1,8 +1,16 @@
 #include "SKProceduralWorldBuilder.h"
-#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "System/SKRuntimeDataSubsystem.h"
+#include "Engine/GameInstance.h"
+#include "GameFramework/PlayerController.h"
+#include "SKPlayerCharacter.h"
+#include "World/SKSeasonWeatherComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 ASKProceduralWorldBuilder::ASKProceduralWorldBuilder()
 {
@@ -37,11 +45,12 @@ bool ASKProceduralWorldBuilder::IsPointInRiver(const FVector& WorldPoint, float 
 	return false;
 }
 
-UInstancedStaticMeshComponent* ASKProceduralWorldBuilder::MakeGroup(const FName& Name,
-	const TCHAR* MeshPath, const FLinearColor& Color, bool bCastShadow, float CullDistanceCm)
+UHierarchicalInstancedStaticMeshComponent* ASKProceduralWorldBuilder::MakeGroup(const FName& Name,
+	const TCHAR* MeshPath, const FLinearColor& Color, bool bCastShadow, float CullDistanceCm, bool bCollision)
 {
-	UInstancedStaticMeshComponent* Group =
-		CreateDefaultSubobject<UInstancedStaticMeshComponent>(Name);
+	UHierarchicalInstancedStaticMeshComponent* Group =
+		NewObject<UHierarchicalInstancedStaticMeshComponent>(this, Name);
+	AddInstanceComponent(Group);
 	Group->SetupAttachment(RootComponent);
 	if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, MeshPath))
 	{
@@ -57,11 +66,88 @@ UInstancedStaticMeshComponent* ASKProceduralWorldBuilder::MakeGroup(const FName&
 	}
 	Group->SetCastShadow(bCastShadow);
 	Group->SetCullDistance(CullDistanceCm);
-	Group->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Group->SetCollisionEnabled(bCollision ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	Group->RegisterComponent();
 	return Group;
 }
 
-void ASKProceduralWorldBuilder::AddBox(UInstancedStaticMeshComponent* Group,
+FLinearColor ASKProceduralWorldBuilder::MaterialColor(const TCHAR* Key, const FLinearColor& Fallback,
+	const TCHAR* Region) const
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const USKRuntimeDataSubsystem* RuntimeData = GameInstance
+		? GameInstance->GetSubsystem<USKRuntimeDataSubsystem>() : nullptr;
+	FString Json;
+	TSharedPtr<FJsonObject> Root;
+	const TSharedPtr<FJsonObject>* Materials = nullptr;
+	const TSharedPtr<FJsonObject>* Entry = nullptr;
+	const TArray<TSharedPtr<FJsonValue>>* Components = nullptr;
+	if (!RuntimeData || !RuntimeData->GetDocument(TEXT("visuals"), Json) ||
+		!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) || !Root.IsValid() ||
+		!Root->TryGetObjectField(TEXT("materials"), Materials) || !Materials || !Materials->IsValid() ||
+		!Materials->Get()->TryGetObjectField(Key, Entry) || !Entry || !Entry->IsValid() ||
+		!Entry->Get()->TryGetArrayField(TEXT("color"), Components) || !Components || Components->Num() != 3)
+	{
+		return Fallback;
+	}
+	auto ReadColor = [](const TArray<TSharedPtr<FJsonValue>>* Values, FLinearColor& OutColor)
+	{
+		if (!Values || Values->Num() != 3)
+		{
+			return false;
+		}
+		double RGB[3];
+		for (int32 Index = 0; Index < 3; ++Index)
+		{
+			if (!(*Values)[Index].IsValid() || !(*Values)[Index]->TryGetNumber(RGB[Index]) ||
+				!FMath::IsFinite(RGB[Index]) || RGB[Index] < 0.0 || RGB[Index] > 1.0)
+			{
+				return false;
+			}
+		}
+		OutColor = FLinearColor((float)RGB[0], (float)RGB[1], (float)RGB[2]);
+		return true;
+	};
+	FLinearColor Color;
+	if (!ReadColor(Components, Color))
+	{
+		return Fallback;
+	}
+	const bool bWater = FCString::Stricmp(Key, TEXT("water")) == 0;
+	const bool bFoliage = FCString::Stricmp(Key, TEXT("foliage")) == 0;
+	if (Region)
+	{
+		const TSharedPtr<FJsonObject>* Regions = nullptr;
+		const TSharedPtr<FJsonObject>* RegionPalette = nullptr;
+		const TCHAR* TintKey = bWater ? TEXT("water_tint") : TEXT("foliage_tint");
+		const TArray<TSharedPtr<FJsonValue>>* TintValues = nullptr;
+		FLinearColor Tint;
+		if (Root->TryGetObjectField(TEXT("region_palettes"), Regions) && Regions && Regions->IsValid() &&
+			Regions->Get()->TryGetObjectField(Region, RegionPalette) && RegionPalette && RegionPalette->IsValid() &&
+			RegionPalette->Get()->TryGetArrayField(TintKey, TintValues) && ReadColor(TintValues, Tint))
+		{
+			Color *= Tint;
+		}
+	}
+	if (bWater || bFoliage)
+	{
+		const TSharedPtr<FJsonObject>* Seasons = nullptr;
+		const TSharedPtr<FJsonObject>* SeasonPalette = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* SeasonValues = nullptr;
+		FLinearColor SeasonTint;
+		const TCHAR* SeasonKey = bWater ? TEXT("water") : TEXT("foliage");
+		if (Root->TryGetObjectField(TEXT("season_tints"), Seasons) && Seasons && Seasons->IsValid() &&
+			Seasons->Get()->TryGetObjectField(*VisualSeason.ToString(), SeasonPalette) &&
+			SeasonPalette && SeasonPalette->IsValid() &&
+			SeasonPalette->Get()->TryGetArrayField(SeasonKey, SeasonValues) && ReadColor(SeasonValues, SeasonTint))
+		{
+			Color *= SeasonTint;
+		}
+	}
+	return Color;
+}
+
+void ASKProceduralWorldBuilder::AddBox(UHierarchicalInstancedStaticMeshComponent* Group,
 	const FVector& Center, const FVector& SizeCm, float YawDeg)
 {
 	// BasicShape Cube berukuran 100 cm.
@@ -72,21 +158,26 @@ void ASKProceduralWorldBuilder::AddBox(UInstancedStaticMeshComponent* Group,
 void ASKProceduralWorldBuilder::BeginPlay()
 {
 	Super::BeginPlay();
+	LoadVisualSettings();
 	Rng.Initialize(WorldSeed);
 	WaterGroup    = MakeGroup(TEXT("Water"),    TEXT("/Engine/BasicShapes/Cube.Cube"),
-		FLinearColor(0.05f, 0.23f, 0.28f), false, 0.f);
+		MaterialColor(TEXT("water"), FLinearColor(0.19f, 0.105f, 0.035f), TEXT("riparian")), false, 0.f, false);
 	BankGroup     = MakeGroup(TEXT("Banks"),    TEXT("/Engine/BasicShapes/Cube.Cube"),
-		FLinearColor(0.32f, 0.26f, 0.16f), false, 0.f);
+		MaterialColor(TEXT("mud"), FLinearColor(0.27f, 0.19f, 0.105f)), false, 0.f, true);
 	WoodGroup     = MakeGroup(TEXT("Wood"),     TEXT("/Engine/BasicShapes/Cube.Cube"),
-		FLinearColor(0.42f, 0.29f, 0.17f), true, 0.f);
+		MaterialColor(TEXT("wood"), FLinearColor(0.31f, 0.19f, 0.095f)), true, 0.f, true);
 	RoofGroup     = MakeGroup(TEXT("Roofs"),    TEXT("/Engine/BasicShapes/Cone.Cone"),
-		FLinearColor(0.55f, 0.30f, 0.14f), true, 0.f);
+		MaterialColor(TEXT("boat"), FLinearColor(0.24f, 0.12f, 0.055f)), true, 0.f, false);
 	TrunkGroup    = MakeGroup(TEXT("Trunks"),   TEXT("/Engine/BasicShapes/Cylinder.Cylinder"),
-		FLinearColor(0.30f, 0.21f, 0.13f), false, VegetationCullDistanceCm);
+		MaterialColor(TEXT("wood"), FLinearColor(0.30f, 0.21f, 0.13f)), false, VegetationCullDistanceCm, true);
 	CanopyGroup   = MakeGroup(TEXT("Canopy"),   TEXT("/Engine/BasicShapes/Sphere.Sphere"),
-		FLinearColor(0.10f, 0.35f, 0.14f), false, VegetationCullDistanceCm);
+		MaterialColor(TEXT("foliage"), FLinearColor(0.105f, 0.19f, 0.075f), TEXT("peat_forest")), false, VegetationCullDistanceCm, false);
 	MangroveGroup = MakeGroup(TEXT("Mangrove"), TEXT("/Engine/BasicShapes/Sphere.Sphere"),
-		FLinearColor(0.16f, 0.42f, 0.20f), false, VegetationCullDistanceCm);
+		MaterialColor(TEXT("foliage"), FLinearColor(0.105f, 0.19f, 0.075f), TEXT("shallow_tide")), false, VegetationCullDistanceCm, false);
+	RiparianGroup = MakeGroup(TEXT("Riparian"), TEXT("/Engine/BasicShapes/Sphere.Sphere"),
+		MaterialColor(TEXT("foliage"), FLinearColor(0.105f, 0.19f, 0.075f), TEXT("riparian")), false, VegetationCullDistanceCm, false);
+	RockGroup     = MakeGroup(TEXT("Rocks"),    TEXT("/Engine/BasicShapes/Sphere.Sphere"),
+		MaterialColor(TEXT("mud"), FLinearColor(0.27f, 0.19f, 0.105f)), false, VegetationCullDistanceCm, true);
 
 	BuildRiverAndBanks();
 	BuildDockAndHouses();
@@ -94,6 +185,48 @@ void ASKProceduralWorldBuilder::BeginPlay()
 	BuildBoatsAndProps();
 	UE_LOG(LogTemp, Log, TEXT("SKProceduralWorldBuilder: dunia prosedural dibangun (seed %d)"),
 		WorldSeed);
+}
+
+void ASKProceduralWorldBuilder::LoadVisualSettings()
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const USKRuntimeDataSubsystem* RuntimeData = GameInstance
+		? GameInstance->GetSubsystem<USKRuntimeDataSubsystem>() : nullptr;
+	FString Json;
+	TSharedPtr<FJsonObject> Root;
+	const TSharedPtr<FJsonObject>* Procedural = nullptr;
+	if (!RuntimeData || !RuntimeData->GetDocument(TEXT("visuals"), Json) ||
+		!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) || !Root.IsValid() ||
+		!Root->TryGetObjectField(TEXT("procedural"), Procedural) || !Procedural || !Procedural->IsValid())
+	{
+		return;
+	}
+	double Seed = 0.0, Trees = 0.0, CullMeters = 0.0;
+	if (Root->TryGetNumberField(TEXT("world_seed"), Seed) && FMath::IsFinite(Seed) &&
+		Seed >= 0.0 && Seed <= MAX_int32)
+	{
+		WorldSeed = FMath::RoundToInt(Seed);
+	}
+	if (Procedural->Get()->TryGetNumberField(TEXT("max_tree_instances"), Trees) &&
+		FMath::IsFinite(Trees) && Trees >= 1.0 && Trees <= 2000.0)
+	{
+		TreeCount = FMath::RoundToInt(Trees);
+	}
+	if (Procedural->Get()->TryGetNumberField(TEXT("vegetation_cull_m"), CullMeters) &&
+		FMath::IsFinite(CullMeters) && CullMeters >= 50.0 && CullMeters <= 1000.0)
+	{
+		VegetationCullDistanceCm = (float)CullMeters * 100.f;
+	}
+	if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
+	{
+		if (ASKPlayerCharacter* Player = Cast<ASKPlayerCharacter>(PC->GetPawn()))
+		{
+			if (Player->SeasonWeather && Player->SeasonWeather->Season == TEXT("Kemarau"))
+			{
+				VisualSeason = TEXT("dry");
+			}
+		}
+	}
 }
 
 void ASKProceduralWorldBuilder::BuildRiverAndBanks()
@@ -159,6 +292,7 @@ void ASKProceduralWorldBuilder::BuildVegetation()
 		const FVector P = Anchor + FVector(Rng.FRandRange(-4500.f, 4500.f),
 			Rng.FRandRange(-4500.f, 4500.f), 0.f);
 		const bool bMangrove = IsPointInRiver(P, 500.f) && !IsPointInRiver(P, -350.f);
+		const bool bRiparian = !bMangrove && IsPointInRiver(P, 1800.f);
 		if (IsPointInRiver(P, -200.f)) { continue; } // jangan di tengah air
 		const float H = Rng.FRandRange(500.f, 1100.f);
 		const FTransform Trunk(FRotator(0.f, Rng.FRandRange(0.f, 360.f), 0.f),
@@ -167,7 +301,7 @@ void ASKProceduralWorldBuilder::BuildVegetation()
 		const float Crown = Rng.FRandRange(3.5f, 6.5f);
 		const FTransform Top(FRotator::ZeroRotator, P + FVector(0, 0, H + Crown * 40.f),
 			FVector(Crown, Crown, Crown * 0.8f));
-		(bMangrove ? MangroveGroup : CanopyGroup)->AddInstance(Top);
+		(bMangrove ? MangroveGroup : (bRiparian ? RiparianGroup : CanopyGroup))->AddInstance(Top);
 		++Placed;
 	}
 }
@@ -185,5 +319,24 @@ void ASKProceduralWorldBuilder::BuildBoatsAndProps()
 	{
 		AddBox(WoodGroup, Line[i] + FVector(0.f, (i % 4 == 1 ? -1.f : 1.f) * 800.f, 25.f),
 			FVector(60.f, 60.f, 50.f));
+	}
+	for (int32 i = 0; i < 4; ++i)
+	{
+		const FVector DockProp(-230.f, 600.f + i * 270.f, 140.f);
+		AddBox(WoodGroup, DockProp, FVector(75.f, 75.f, 75.f));
+		AddBox(WoodGroup, DockProp + FVector(0.f, 0.f, 95.f), FVector(18.f, 18.f, 110.f));
+		AddBox(RoofGroup, DockProp + FVector(0.f, 0.f, 155.f), FVector(50.f, 50.f, 24.f));
+	}
+	for (int32 i = 0; i < 48; ++i)
+	{
+		const FVector Anchor = Line[Rng.RandRange(0, Line.Num() - 1)];
+		const FVector Rock = Anchor + FVector(Rng.FRandRange(-2600.f, 2600.f),
+			Rng.FRandRange(-2600.f, 2600.f), 65.f);
+		if (!IsPointInRiver(Rock, -1200.f))
+		{
+			const float Scale = Rng.FRandRange(0.35f, 0.85f);
+			RockGroup->AddInstance(FTransform(FRotator(0.f, Rng.FRandRange(0.f, 360.f), 0.f),
+				Rock, FVector(Scale, Scale * 0.8f, Scale * 0.55f)));
+		}
 	}
 }

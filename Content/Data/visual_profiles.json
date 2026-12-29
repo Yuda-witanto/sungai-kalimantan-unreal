@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "world_seed": 20261230,
+  "materials": {
+    "water": {
+      "color": [0.19, 0.105, 0.035],
+      "absorption_per_m": [0.55, 1.35, 2.6],
+      "scatter_color": [0.32, 0.2, 0.07],
+      "roughness": 0.24
+    },
+    "mud": {"color": [0.27, 0.19, 0.105], "roughness": 0.88},
+    "wood": {"color": [0.31, 0.19, 0.095], "roughness": 0.72},
+    "foliage": {"color": [0.105, 0.19, 0.075], "roughness": 0.8},
+    "boat": {"color": [0.24, 0.12, 0.055], "roughness": 0.62}
+  },
+  "region_palettes": {
+    "peat_forest": {"foliage_tint": [0.86, 0.91, 0.72], "water_tint": [1.0, 0.92, 0.72]},
+    "riparian": {"foliage_tint": [0.78, 0.88, 0.68], "water_tint": [1.0, 0.9, 0.68]},
+    "shallow_tide": {"foliage_tint": [0.72, 0.84, 0.62], "water_tint": [1.0, 0.84, 0.58]}
+  },
+  "season_tints": {
+    "wet": {"foliage": [0.82, 0.94, 0.82], "water": [0.9, 0.84, 0.7]},
+    "dry": {"foliage": [1.0, 0.86, 0.62], "water": [1.0, 0.91, 0.72]}
+  },
+  "profiles": {
+    "low30": {
+      "resolution_scale": 62,
+      "fps": 30,
+      "shadow": 0,
+      "foliage_percent": 35,
+      "view_m": 240,
+      "mist": false,
+      "water_reflections": false,
+      "exposure_ev": 0.0,
+      "camera_fov": 72,
+      "camera_shake": false,
+      "rain_particles_per_second": 0,
+      "leaf_fall_per_second": 0,
+      "fireflies_per_100m2": 0,
+      "smoke_per_second": 0,
+      "budget": {"draw_calls": 400, "triangles_visible": 450000, "texture_memory_mb": 400}
+    },
+    "balanced30": {
+      "resolution_scale": 78,
+      "fps": 30,
+      "shadow": 1,
+      "foliage_percent": 60,
+      "view_m": 420,
+      "mist": true,
+      "water_reflections": true,
+      "exposure_ev": 0.0,
+      "camera_fov": 72,
+      "camera_shake": false,
+      "rain_particles_per_second": 120,
+      "leaf_fall_per_second": 2,
+      "fireflies_per_100m2": 4,
+      "smoke_per_second": 1,
+      "budget": {"draw_calls": 650, "triangles_visible": 900000, "texture_memory_mb": 650}
+    },
+    "high60": {
+      "resolution_scale": 100,
+      "fps": 60,
+      "shadow": 2,
+      "foliage_percent": 85,
+      "view_m": 700,
+      "mist": true,
+      "water_reflections": true,
+      "exposure_ev": 0.0,
+      "camera_fov": 74,
+      "camera_shake": true,
+      "rain_particles_per_second": 300,
+      "leaf_fall_per_second": 5,
+      "fireflies_per_100m2": 10,
+      "smoke_per_second": 2,
+      "budget": {"draw_calls": 900, "triangles_visible": 1400000, "texture_memory_mb": 900}
+    }
+  },
+  "procedural": {
+    "vegetation_cull_m": 120,
+    "max_tree_instances": 900,
+    "tree_collision": "simple",
+    "prop_collision": "simple",
+    "min_prop_scale": 0.35,
+    "max_prop_scale": 0.85
+  },
+  "asset_limits": {
+    "texture_dimension": 2048,
+    "texture_memory_mb": 900,
+    "static_mesh_triangles": 50000,
+    "warning_file_mb": 25,
+    "reject_file_mb": 100
+  },
+  "effects": {
+    "water_wake_width_m": 0.45,
+    "rain_splash_radius_m": 0.12,
+    "firefly_night_start_hour": 19,
+    "firefly_night_end_hour": 5,
+    "cpu_fallback": true
+  }
+}

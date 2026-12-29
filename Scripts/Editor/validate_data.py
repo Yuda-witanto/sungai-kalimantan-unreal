@@ -180,6 +180,144 @@ elif isinstance(tutorial, dict) and isinstance(localization, dict):
     if missing_tutorial_keys:
         errs.append(f"{tutorial_path}: missing localization keys {sorted(missing_tutorial_keys)}")
 
+visual_path = "Content/Data/visual_profiles.json"
+visuals = documents.get(visual_path)
+visual_profile_names = {"low30", "balanced30", "high60"}
+if not isinstance(visuals, dict) or visuals.get("schema_version") != 1 or visuals.get("world_seed") != 20261230:
+    errs.append(f"{visual_path}: schema_version 1 and deterministic world_seed 20261230 are required")
+else:
+    materials = visuals.get("materials")
+    if not isinstance(materials, dict) or set(materials) != {"water", "mud", "wood", "foliage", "boat"}:
+        errs.append(f"{visual_path}: materials must define water, mud, wood, foliage, and boat")
+    elif any(
+        not isinstance(material, dict)
+        or not isinstance(material.get("color"), list)
+        or len(material["color"]) != 3
+        or any(isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) or not 0 <= c <= 1 for c in material["color"])
+        or not isinstance(material.get("roughness"), (int, float))
+        or isinstance(material.get("roughness"), bool)
+        or not 0 <= material["roughness"] <= 1
+        for material in materials.values()
+    ):
+        errs.append(f"{visual_path}: material colors must be RGB in [0,1] and roughness in [0,1]")
+    if isinstance(materials, dict) and isinstance(materials.get("water"), dict):
+        water = materials["water"]
+        absorption = water.get("absorption_per_m")
+        if not isinstance(absorption, list) or len(absorption) != 3 or any(
+            isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) or c <= 0 for c in absorption
+        ):
+            errs.append(f"{visual_path}: water absorption_per_m must contain three positive finite values")
+        water_color = water.get("color")
+        if isinstance(water_color, list) and len(water_color) == 3 and water_color[2] > water_color[0]:
+            errs.append(f"{visual_path}: peat water must remain amber/brown, not blue")
+    profiles = visuals.get("profiles")
+    if not isinstance(profiles, dict) or set(profiles) != visual_profile_names:
+        errs.append(f"{visual_path}: profiles must contain low30, balanced30, and high60 exactly")
+    else:
+        for name, profile in profiles.items():
+            path = f"{visual_path}.profiles.{name}"
+            if not isinstance(profile, dict):
+                errs.append(f"{path}: expected object")
+                continue
+            for key, low, high in (
+                ("resolution_scale", 50, 100), ("fps", 15, 60), ("shadow", 0, 3),
+                ("foliage_percent", 0, 100), ("view_m", 50, 1000), ("exposure_ev", -4, 4),
+                ("camera_fov", 60, 100), ("rain_particles_per_second", 0, 1000),
+                ("leaf_fall_per_second", 0, 100), ("fireflies_per_100m2", 0, 100),
+                ("smoke_per_second", 0, 100),
+            ):
+                value = profile.get(key)
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:
+                    errs.append(f"{path}: {key} must be finite and in [{low}, {high}]")
+            for key in ("mist", "water_reflections", "camera_shake"):
+                if not isinstance(profile.get(key), bool):
+                    errs.append(f"{path}: {key} must be boolean")
+            budget = profile.get("budget")
+            if not isinstance(budget, dict):
+                errs.append(f"{path}: budget must be an object")
+            else:
+                for key in ("draw_calls", "triangles_visible", "texture_memory_mb"):
+                    nonnegative_number(budget, key, path, positive=True)
+    if isinstance(visuals.get("region_palettes"), dict):
+        for region, palette in visuals["region_palettes"].items():
+            if not isinstance(palette, dict) or set(palette) != {"foliage_tint", "water_tint"}:
+                errs.append(f"{visual_path}.region_palettes.{region}: expected foliage_tint and water_tint")
+                continue
+            for key, color in palette.items():
+                if not isinstance(color, list) or len(color) != 3 or any(
+                    isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) or not 0 <= c <= 1 for c in color
+                ):
+                    errs.append(f"{visual_path}.region_palettes.{region}.{key}: expected RGB in [0,1]")
+    else:
+        errs.append(f"{visual_path}: region_palettes must be an object")
+    seasons = visuals.get("season_tints")
+    if not isinstance(seasons, dict) or set(seasons) != {"wet", "dry"}:
+        errs.append(f"{visual_path}: season_tints must define wet and dry")
+    else:
+        for season, palette in seasons.items():
+            if not isinstance(palette, dict) or set(palette) != {"foliage", "water"}:
+                errs.append(f"{visual_path}.season_tints.{season}: expected foliage and water")
+                continue
+            for key, color in palette.items():
+                if not isinstance(color, list) or len(color) != 3 or any(
+                    isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) or not 0 <= c <= 1 for c in color
+                ):
+                    errs.append(f"{visual_path}.season_tints.{season}.{key}: expected RGB in [0,1]")
+    procedural = visuals.get("procedural")
+    if not isinstance(procedural, dict):
+        errs.append(f"{visual_path}: procedural must be an object")
+    else:
+        for key, low, high in (("vegetation_cull_m", 50, 1000), ("max_tree_instances", 1, 2000),
+                               ("min_prop_scale", 0.1, 2), ("max_prop_scale", 0.1, 2)):
+            value = procedural.get(key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:
+                errs.append(f"{visual_path}.procedural: {key} must be finite and in [{low}, {high}]")
+        if procedural.get("tree_collision") not in ("none", "simple") or procedural.get("prop_collision") not in ("none", "simple"):
+            errs.append(f"{visual_path}.procedural: collision policy must be none or simple")
+        if isinstance(procedural.get("min_prop_scale"), (int, float)) and isinstance(procedural.get("max_prop_scale"), (int, float)) and procedural["min_prop_scale"] > procedural["max_prop_scale"]:
+            errs.append(f"{visual_path}.procedural: min_prop_scale exceeds max_prop_scale")
+    effects = visuals.get("effects")
+    if not isinstance(effects, dict) or not isinstance(effects.get("cpu_fallback"), bool):
+        errs.append(f"{visual_path}: effects must define a boolean cpu_fallback")
+    else:
+        for key in ("water_wake_width_m", "rain_splash_radius_m"):
+            nonnegative_number(effects, key, visual_path, positive=True)
+        for key in ("firefly_night_start_hour", "firefly_night_end_hour"):
+            value = effects.get(key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value < 24:
+                errs.append(f"{visual_path}.effects: {key} must be an hour in [0,24)")
+    limits = visuals.get("asset_limits")
+    if not isinstance(limits, dict):
+        errs.append(f"{visual_path}: asset_limits must be an object")
+    else:
+        for key in ("texture_dimension", "texture_memory_mb", "static_mesh_triangles", "warning_file_mb", "reject_file_mb"):
+            nonnegative_number(limits, key, visual_path, positive=True)
+        warning_mb = limits.get("warning_file_mb")
+        reject_mb = limits.get("reject_file_mb")
+        if isinstance(warning_mb, (int, float)) and isinstance(reject_mb, (int, float)) and warning_mb >= reject_mb:
+            errs.append(f"{visual_path}: reject_file_mb must exceed warning_file_mb")
+
+if isinstance(visuals, dict) and isinstance(visuals.get("asset_limits"), dict):
+    warning_mb = visuals["asset_limits"].get("warning_file_mb", 25)
+    reject_mb = visuals["asset_limits"].get("reject_file_mb", 100)
+    valid_file_limits = all(
+        isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
+        for value in (warning_mb, reject_mb)
+    ) and warning_mb < reject_mb
+    if valid_file_limits:
+        warning_bytes = warning_mb * 1024 * 1024
+        reject_bytes = reject_mb * 1024 * 1024
+    else:
+        warning_bytes, reject_bytes = float("inf"), float("inf")
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or ".git" in path.relative_to(ROOT).parts:
+            continue
+        size = path.stat().st_size
+        if size > reject_bytes:
+            errs.append(f"{path.relative_to(ROOT)}: file exceeds {reject_bytes // (1024 * 1024)} MB asset limit")
+        elif size > warning_bytes:
+            print(f"WARNING large file {path.relative_to(ROOT)}: {size // (1024 * 1024)} MB")
+
 
 species_path = "Content/Data/species.json"
 species = records(species_path)
