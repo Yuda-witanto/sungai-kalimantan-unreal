@@ -22,6 +22,9 @@
   lihat species.json). Jual semua di dermaga.
 - Target harian: mis. 5 ikan + 3 udang + 1 kepiting → bonus uang,
   target berikutnya naik.
+- Quest desa diterima melalui NPC, melacak tangkapan spesies tertentu, dan
+  memberi Rupiah otomatis saat jumlah target terpenuhi. Maksimal tiga quest
+  aktif; progres dan quest yang selesai ikut tersimpan.
 - Progres tersimpan lokal di perangkat: posisi pemain, isi keranjang, dan
   uang. Panggil `SaveProgress` dari tombol Simpan/jeda di Blueprint; progres
   dimuat otomatis saat karakter mulai. Belum ada sinkronisasi cloud.

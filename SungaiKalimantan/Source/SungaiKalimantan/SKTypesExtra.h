@@ -10,11 +10,16 @@ USTRUCT(BlueprintType) struct FSKFloraRow:public FTableRowBase{GENERATED_BODY()
  UPROPERTY(EditAnywhere,BlueprintReadWrite)ESKHabitat Habitat=ESKHabitat::Hutan;
  UPROPERTY(EditAnywhere,BlueprintReadWrite)float Density=1.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite)bool bHarvestable=false;};
-USTRUCT(BlueprintType) struct FSKQuest{GENERATED_BODY()
- UPROPERTY(EditAnywhere,BlueprintReadWrite)FName Id;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)FText Title;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)FName TargetSpecies;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)int32 RequiredCount=1;
- UPROPERTY(BlueprintReadOnly)int32 Progress=0;
- UPROPERTY(EditAnywhere,BlueprintReadWrite)int32 RewardRupiah=50000;
- UPROPERTY(BlueprintReadOnly)ESKQuestState State=ESKQuestState::Tersedia;};
+USTRUCT(BlueprintType)
+struct FSKQuest : public FTableRowBase
+{
+ GENERATED_BODY()
+
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame) FName Id;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame) FText Title;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame) FName TargetSpecies;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame) int32 RequiredCount=1;
+ UPROPERTY(BlueprintReadOnly,SaveGame) int32 Progress=0;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,SaveGame) int32 RewardRupiah=50000;
+ UPROPERTY(BlueprintReadOnly,SaveGame) ESKQuestState State=ESKQuestState::Tersedia;
+};

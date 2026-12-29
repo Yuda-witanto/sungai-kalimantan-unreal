@@ -26,6 +26,12 @@ public:
     UPROPERTY(SaveGame, BlueprintReadWrite, Category = "SungaiKalimantan")
     int32 MoneyRupiah = 0;
 
+    UPROPERTY(SaveGame, BlueprintReadWrite, Category = "SungaiKalimantan")
+    TArray<FSKQuest> TrackedQuests;
+
+    UPROPERTY(SaveGame, BlueprintReadWrite, Category = "SungaiKalimantan")
+    TArray<FName> CompletedQuestIds;
+
     UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
     void ActivateSystem();
 

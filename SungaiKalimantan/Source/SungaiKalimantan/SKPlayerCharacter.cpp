@@ -1,6 +1,7 @@
 #include "SKPlayerCharacter.h"
 #include "SKFishingComponent.h"
 #include "SKInventoryComponent.h"
+#include "SKQuestComponent.h"
 #include "SKSaveGame.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -33,11 +34,16 @@ ASKPlayerCharacter::ASKPlayerCharacter()
 
     Fishing = CreateDefaultSubobject<USKFishingComponent>(TEXT("Fishing"));
     Inventory = CreateDefaultSubobject<USKInventoryComponent>(TEXT("Inventory"));
+    Quests = CreateDefaultSubobject<USKQuestComponent>(TEXT("Quests"));
 }
 
 void ASKPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    if (Inventory && Quests)
+    {
+        Inventory->OnCatchAdded.AddDynamic(Quests, &USKQuestComponent::HandleCatchAdded);
+    }
     LoadProgress();
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
@@ -65,6 +71,11 @@ bool ASKPlayerCharacter::SaveProgress()
     {
         Save->Catches = Inventory->Catches;
         Save->MoneyRupiah = Inventory->MoneyRupiah;
+    }
+    if (Quests)
+    {
+        Save->TrackedQuests = Quests->TrackedQuests;
+        Save->CompletedQuestIds = Quests->CompletedQuestIds;
     }
 
     if (!UGameplayStatics::SaveGameToSlot(Save, SaveSlotName, SaveUserIndex))
@@ -100,6 +111,10 @@ bool ASKPlayerCharacter::LoadProgress()
     {
         Inventory->Catches = Save->Catches;
         Inventory->MoneyRupiah = FMath::Max(0, Save->MoneyRupiah);
+    }
+    if (Quests)
+    {
+        Quests->RestoreProgress(Save->TrackedQuests, Save->CompletedQuestIds);
     }
     return true;
 }
