@@ -43,39 +43,81 @@ bool USKFishingComponent::IsWaterAt(const FVector& Point) const
 FSKCatchResult USKFishingComponent::RollCatch(UDataTable* Table, ESKTool Tool)
 {
     FSKCatchResult Result;
-    if (!Table) { return Result; }
+    if (!Table)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Cannot roll a catch without a species table."));
+        return Result;
+    }
+
+    struct FWeightedSpecies
+    {
+        FName SpeciesId;
+        const FSKSpeciesRow* Row = nullptr;
+        double Weight = 0.0;
+    };
 
     const TMap<FName, uint8*>& RowMap = Table->GetRowMap();
-    float TotalWeight = 0.f;
+    TArray<FWeightedSpecies> Candidates;
+    double TotalWeight = 0.0;
     for (const auto& Pair : RowMap)
     {
         const FSKSpeciesRow* Row = reinterpret_cast<const FSKSpeciesRow*>(Pair.Value);
-        TotalWeight += (Tool == ESKTool::Pancing) ? Row->RodWeight
-                     : (Tool == ESKTool::Jala)    ? Row->NetWeight
-                                                  : Row->TrapWeight;
-    }
-    float Roll = FMath::FRand() * TotalWeight;
-    for (const auto& Pair : RowMap)
-    {
-        const FSKSpeciesRow* Row = reinterpret_cast<const FSKSpeciesRow*>(Pair.Value);
-        Roll -= (Tool == ESKTool::Pancing) ? Row->RodWeight
-              : (Tool == ESKTool::Jala)    ? Row->NetWeight
-                                           : Row->TrapWeight;
-        if (Roll <= 0.f)
+        if (!Row || !FMath::IsFinite(Row->MinWeightKg) ||
+            !FMath::IsFinite(Row->MaxWeightKg) || Row->MinWeightKg <= 0.f ||
+            Row->MaxWeightKg < Row->MinWeightKg || Row->PricePerKg < 0)
         {
-            Result.SpeciesId = Pair.Key;
-            Result.DisplayName = Row->DisplayName;
-            Result.Category = Row->Category;
-            const float T = FMath::Pow(FMath::FRand(), 1.6f);
-            Result.WeightKg = FMath::Lerp(Row->MinWeightKg, Row->MaxWeightKg, T);
-            Result.ValueRupiah = FMath::RoundToInt(Result.WeightKg * Row->PricePerKg / 500.f) * 500;
-            const float ToolWeight = (Tool == ESKTool::Pancing) ? Row->RodWeight
-                                   : (Tool == ESKTool::Jala)    ? Row->NetWeight
-                                                                : Row->TrapWeight;
-            Result.bRare = ToolWeight <= 12.f;
-            return Result;
+            continue;
+        }
+
+        const float ToolWeight = (Tool == ESKTool::Pancing) ? Row->RodWeight
+                               : (Tool == ESKTool::Jala)    ? Row->NetWeight
+                                                            : Row->TrapWeight;
+        if (!FMath::IsFinite(ToolWeight) || ToolWeight <= 0.f)
+        {
+            continue;
+        }
+
+        Candidates.Add({Pair.Key, Row, static_cast<double>(ToolWeight)});
+        TotalWeight += static_cast<double>(ToolWeight);
+    }
+
+    if (Candidates.IsEmpty() || !FMath::IsFinite(TotalWeight) || TotalWeight <= 0.0)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Species table has no valid catch weights for tool %d."),
+            static_cast<int32>(Tool));
+        return Result;
+    }
+
+    const double Roll = static_cast<double>(FMath::FRand()) * TotalWeight;
+    double AccumulatedWeight = 0.0;
+    const FWeightedSpecies* Selected = nullptr;
+    for (const FWeightedSpecies& Candidate : Candidates)
+    {
+        AccumulatedWeight += Candidate.Weight;
+        if (Roll < AccumulatedWeight)
+        {
+            Selected = &Candidate;
+            break;
         }
     }
+    if (!Selected)
+    {
+        Selected = &Candidates.Last();
+    }
+
+    const FSKSpeciesRow& Row = *Selected->Row;
+    Result.SpeciesId = Selected->SpeciesId;
+    Result.DisplayName = Row.DisplayName;
+    Result.Category = Row.Category;
+    const float T = FMath::Pow(FMath::FRand(), 1.6f);
+    Result.WeightKg = FMath::Lerp(Row.MinWeightKg, Row.MaxWeightKg, T);
+    const double ValueIn500RupiahUnits =
+        static_cast<double>(Result.WeightKg) * Row.PricePerKg / 500.0;
+    const int32 RoundedUnits = FMath::RoundToInt(FMath::Clamp(
+        ValueIn500RupiahUnits, 0.0, static_cast<double>(MAX_int32 / 500)));
+    Result.ValueRupiah = RoundedUnits * 500;
+    const float ToolWeight = static_cast<float>(Selected->Weight);
+    Result.bRare = ToolWeight <= 12.f;
     return Result;
 }
 
@@ -106,12 +148,16 @@ void USKFishingComponent::PrimaryAction()
             if (Trap->bMature &&
                 FVector::Dist(GetOwner()->GetActorLocation(), Trap->GetActorLocation()) < 1100.f)
             {
-                TArray<FSKCatchResult> Loot = Trap->Collect(SpeciesTable);
-                if (USKInventoryComponent* Inv =
-                        GetOwner()->FindComponentByClass<USKInventoryComponent>())
+                USKInventoryComponent* Inv =
+                    GetOwner()->FindComponentByClass<USKInventoryComponent>();
+                if (!Inv)
                 {
-                    for (const FSKCatchResult& C : Loot) { Inv->AddCatch(C); }
+                    UE_LOG(LogTemp, Error, TEXT("Cannot collect a bubu: player has no inventory component."));
+                    return;
                 }
+                TArray<FSKCatchResult> Loot = Trap->Collect(SpeciesTable);
+                if (Loot.IsEmpty()) { return; }
+                for (const FSKCatchResult& C : Loot) { Inv->AddCatch(C); }
                 OnCaught.Broadcast(Loot);
                 ActiveTraps.Remove(TrapPtr);
                 return;
@@ -152,10 +198,16 @@ void USKFishingComponent::FinishReeling()
     const bool bYellow = ReelPosition >= 0.30f && ReelPosition <= 0.70f;
     if (bGreen || (bYellow && FMath::FRand() < 0.55f))
     {
-        if (USKInventoryComponent* Inv = GetOwner()->FindComponentByClass<USKInventoryComponent>())
+        AActor* Owner = GetOwner();
+        USKInventoryComponent* Inv = Owner
+            ? Owner->FindComponentByClass<USKInventoryComponent>()
+            : nullptr;
+        if (!Inv)
         {
-            Inv->AddCatch(PendingCatch);
+            UE_LOG(LogTemp, Error, TEXT("Cannot store a catch: player has no inventory component."));
+            return;
         }
+        Inv->AddCatch(PendingCatch);
         TArray<FSKCatchResult> Loot; Loot.Add(PendingCatch);
         OnCaught.Broadcast(Loot);
     }
@@ -185,6 +237,11 @@ void USKFishingComponent::TickComponent(float DeltaTime, ELevelTick TickType,
         if (StateTimer <= 0.f)
         {
             PendingCatch = RollCatch(SpeciesTable, ESKTool::Pancing);
+            if (PendingCatch.SpeciesId.IsNone())
+            {
+                State = EState::Idle;
+                break;
+            }
             State = EState::Bite;
             StateTimer = 1.25f; // jendela reaksi pemain
             OnBite.Broadcast();
@@ -209,15 +266,27 @@ void USKFishingComponent::TickComponent(float DeltaTime, ELevelTick TickType,
         {
             State = EState::Idle;
             TArray<FSKCatchResult> Loot;
+            AActor* Owner = GetOwner();
+            USKInventoryComponent* Inv = Owner
+                ? Owner->FindComponentByClass<USKInventoryComponent>()
+                : nullptr;
+            if (!Inv)
+            {
+                UE_LOG(LogTemp, Error, TEXT("Cannot net fish: player has no inventory component."));
+                break;
+            }
             const int32 Count = FMath::RandRange(1, 4);
-            USKInventoryComponent* Inv = GetOwner()->FindComponentByClass<USKInventoryComponent>();
             for (int32 i = 0; i < Count; ++i)
             {
                 FSKCatchResult C = RollCatch(SpeciesTable, ESKTool::Jala);
+                if (C.SpeciesId.IsNone()) { continue; }
                 Loot.Add(C);
-                if (Inv) { Inv->AddCatch(C); }
+                Inv->AddCatch(C);
             }
-            OnCaught.Broadcast(Loot);
+            if (!Loot.IsEmpty())
+            {
+                OnCaught.Broadcast(Loot);
+            }
         }
         break;
     default:
