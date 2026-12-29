@@ -40,6 +40,16 @@
 - Every new physics/ecology function ships a deterministic automation test
   in `Source/SungaiKalimantan/Tests/`.
 - Validate before claiming done: `python3 Tools/validate_project.py` and
-  `python3 Scripts/Editor/validate_data.py`. Never claim a build/APK
+  `python3 Scripts/Editor/validate_data.py` and
+  `python3 Tools/validate_agent_config.py`. Never claim a build/APK
   succeeded without a real build log.
 - Read `AGENTS.md` and `Docs/ADR/` before changing architecture.
+
+## Tahap 16 — agent dahulu, Unreal kemudian
+- Follow `.github/muse-instructions.md`: validate the OmniRoute custom agent
+  repository setup first, then verify the UE 5.5 Development Editor build with
+  a real log, then the playable loop, and only afterward Android packaging.
+- OmniRoute is a repository custom-agent profile, not a built-in Copilot model
+  or external provider. Do not invent endpoints or credentials.
+- Keep save checksums/migrations, data-driven stable IDs, ID/EN localization,
+  mobile budgets, and the no-binary/no-ZIP policy intact.

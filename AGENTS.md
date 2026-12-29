@@ -11,10 +11,12 @@ Game Android, Unreal Engine 5.4, C++. Mancing, menjala, dan bubu di sungai Kalim
 - Masih kerangka (hanya ActivateSystem): SKAudioManager, SKBoatPawn, SKBubuComponent, SKFaunaAI, SKFishingRodComponent, SKNetComponent, SKQuestComponent, SKSaveGame, SKTideWeatherManager.
 
 ## Prioritas
-1. Build Development Editor tanpa error.
-2. Map uji sederhana, input, dan HUD: satu siklus mancing bisa dimainkan.
-3. APK pertama jalan di HP.
-4. Baru tambah aset realistis dan fitur lain.
+1. Selesaikan dan validasi custom agent repo OmniRoute (Tahap 16).
+2. Build Development Editor UE 5.5 tanpa error dengan log nyata; jangan ubah
+   asosiasi UE 5.4 saat ini secara diam-diam.
+3. Map uji sederhana, input, dan HUD: satu siklus mancing bisa dimainkan.
+4. APK pertama jalan di HP.
+5. Baru tambah aset realistis dan fitur lain.
 
 ## Aturan
 - Jangan klaim berhasil build tanpa log.
@@ -47,3 +49,9 @@ Game Android, Unreal Engine 5.4, C++. Mancing, menjala, dan bubu di sungai Kalim
 
 ## Tahap 9
 World/Ecology/Economy/System tahap 9 jangan dihapus saat merge. Save wajib checksum SKSaveIntegrityComponent.
+
+## Tahap 16 — OmniRoute sebelum Unreal build
+- Profil custom agent resmi repo ada di `.github/agents/omniroute.agent.md`; ini bukan model/provider eksternal dan tidak memerlukan endpoint atau secret.
+- Baca `.github/muse-instructions.md` untuk kontrak fase, data/save, localization IDs, performa Android, dan PR aman.
+- Jalankan `python3 Tools/validate_project.py`, `python3 Scripts/Editor/validate_data.py`, dan `python3 Tools/validate_agent_config.py`.
+- Setelah konfigurasi agent valid, lanjutkan build UE 5.5 dengan bukti log. Jangan mengklaim compile/APK tanpa benar-benar menjalankannya.
