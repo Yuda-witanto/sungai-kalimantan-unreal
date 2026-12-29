@@ -1,0 +1,102 @@
+[
+  {
+    "event": "AmbienceHutanSiang",
+    "loop": true,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "AmbienceHutanMalam",
+    "loop": true,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "SungaiArus",
+    "loop": true,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "HujanDaun",
+    "loop": true,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "BurungEnggang",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "BurungRangkong",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "KatakRawa",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "JangkrikMalam",
+    "loop": true,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "PerahuKlotok",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "JalaTebar",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "JalaTarik",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "BubuPasang",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "BubuAngkat",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "PancingLempar",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "IkanSambar",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "KepitingCapit",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "UdangLompat",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "PasarPagi",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "DialogDesa",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  },
+  {
+    "event": "PetirJauh",
+    "loop": false,
+    "source": "rekaman lapangan Kalimantan / library berlisensi, jangan sintesis generik"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "Q01",
+    "title": "Udang galah untuk warung dermaga",
+    "target": "UdangGalah",
+    "count": 3,
+    "reward": 150000
+  },
+  {
+    "id": "Q02",
+    "title": "Kepiting bakau pasang pagi",
+    "target": "KepitingBakau",
+    "count": 2,
+    "reward": 180000
+  },
+  {
+    "id": "Q03",
+    "title": "Jelawat kenduri kampung",
+    "target": "Jelawat",
+    "count": 1,
+    "reward": 200000
+  }
+]

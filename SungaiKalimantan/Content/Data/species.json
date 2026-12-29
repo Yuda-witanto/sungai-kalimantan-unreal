@@ -1,0 +1,156 @@
+[
+  {
+    "id": "Jelawat",
+    "name": "Ikan Jelawat",
+    "category": "ikan",
+    "minWeightKg": 0.6,
+    "maxWeightKg": 3.2,
+    "pricePerKg": 85000,
+    "rodWeight": 22,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Baung",
+    "name": "Ikan Baung",
+    "category": "ikan",
+    "minWeightKg": 0.4,
+    "maxWeightKg": 2.4,
+    "pricePerKg": 65000,
+    "rodWeight": 24,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Patin",
+    "name": "Patin Sungai",
+    "category": "ikan",
+    "minWeightKg": 0.8,
+    "maxWeightKg": 4.5,
+    "pricePerKg": 55000,
+    "rodWeight": 18,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Haruan",
+    "name": "Haruan / Gabus",
+    "category": "ikan",
+    "minWeightKg": 0.4,
+    "maxWeightKg": 1.8,
+    "pricePerKg": 70000,
+    "rodWeight": 16,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Lais",
+    "name": "Ikan Lais",
+    "category": "ikan",
+    "minWeightKg": 0.2,
+    "maxWeightKg": 0.9,
+    "pricePerKg": 90000,
+    "rodWeight": 10,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Toman",
+    "name": "Ikan Toman",
+    "category": "ikan",
+    "minWeightKg": 1.2,
+    "maxWeightKg": 6.0,
+    "pricePerKg": 75000,
+    "rodWeight": 6,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Belida",
+    "name": "Ikan Belida",
+    "category": "ikan",
+    "minWeightKg": 0.8,
+    "maxWeightKg": 3.5,
+    "pricePerKg": 180000,
+    "rodWeight": 4,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Seluang",
+    "name": "Ikan Seluang",
+    "category": "ikan",
+    "minWeightKg": 0.03,
+    "maxWeightKg": 0.14,
+    "pricePerKg": 45000,
+    "rodWeight": 0,
+    "netWeight": 34,
+    "trapWeight": 0
+  },
+  {
+    "id": "Sepat",
+    "name": "Ikan Sepat",
+    "category": "ikan",
+    "minWeightKg": 0.05,
+    "maxWeightKg": 0.2,
+    "pricePerKg": 40000,
+    "rodWeight": 0,
+    "netWeight": 26,
+    "trapWeight": 0
+  },
+  {
+    "id": "Betok",
+    "name": "Ikan Betok",
+    "category": "ikan",
+    "minWeightKg": 0.08,
+    "maxWeightKg": 0.3,
+    "pricePerKg": 50000,
+    "rodWeight": 0,
+    "netWeight": 20,
+    "trapWeight": 0
+  },
+  {
+    "id": "UdangSungai",
+    "name": "Udang Sungai",
+    "category": "udang",
+    "minWeightKg": 0.03,
+    "maxWeightKg": 0.14,
+    "pricePerKg": 110000,
+    "rodWeight": 0,
+    "netWeight": 20,
+    "trapWeight": 22
+  },
+  {
+    "id": "UdangGalah",
+    "name": "Udang Galah",
+    "category": "udang",
+    "minWeightKg": 0.08,
+    "maxWeightKg": 0.42,
+    "pricePerKg": 220000,
+    "rodWeight": 0,
+    "netWeight": 0,
+    "trapWeight": 36
+  },
+  {
+    "id": "KepitingBakau",
+    "name": "Kepiting Bakau",
+    "category": "kepiting",
+    "minWeightKg": 0.25,
+    "maxWeightKg": 1.1,
+    "pricePerKg": 160000,
+    "rodWeight": 0,
+    "netWeight": 0,
+    "trapWeight": 30
+  },
+  {
+    "id": "BelutRawa",
+    "name": "Belut Rawa",
+    "category": "ikan",
+    "minWeightKg": 0.2,
+    "maxWeightKg": 0.8,
+    "pricePerKg": 80000,
+    "rodWeight": 0,
+    "netWeight": 0,
+    "trapWeight": 12
+  }
+]

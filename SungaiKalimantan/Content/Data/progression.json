@@ -1,0 +1,38 @@
+[
+  {
+    "level": 1,
+    "title": "Anak Sungai",
+    "xp": 0,
+    "unlock": "Pancing bambu, bubu rotan"
+  },
+  {
+    "level": 2,
+    "title": "Penjala Muda",
+    "xp": 100,
+    "unlock": "Jala kecil"
+  },
+  {
+    "level": 3,
+    "title": "Pemburu Udang",
+    "xp": 400,
+    "unlock": "Bubu kawat"
+  },
+  {
+    "level": 4,
+    "title": "Penjaga Bakau",
+    "xp": 900,
+    "unlock": "Perangkap kepiting"
+  },
+  {
+    "level": 5,
+    "title": "Juragan Klotok",
+    "xp": 1600,
+    "unlock": "Perahu klotok"
+  },
+  {
+    "level": 6,
+    "title": "Tetua Sungai",
+    "xp": 2500,
+    "unlock": "Area hulu & quest desa lanjutan"
+  }
+]

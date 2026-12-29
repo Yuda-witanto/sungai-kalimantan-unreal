@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pak_darma",
+    "name": "Pak Darma",
+    "role": "Pengepul",
+    "village": "Kampung Lanting",
+    "market_hours": "05.00-11.00",
+    "greetings": [
+      "Hasilmu segar? Timbang di sini.",
+      "Pasar ramai pagi ini.",
+      "Simpan yang kecil, biar sungai tetap hidup."
+    ]
+  },
+  {
+    "id": "mak_sari",
+    "name": "Mak Sari",
+    "role": "IbuWarung",
+    "village": "Kampung Lanting",
+    "greetings": [
+      "Makan dulu sebelum ke sungai.",
+      "Ada kopi dan pisang goreng.",
+      "Hujan mau turun, hati-hati."
+    ]
+  },
+  {
+    "id": "pak_udin",
+    "name": "Pak Udin",
+    "role": "PembuatAlat",
+    "village": "Kampung Lanting",
+    "greetings": [
+      "Bubu rotan kuat kalau anyamannya rapat.",
+      "Jala robek? Bawa sini.",
+      "Pancing bagus dari bambu tua."
+    ]
+  },
+  {
+    "id": "nenek_rumi",
+    "name": "Nenek Rumi",
+    "role": "NelayanTua",
+    "village": "Kampung Lanting",
+    "greetings": [
+      "Air pasang membawa udang.",
+      "Jangan ambil kepiting bertelur.",
+      "Sungai memberi kalau dijaga."
+    ]
+  },
+  {
+    "id": "kepala_desa",
+    "name": "Pak Kepala Desa",
+    "role": "KepalaDesa",
+    "village": "Kampung Lanting",
+    "greetings": [
+      "Bantu jaga hutan bakau kita.",
+      "Dermaga perlu diperbaiki.",
+      "Anak muda harus kenal sungai."
+    ]
+  }
+]
