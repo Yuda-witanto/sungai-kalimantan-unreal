@@ -5,6 +5,11 @@
     "role": "Pengepul",
     "village": "Kampung Lanting",
     "market_hours": "05.00-11.00",
+    "schedule": [
+      {"start_hour": 5, "end_hour": 11, "activity": "pasar"},
+      {"start_hour": 11, "end_hour": 18, "activity": "dermaga"}
+    ],
+    "patrol_route": ["pasar_pagi", "dermaga"],
     "greetings": [
       "Hasilmu segar? Timbang di sini.",
       "Pasar ramai pagi ini.",
@@ -16,6 +21,10 @@
     "name": "Mak Sari",
     "role": "IbuWarung",
     "village": "Kampung Lanting",
+    "schedule": [
+      {"start_hour": 6, "end_hour": 21, "activity": "warung"}
+    ],
+    "patrol_route": ["warung"],
     "greetings": [
       "Makan dulu sebelum ke sungai.",
       "Ada kopi dan pisang goreng.",
@@ -27,6 +36,10 @@
     "name": "Pak Udin",
     "role": "PembuatAlat",
     "village": "Kampung Lanting",
+    "schedule": [
+      {"start_hour": 7, "end_hour": 17, "activity": "bengkel"}
+    ],
+    "patrol_route": ["toko_alat", "dermaga"],
     "greetings": [
       "Bubu rotan kuat kalau anyamannya rapat.",
       "Jala robek? Bawa sini.",
@@ -38,6 +51,11 @@
     "name": "Nenek Rumi",
     "role": "NelayanTua",
     "village": "Kampung Lanting",
+    "schedule": [
+      {"start_hour": 4, "end_hour": 10, "activity": "lubuk"},
+      {"start_hour": 16, "end_hour": 20, "activity": "dermaga"}
+    ],
+    "patrol_route": ["lubuk_baung", "dermaga"],
     "greetings": [
       "Air pasang membawa udang.",
       "Jangan ambil kepiting bertelur.",
@@ -49,6 +67,10 @@
     "name": "Pak Kepala Desa",
     "role": "KepalaDesa",
     "village": "Kampung Lanting",
+    "schedule": [
+      {"start_hour": 8, "end_hour": 16, "activity": "rumah_panjang"}
+    ],
+    "patrol_route": ["rumah_panjang", "dermaga"],
     "greetings": [
       "Bantu jaga hutan bakau kita.",
       "Dermaga perlu diperbaiki.",

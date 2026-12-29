@@ -2,27 +2,44 @@
   "quests": [
     {
       "id": "quest_baung_malam",
-      "giver": "nelayan_tua",
+      "giver": "nenek_rumi",
       "species": "baung",
       "count": 2,
       "reward_rupiah": 75000,
-      "reward_xp": 60
+      "reward_xp": 60,
+      "dialogue": {
+        "offer": "Baung naik selepas hujan di lubuk dalam. Bawakan dua ekor, Nak.",
+        "progress": "Lubuknya di hilir akar besar. Sabar, jangan berisik di perahu.",
+        "complete": "Nah, ini baung sungguhan. Ambil upahmu.",
+        "low_reputation": "Sungai perlu dijaga dulu sebelum aku menitipkan hasil."
+      }
     },
     {
       "id": "quest_kepiting_bakau",
-      "giver": "ibu_warung",
+      "giver": "mak_sari",
       "species": "kepiting_bakau",
       "count": 3,
       "reward_rupiah": 90000,
-      "reward_xp": 70
+      "reward_xp": 70,
+      "dialogue": {
+        "offer": "Warung perlu tiga kepiting bakau sebelum pasar ramai.",
+        "progress": "Pasang bubu dekat lumpur bakau saat air mulai surut.",
+        "complete": "Segar semua. Besok pelanggan pasti datang."
+      }
     },
     {
       "id": "quest_udang_galah",
-      "giver": "pengepul",
+      "giver": "pak_darma",
       "species": "udang_galah",
       "count": 5,
       "reward_rupiah": 150000,
-      "reward_xp": 100
+      "reward_xp": 100,
+      "dialogue": {
+        "offer": "Pengepul kota minta lima udang galah capit biru.",
+        "progress": "Bubu di lubuk tenang lebih baik daripada arus deras.",
+        "complete": "Capitnya panjang, harga bagus. Kerja rapi.",
+        "high_reputation": "Kualitas tangkapanmu dipercaya pasar; upah ini untuk hasil yang terjaga."
+      }
     }
   ]
 }

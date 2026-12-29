@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "SKDialogueQuestComponent.generated.h"
+class USKInventoryComponent;
 UENUM(BlueprintType) enum class ESKDialogueQuestState:uint8{Locked,Available,Active,ReadyToClaim,Completed};
 USTRUCT(BlueprintType) struct FSKDialogueQuestSaveState{
  GENERATED_BODY()
@@ -21,6 +22,9 @@ USTRUCT(BlueprintType) struct FSKDialogueQuest{
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> OfferLines;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> ProgressLines;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> CompleteLines;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> LowReputationLines;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> HighReputationLines;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) int32 ReputationThreshold=10;
  UPROPERTY(BlueprintReadOnly) ESKDialogueQuestState State=ESKDialogueQuestState::Available;
  UPROPERTY(BlueprintReadOnly) int32 Progress=0;
 };
@@ -35,6 +39,8 @@ class SUNGAIKALIMANTAN_API USKDialogueQuestComponent:public UActorComponent{
  UFUNCTION(BlueprintCallable) int32 RecordCatch(FName Species,int32 Count=1);
  UFUNCTION(BlueprintCallable) bool ClaimQuest(FName Id,int32& OutRupiah,int32& OutXP);
  UFUNCTION(BlueprintCallable) FText NextLine(FName Id) const;
+ UFUNCTION(BlueprintCallable) FText NextLineForReputation(FName Id,int32 Reputation) const;
+ UFUNCTION(BlueprintCallable) bool ClaimQuestReward(FName Id,USKInventoryComponent* Inventory,int32& OutXP);
  UFUNCTION(BlueprintPure) ESKDialogueQuestState StateOf(FName Id) const;
  TArray<FSKDialogueQuestSaveState> GetSaveState() const;
  bool CanRestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState) const;

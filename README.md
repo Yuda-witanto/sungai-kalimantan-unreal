@@ -127,3 +127,13 @@ Kedua validator dijalankan dalam CI. Tes C++ automation mencakup state
 quest/save, tetapi belum dijalankan di Unreal pada lingkungan ini. Belum ada
 menu, layar pause/game-over/restart yang lengkap atau peta/asset input yang
 memungkinkan uji end-to-end; tidak ada klaim compile Editor atau APK berhasil.
+
+## Tahap 11 — perluasan dan validasi
+
+Tahap 11 menambahkan konfigurasi region cabang/streaming, data jadwal dan rute
+NPC, dialog quest berbasis state/reputasi, penerapan hadiah Rupiah yang aman,
+serta validasi referensi dunia/NPC/quest. Rincian perubahan, prosedur UE 5.5,
+dan pekerjaan yang masih belum terimplementasi ada di
+`Docs/TAHAP11_PERLUASAN_DUNIA_NPC_EKONOMI_ANDROID.md`. Validasi Python dapat
+dijalankan dengan perintah yang sama seperti Tahap 10; tes Automation C++ dan
+build Editor/APK belum dijalankan di lingkungan ini.

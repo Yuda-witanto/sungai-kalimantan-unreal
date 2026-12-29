@@ -14,7 +14,7 @@ UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GE
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") float DayMinutes=440.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") TArray<FVector> BubuLocationsCm;
  UPROPERTY() TArray<FSKPlacedBubu> PlacedBubu;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 SaveVersion=7;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 SaveVersion=8;
  UPROPERTY() TArray<FSKDialogueQuestSaveState> QuestStates;
  UPROPERTY() int64 IntegrityChecksum=0;
 };
