@@ -166,6 +166,7 @@ KeyPassword=$($env:ANDROID_KEY_PASSWORD)
         "-clientconfig=$Configuration",
         "-cook",
         "-skipbuild",
+        "-package",
         "-stage",
         "-pak",
         "-archive",

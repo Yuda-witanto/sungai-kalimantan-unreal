@@ -76,6 +76,8 @@ def main():
         require(marker in shell_script, f"Linux build script is missing required guard/argument: {marker}")
     for marker in ("Build.version", "Build.bat", "RunUAT.bat", "ANDROID_SDK_ROOT", "ANDROID_NDK_ROOT", "JAVA_HOME", "arm64", "distribution"):
         require(marker in powershell_script, f"Windows build script is missing required guard/argument: {marker}")
+    require("-package" in shell_script, "Linux BuildCookRun must request package generation.")
+    require('"-package"' in powershell_script, "Windows BuildCookRun must request package generation.")
     require("ANDROID_KEYSTORE_PASSWORD" in shell_script and "ANDROID_KEY_PASSWORD" in shell_script,
             "Linux Shipping build must require keystore passwords through environment variables.")
     require("ANDROID_KEYSTORE_PASSWORD" in powershell_script and "ANDROID_KEY_PASSWORD" in powershell_script,

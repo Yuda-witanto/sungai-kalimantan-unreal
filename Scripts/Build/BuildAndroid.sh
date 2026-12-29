@@ -130,6 +130,7 @@ uat_args=(
     "-clientconfig=$configuration"
     -cook
     -skipbuild
+    -package
     -stage
     -pak
     -archive
