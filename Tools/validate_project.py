@@ -51,8 +51,13 @@ for rel in ["Source/SungaiKalimantan/Hydro/SKRiverFlowFieldSubsystem.cpp",
             "Source/SungaiKalimantan/World/SKWorldExpansionComponent.cpp",
             "Source/SungaiKalimantan/Ecology/SKFaunaEcosystemComponent.cpp",
             "Source/SungaiKalimantan/System/SKSaveIntegrityComponent.cpp",
+            "Source/SungaiKalimantan/System/SKRuntimeDataSubsystem.cpp",
             "Docs/TAHAP9_DUNIA_BESAR.md",
-            "Docs/TAHAP10_STABILISASI_GAMEPLAY_SAVE_TEST.md"]:
+            "Docs/TAHAP10_STABILISASI_GAMEPLAY_SAVE_TEST.md",
+            "Docs/TAHAP12_RUNTIME_DATA_PATROL_QUEST_MARKET.md"]:
     if not (root/rel).exists(): errs.append(f"hilang: {rel}")
+game_ini = (root/"Config/DefaultGame.ini").read_text()
+if '[/Script/UnrealEd.ProjectPackagingSettings]' not in game_ini or 'DirectoriesToAlwaysStageAsUFS=(Path="Data")' not in game_ini:
+    errs.append("Config/DefaultGame.ini: runtime Content/Data not staged as UFS")
 print("ERROR:", errs if errs else "tidak ada")
 sys.exit(1 if errs else 0)

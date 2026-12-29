@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validasi proyek dan data gameplay
+      - name: Validasi proyek, skema runtime, dan data Tahap 12
         run: |
           python3 Tools/validate_project.py
           python3 Scripts/Editor/validate_data.py

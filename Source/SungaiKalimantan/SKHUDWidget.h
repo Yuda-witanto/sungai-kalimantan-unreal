@@ -5,6 +5,7 @@
 
 class UTextBlock;
 class UProgressBar;
+class USKDialogueQuestComponent;
 
 /**
  * Tahap 4 — HUD C++ (UMG) tanpa aset Blueprint: jam/cuaca, uang,
@@ -24,6 +25,7 @@ public:
 	void SetStamina(float Fraction01);
 	UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan|UI")
 	void SetPrompt(const FString& Text);
+	void BindQuestTracker(USKDialogueQuestComponent* Quest);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -32,5 +34,8 @@ private:
 	UPROPERTY() TObjectPtr<UTextBlock> ClockWeatherText;
 	UPROPERTY() TObjectPtr<UTextBlock> MoneyText;
 	UPROPERTY() TObjectPtr<UTextBlock> PromptText;
+	UPROPERTY() TObjectPtr<UTextBlock> QuestText;
 	UPROPERTY() TObjectPtr<UProgressBar> StaminaBar;
+	UPROPERTY() TObjectPtr<USKDialogueQuestComponent> QuestComponent;
+	void RefreshQuestTracker();
 };
