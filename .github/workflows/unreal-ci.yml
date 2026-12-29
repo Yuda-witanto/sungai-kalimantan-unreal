@@ -11,3 +11,4 @@ jobs:
           python3 Tools/validate_project.py
           python3 Scripts/Editor/validate_data.py
           python3 Tools/validate_agent_config.py
+          python3 Tools/validate_android_build.py

@@ -223,3 +223,17 @@ python3 Tools/validate_project.py
 python3 Scripts/Editor/validate_data.py
 python3 Tools/validate_agent_config.py
 ```
+
+## Tahap 17 — UE 5.5 Android build dan uji rilis
+
+Script lokal tersedia di `Scripts/Build/BuildAndroid.ps1` dan
+`Scripts/Build/BuildAndroid.sh`. Proyek tetap berasosiasi dengan UE 5.4;
+builder UE 5.5 dipilih melalui `UE_ROOT` secara eksplisit, tanpa migrasi
+asosiasi proyek. Build development/shipping, validasi hosted, signing,
+batasan map/aset yang belum tersedia, dan checklist QA perangkat dijelaskan
+di [`Docs/TAHAP17_ANDROID_BUILD_RELEASE.md`](Docs/TAHAP17_ANDROID_BUILD_RELEASE.md).
+
+Icon dan splash prosedural masih berupa SVG sumber di `Docs/Assets/`. Itu
+bukan aset Android yang telah diimpor atau dibundel; tidak ada `.png`, `.umap`,
+APK, atau biner lain yang dibuat/di-commit oleh tahap ini. Build Unreal/APK
+belum dijalankan di lingkungan tanpa UE 5.5, Android SDK/NDK, dan JDK.

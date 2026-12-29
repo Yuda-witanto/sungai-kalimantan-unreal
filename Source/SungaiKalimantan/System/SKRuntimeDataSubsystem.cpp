@@ -86,16 +86,16 @@ void USKRuntimeDataSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 				Object->TryGetObjectField(TEXT("profiles"), Profiles) && Profiles && Profiles->IsValid() &&
 				Profiles->Get()->Values.Num() > 0;
 		}
-		else
-		{
-			const TArray<TSharedPtr<FJsonValue>>* Records = nullptr;
-			bValidSchema = Root->TryGetArray(Records) && Records && Records->Num() > 0;
-		}
 		else if(FCString::Stricmp(Spec.Id,TEXT("needs"))==0)
 		{
 			const TSharedPtr<FJsonObject> Object=Root->AsObject();
 			bool bEnabled=false;
 			bValidSchema=Object.IsValid()&&Object->TryGetBoolField(TEXT("enabled"),bEnabled);
+		}
+		else
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Records = nullptr;
+			bValidSchema = Root->TryGetArray(Records) && Records && Records->Num() > 0;
 		}
 		if (!bValidSchema)
 		{

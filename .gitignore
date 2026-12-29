@@ -5,6 +5,8 @@ Saved/
 *.apk
 *.aab
 *.obb
+*.keystore
+*.jks
 .vs/
 *.sln
 *.suo

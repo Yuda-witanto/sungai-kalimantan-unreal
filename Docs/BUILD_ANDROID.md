@@ -1,8 +1,13 @@
-# Build APK Android (Unreal Engine 5.4)
+# Build Android (Unreal Engine)
+
+Panduan Tahap 17 yang menjadi acuan build UE 5.5 adalah
+[`TAHAP17_ANDROID_BUILD_RELEASE.md`](TAHAP17_ANDROID_BUILD_RELEASE.md). File ini
+mempertahankan catatan prasyarat manual dari paket awal UE 5.4; proyek masih
+berasosiasi dengan UE 5.4 dan asosiasi tersebut tidak diubah oleh script UE 5.5.
 
 ## Prasyarat di komputer build
 
-- Unreal Engine 5.4 (Epic Games Launcher)
+- Unreal Engine 5.5 untuk mengikuti build script Tahap 17 (Epic Games Launcher)
 - Visual Studio 2022 + workload "Game development with C++"
 - Android Studio (versi yang direkomendasikan UE 5.4) dengan:
   - Android SDK Platform 34, Build-Tools 34
@@ -12,10 +17,12 @@
   untuk mengatur ANDROID_HOME, NDKROOT, JAVA_HOME secara otomatis.
 - HP Android arm64, Android 8.0+ (API 26+), USB debugging aktif untuk tes.
 
-## Langkah
+## Langkah manual legacy
 
-1. Buka `SungaiKalimantan.uproject`, pastikan proyek ter-build tanpa error
-   (Build → Build Solution di Visual Studio, konfigurasi Development Editor).
+1. Ikuti prasyarat serta perintah `Scripts/Build/BuildAndroid.ps1` atau
+   `Scripts/Build/BuildAndroid.sh` pada panduan Tahap 17. Buka proyek hanya
+   setelah memilih instalasi UE secara sengaja; jangan ubah `EngineAssociation`
+   hanya agar cocok dengan instalasi.
 2. Buat peta `Content/Maps/L_SungaiKalimantan` (Docs/WORLD.md) dan Blueprint
    (Docs/BLUEPRINTS.md). DefaultEngine.ini sudah menunjuk peta & GameMode ini.
 3. Project Settings → Platforms → Android:
@@ -24,10 +31,10 @@
    - Configure Now bila ada peringatan SDK/NDK.
 4. Untuk tes cepat di HP: toolbar Play → dropdown → Android device,
    atau Platforms → Android → Package Project → pilih folder output.
-5. Hasil: `Android_ASTC/SungaiKalimantan-arm64.apk` (+ .bat installer).
-   Pasang manual: `adb install -r SungaiKalimantan-arm64.apk`.
-6. Rilis Play Store: Project Settings → Android → centang
-   "Generate bundle (AAB)" dan isi keystore rilis, lalu Package Project lagi.
+5. Hasil package bergantung pada konfigurasi UE/Android yang terpasang.
+   Untuk QA gunakan `adb install -r <path-apk>`.
+6. Untuk rilis, ikuti alur Shipping dan signing environment pada panduan
+   Tahap 17; jangan simpan keystore/password di konfigurasi atau repo.
 
 ## Build Windows (untuk tes desktop)
 

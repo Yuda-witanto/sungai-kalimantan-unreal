@@ -1,0 +1,62 @@
+name: Android UE 5.5 build
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_android_build:
+        description: Run Unreal Android build on the configured self-hosted runner
+        type: boolean
+        required: true
+        default: false
+      configuration:
+        description: Unreal configuration to package
+        type: choice
+        required: true
+        default: Development
+        options:
+          - Development
+          - Shipping
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate repository and Android build configuration
+        run: |
+          python3 Tools/validate_project.py
+          python3 Scripts/Editor/validate_data.py
+          python3 Tools/validate_agent_config.py
+          python3 Tools/validate_android_build.py
+
+  build-android:
+    if: ${{ inputs.run_android_build }}
+    needs: validate
+    runs-on: [self-hosted, Windows, X64, unreal-5.5, android]
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    env:
+      UE_ROOT: ${{ vars.UNREAL_5_5_ROOT }}
+      ANDROID_SDK_ROOT: ${{ vars.ANDROID_SDK_ROOT }}
+      ANDROID_NDK_ROOT: ${{ vars.ANDROID_NDK_ROOT }}
+      JAVA_HOME: ${{ vars.JAVA_HOME }}
+      ANDROID_KEYSTORE: ${{ vars.ANDROID_KEYSTORE_PATH }}
+      ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Build and package Android arm64
+        shell: pwsh
+        run: .\Scripts\Build\BuildAndroid.ps1 -Configuration "${{ inputs.configuration }}"
