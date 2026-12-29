@@ -1,4 +1,9 @@
 #include "SKWorldExpansionComponent.h"
+#include "System/SKRuntimeDataSubsystem.h"
+#include "Engine/GameInstance.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "SungaiKalimantan.h"
 
 USKWorldExpansionComponent::USKWorldExpansionComponent()
 {
@@ -15,6 +20,73 @@ USKWorldExpansionComponent::USKWorldExpansionComponent()
  AddYRegion(TEXT("AnakSungaiHulu"),18000.f,Limit,18.f);
  AddYRegion(TEXT("MuaraBakau"),-Limit,-18000.f,24.f);
  AddXRegion(TEXT("RawaGambut"),12000.f,Limit,14.f);
+}
+
+void USKWorldExpansionComponent::BeginPlay()
+{
+ Super::BeginPlay();
+ if(UGameInstance* GI=GetWorld()?GetWorld()->GetGameInstance():nullptr)
+  if(USKRuntimeDataSubsystem* Data=GI->GetSubsystem<USKRuntimeDataSubsystem>())
+  {
+   FString Json;
+   if(Data->GetDocument(TEXT("regions"),Json)&&!LoadRegionsJson(Json))
+    UE_LOG(LogSungai,Warning,TEXT("World region data schema invalid; retaining built-in regions"));
+  }
+}
+
+bool USKWorldExpansionComponent::LoadRegionsJson(const FString& Json)
+{
+ TSharedPtr<FJsonObject> Root;
+ if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root)||!Root.IsValid())return false;
+ const TArray<TSharedPtr<FJsonValue>>* BranchValues=nullptr;
+ const TArray<TSharedPtr<FJsonValue>>* RegionValues=nullptr;
+ if(!Root->TryGetArrayField(TEXT("branches"),BranchValues)||!BranchValues||BranchValues->Num()==0||
+    !Root->TryGetArrayField(TEXT("branch_regions"),RegionValues)||!RegionValues)return false;
+ TArray<FName> NewBranches;
+ for(const TSharedPtr<FJsonValue>& Value:*BranchValues)
+ {
+  if(!Value.IsValid()||Value->Type!=EJson::String)return false;
+  const FName Id(*Value->AsString());
+  if(Id.IsNone()||NewBranches.Contains(Id))return false;
+  NewBranches.Add(Id);
+ }
+ TArray<FSKWorldBranchRegion> NewRegions;
+ for(const TSharedPtr<FJsonValue>& Value:*RegionValues)
+ {
+  const TSharedPtr<FJsonObject> Record=Value.IsValid()?Value->AsObject():nullptr;
+  FString Id,Axis;double Travel=0;
+  if(!Record.IsValid()||!Record->TryGetStringField(TEXT("id"),Id)||!Record->TryGetStringField(TEXT("axis"),Axis)||
+     !Record->TryGetNumberField(TEXT("travel_minutes_from_main"),Travel)||!FMath::IsFinite(Travel)||Travel<=0||
+     (Axis!=TEXT("x")&&Axis!=TEXT("y")))return false;
+  FSKWorldBranchRegion Region;Region.Id=FName(*Id);Region.TravelMinutesFromMain=static_cast<float>(Travel);
+  Region.bBoundX=Axis==TEXT("x");Region.bBoundY=Axis==TEXT("y");
+  const float Limit=TNumericLimits<float>::Max();
+  if(Region.bBoundX){Region.MinCm.X=-Limit;Region.MaxCm.X=Limit;}
+  else{Region.MinCm.Y=-Limit;Region.MaxCm.Y=Limit;}
+  const TSharedPtr<FJsonValue> MinValue=Record->TryGetField(TEXT("min_cm"));
+  const TSharedPtr<FJsonValue> MaxValue=Record->TryGetField(TEXT("max_cm"));
+  if(!MinValue.IsValid()||!MaxValue.IsValid())return false;
+  if(MinValue->Type==EJson::Number)
+  {
+   const double Number=MinValue->AsNumber();if(!FMath::IsFinite(Number))return false;
+   if(Region.bBoundX)Region.MinCm.X=static_cast<float>(Number);else Region.MinCm.Y=static_cast<float>(Number);
+  }
+  else if(MinValue->Type!=EJson::Null)return false;
+  if(MaxValue->Type==EJson::Number)
+  {
+   const double Number=MaxValue->AsNumber();if(!FMath::IsFinite(Number))return false;
+   if(Region.bBoundX)Region.MaxCm.X=static_cast<float>(Number);else Region.MaxCm.Y=static_cast<float>(Number);
+  }
+  else if(MaxValue->Type!=EJson::Null)return false;
+  const float Low=Region.bBoundX?Region.MinCm.X:Region.MinCm.Y;
+  const float High=Region.bBoundX?Region.MaxCm.X:Region.MaxCm.Y;
+  if((MinValue->Type==EJson::Null&&MaxValue->Type==EJson::Null)||
+     (MinValue->Type==EJson::Number&&MaxValue->Type==EJson::Number&&High<=Low)||
+     !NewBranches.Contains(Region.Id))return false;
+  NewRegions.Add(Region);
+ }
+ Branches=MoveTemp(NewBranches);BranchRegions=MoveTemp(NewRegions);
+ return true;
 }
 
 bool USKWorldExpansionComponent::Contains(const FSKWorldBranchRegion& R,const FVector& P) const

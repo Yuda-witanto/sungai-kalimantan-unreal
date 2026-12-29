@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"id": "umpan_cacing", "price_rupiah": 2500, "stock": 40, "max_stock": 100},
+    {"id": "umpan_udang_kecil", "price_rupiah": 5000, "stock": 25, "max_stock": 80},
+    {"id": "bubu_rotan", "price_rupiah": 45000, "stock": 8, "max_stock": 20}
+  ]
+}

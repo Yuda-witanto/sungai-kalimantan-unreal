@@ -10,6 +10,7 @@
       {"start_hour": 11, "end_hour": 18, "activity": "dermaga"}
     ],
     "patrol_route": ["pasar_pagi", "dermaga"],
+    "patrol_waypoints_cm": [[700, 0, 145], [2300, -900, 0]],
     "greetings": [
       "Hasilmu segar? Timbang di sini.",
       "Pasar ramai pagi ini.",
@@ -25,6 +26,7 @@
       {"start_hour": 6, "end_hour": 21, "activity": "warung"}
     ],
     "patrol_route": ["warung"],
+    "patrol_waypoints_cm": [[2600, 600, 0]],
     "greetings": [
       "Makan dulu sebelum ke sungai.",
       "Ada kopi dan pisang goreng.",
@@ -40,6 +42,7 @@
       {"start_hour": 7, "end_hour": 17, "activity": "bengkel"}
     ],
     "patrol_route": ["toko_alat", "dermaga"],
+    "patrol_waypoints_cm": [[2300, -900, 0], [700, 0, 145]],
     "greetings": [
       "Bubu rotan kuat kalau anyamannya rapat.",
       "Jala robek? Bawa sini.",
@@ -56,6 +59,7 @@
       {"start_hour": 16, "end_hour": 20, "activity": "dermaga"}
     ],
     "patrol_route": ["lubuk_baung", "dermaga"],
+    "patrol_waypoints_cm": [[-3800, -6200, 0], [700, 0, 145]],
     "greetings": [
       "Air pasang membawa udang.",
       "Jangan ambil kepiting bertelur.",
@@ -71,6 +75,7 @@
       {"start_hour": 8, "end_hour": 16, "activity": "rumah_panjang"}
     ],
     "patrol_route": ["rumah_panjang", "dermaga"],
+    "patrol_waypoints_cm": [[2900, 7400, 0], [700, 0, 145]],
     "greetings": [
       "Bantu jaga hutan bakau kita.",
       "Dermaga perlu diperbaiki.",

@@ -34,6 +34,7 @@ int32 USKInventoryComponent::SellAll()
 
 int32 USKInventoryComponent::SellAllAtMarket(USKMarketComponent* Market)
 {
+    if (Market) { Market->RefreshEnvironmentalConditions(); }
     int64 Total = 0;
     for (const FSKCatchResult& C : Catches) { Total += FMath::Max(0, Market ? Market->QuoteCatch(C) : C.ValueRupiah); }
     const int32 Paid = static_cast<int32>(FMath::Min<int64>(Total, MAX_int32 - FMath::Max(0, MoneyRupiah)));
@@ -42,6 +43,7 @@ int32 USKInventoryComponent::SellAllAtMarket(USKMarketComponent* Market)
 void USKInventoryComponent::RestoreState(const TArray<FSKCatchResult>& InCatches, int32 InMoneyRupiah)
 {
     Catches.Reset();
+    Goods.Reset();
     for (const FSKCatchResult& Catch : InCatches)
     {
         if (!Catch.SpeciesId.IsNone() && FMath::IsFinite(Catch.WeightKg) &&

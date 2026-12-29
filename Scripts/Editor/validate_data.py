@@ -72,6 +72,7 @@ for index, item in enumerate(species):
 npc_path = "Content/Data/npc_village.json"
 npcs = records(npc_path)
 npc_ids = unique_ids(npcs, npc_path)
+dialogue_quests = []
 for index, npc in enumerate(npcs):
     path = f"{npc_path}[{index}]"
     if not isinstance(npc, dict):
@@ -103,6 +104,17 @@ for index, npc in enumerate(npcs):
     route = npc.get("patrol_route", [])
     if not isinstance(route, list) or any(not isinstance(point, str) or not point.strip() for point in route):
         errs.append(f"{path}: patrol_route must contain non-empty strings")
+    waypoints = npc.get("patrol_waypoints_cm")
+    if not isinstance(waypoints, list) or not waypoints:
+        errs.append(f"{path}: patrol_waypoints_cm must be a non-empty array")
+    else:
+        for waypoint_index, point in enumerate(waypoints):
+            valid_point = isinstance(point, list) and len(point) == 3 and all(
+                isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+                for value in point
+            )
+            if not valid_point:
+                errs.append(f"{path}.patrol_waypoints_cm[{waypoint_index}]: expected finite [x,y,z] centimeters")
 
 for path, key in (("Content/Data/quests.json", None), ("Content/Data/dialogue_quests.json", "quests")):
     quests = records(path, key)
@@ -124,6 +136,7 @@ for path, key in (("Content/Data/quests.json", None), ("Content/Data/dialogue_qu
         if isinstance(target, str) and normalized_target not in species_ids:
             errs.append(f"{record_path}: unknown species {target}")
         if path.endswith("dialogue_quests.json"):
+            dialogue_quests.append(quest)
             giver = quest.get("giver")
             if not isinstance(giver, str) or giver.casefold() not in npc_ids:
                 errs.append(f"{record_path}: unknown NPC giver {giver}")
@@ -137,6 +150,75 @@ for path, key in (("Content/Data/quests.json", None), ("Content/Data/dialogue_qu
                 for line_key in ("low_reputation", "high_reputation"):
                     if line_key in dialogue and (not isinstance(dialogue[line_key], str) or not dialogue[line_key].strip()):
                         errs.append(f"{record_path}: dialogue.{line_key} must be a non-empty string")
+            prerequisites = quest.get("prerequisites", [])
+            if not isinstance(prerequisites, list) or any(not isinstance(item, str) or not item.strip() for item in prerequisites):
+                errs.append(f"{record_path}: prerequisites must contain non-empty ids")
+            elif len({item.casefold() for item in prerequisites}) != len(prerequisites) or quest.get("id", "").casefold() in {item.casefold() for item in prerequisites}:
+                errs.append(f"{record_path}: duplicate or self prerequisite")
+            objectives = quest.get("objectives")
+            if objectives is not None:
+                if not isinstance(objectives, list) or not objectives:
+                    errs.append(f"{record_path}: objectives must be a non-empty array")
+                else:
+                    for objective_index, objective in enumerate(objectives):
+                        objective_path = f"{record_path}.objectives[{objective_index}]"
+                        if not isinstance(objective, dict):
+                            errs.append(f"{objective_path}: expected object")
+                            continue
+                        objective_species = objective.get("species")
+                        normalized_objective_species = "".join(character for character in objective_species.casefold() if character.isalnum()) if isinstance(objective_species, str) else ""
+                        if normalized_objective_species not in species_ids:
+                            errs.append(f"{objective_path}: unknown species {objective_species}")
+                        nonnegative_number(objective, "count", objective_path, positive=True)
+                        for field, maximum in (("min_rain_01", 1), ("min_flow_cm_s", 300), ("max_flow_cm_s", 300)):
+                            value = objective.get(field)
+                            if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 or value > maximum):
+                                errs.append(f"{objective_path}: {field} must be in [0, {maximum}]")
+                        minimum_flow = objective.get("min_flow_cm_s", 0)
+                        maximum_flow = objective.get("max_flow_cm_s", 300)
+                        if isinstance(minimum_flow, (int, float)) and isinstance(maximum_flow, (int, float)) and minimum_flow > maximum_flow:
+                            errs.append(f"{objective_path}: min_flow_cm_s exceeds max_flow_cm_s")
+
+dialogue_ids = {item["id"].casefold() for item in dialogue_quests if isinstance(item, dict) and isinstance(item.get("id"), str)}
+for quest in dialogue_quests:
+    if not isinstance(quest, dict):
+        continue
+    for prerequisite in quest.get("prerequisites", []) if isinstance(quest.get("prerequisites", []), list) else []:
+        if isinstance(prerequisite, str) and prerequisite.casefold() not in dialogue_ids:
+            errs.append(f"dialogue quest {quest.get('id')}: unknown prerequisite {prerequisite}")
+resolved = set()
+while len(resolved) < len(dialogue_ids):
+    new_ids = {
+        quest["id"].casefold()
+        for quest in dialogue_quests
+        if isinstance(quest, dict) and isinstance(quest.get("id"), str)
+        and quest["id"].casefold() not in resolved
+        and isinstance(quest.get("prerequisites", []), list)
+        and all(isinstance(item, str) and item.casefold() in resolved for item in quest.get("prerequisites", []))
+    }
+    if not new_ids:
+        if dialogue_ids - resolved:
+            errs.append("Content/Data/dialogue_quests.json: prerequisite cycle or invalid prerequisite")
+        break
+    resolved.update(new_ids)
+
+catalog_path = "Content/Data/market_catalog.json"
+catalog = documents.get(catalog_path)
+if not isinstance(catalog, dict) or not isinstance(catalog.get("items"), list) or not catalog["items"]:
+    errs.append(f"{catalog_path}: items must be a non-empty array")
+else:
+    catalog_items = catalog["items"]
+    unique_ids(catalog_items, catalog_path)
+    for index, item in enumerate(catalog_items):
+        path = f"{catalog_path}.items[{index}]"
+        if not isinstance(item, dict):
+            errs.append(f"{path}: expected object")
+            continue
+        nonnegative_number(item, "price_rupiah", path)
+        stock = nonnegative_number(item, "stock", path)
+        maximum = nonnegative_number(item, "max_stock", path)
+        if stock is not None and maximum is not None and stock > maximum:
+            errs.append(f"{path}: stock exceeds max_stock")
 
 branches_path = "Content/Data/world_branches.json"
 world = documents.get(branches_path)

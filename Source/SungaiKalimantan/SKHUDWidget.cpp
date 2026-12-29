@@ -3,6 +3,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "Narrative/SKDialogueQuestComponent.h"
 
 static UTextBlock* MakeLabel(UUserWidget* Owner, UCanvasPanel* Canvas,
 	const FString& Text, const FVector2D& Pos, int32 FontSize)
@@ -31,6 +32,8 @@ void USKHUDWidget::NativeConstruct()
 	ClockWeatherText = MakeLabel(this, Canvas, TEXT("06:00 · Cerah"), FVector2D(24.f, 18.f), 22);
 	MoneyText = MakeLabel(this, Canvas, TEXT("Rp0"), FVector2D(24.f, 52.f), 22);
 	PromptText = MakeLabel(this, Canvas, TEXT(""), FVector2D(24.f, 640.f), 24);
+	QuestText = MakeLabel(this, Canvas, TEXT(""), FVector2D(24.f, 126.f), 18);
+	RefreshQuestTracker();
 
 	StaminaBar = NewObject<UProgressBar>(this);
 	StaminaBar->SetPercent(1.f);
@@ -39,6 +42,22 @@ void USKHUDWidget::NativeConstruct()
 	{
 		Slot->SetPosition(FVector2D(24.f, 92.f));
 		Slot->SetSize(FVector2D(260.f, 18.f));
+	}
+}
+
+void USKHUDWidget::BindQuestTracker(USKDialogueQuestComponent* Quest)
+{
+	if (QuestComponent) { QuestComponent->OnQuestChanged.RemoveAll(this); }
+	QuestComponent = Quest;
+	if (QuestComponent) { QuestComponent->OnQuestChanged.AddUObject(this, &USKHUDWidget::RefreshQuestTracker); }
+	RefreshQuestTracker();
+}
+
+void USKHUDWidget::RefreshQuestTracker()
+{
+	if (QuestText)
+	{
+		QuestText->SetText(QuestComponent ? QuestComponent->GetTrackerText() : FText::GetEmpty());
 	}
 }
 

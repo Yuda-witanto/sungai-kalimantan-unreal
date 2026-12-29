@@ -9,7 +9,8 @@ public class SungaiKalimantan : ModuleRules
         {
             "Core", "CoreUObject", "Engine", "InputCore",
             "EnhancedInput", "UMG", "Slate", "SlateCore",
-            "Niagara", "Water", "Landscape", "PCG", "ProceduralMeshComponent"
+            "Niagara", "Water", "Landscape", "PCG", "ProceduralMeshComponent",
+            "Json"
         });
     }
 }

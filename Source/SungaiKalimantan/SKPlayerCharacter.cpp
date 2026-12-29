@@ -21,6 +21,7 @@
 #include "System/SKPhotoEncyclopediaAchievementComponent.h"
 #include "System/SKLocalizationAccessibilityComponent.h"
 #include "System/SKSaveIntegrityComponent.h"
+#include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -93,8 +94,16 @@ void ASKPlayerCharacter::BeginPlay()
 
 void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
 {
+    float FlowSpeed = 0.f;
+    if (const USKRiverFlowFieldSubsystem* Flow = GetWorld()->GetSubsystem<USKRiverFlowFieldSubsystem>())
+    {
+        FlowSpeed = Flow->SampleRiver(GetActorLocation()).FlowVelocityCmPerSec.Size();
+    }
+    const float Rain01 = SeasonWeather ? SeasonWeather->Rain01 : 0.f;
+    if (Market) { Market->SetEnvironmentalConditions(Rain01, FlowSpeed); }
     if (DialogueQuest)
     {
+        DialogueQuest->SetEnvironmentalConditions(Rain01, FlowSpeed);
         DialogueQuest->RecordCatch(Catch.SpeciesId);
     }
 }

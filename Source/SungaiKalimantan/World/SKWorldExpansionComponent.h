@@ -22,12 +22,14 @@ class USKWorldExpansionComponent : public UActorComponent
 { GENERATED_BODY()
 public:
  USKWorldExpansionComponent();
+ virtual void BeginPlay() override;
 
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FName> Branches;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FSKWorldBranchRegion> BranchRegions;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) FName SecondVillage;
  UFUNCTION(BlueprintCallable) FName BranchAt(FVector P) const;
  UFUNCTION(BlueprintCallable) float TravelMinutes(FName From,FName To) const;
+ bool LoadRegionsJson(const FString& Json);
 
 private:
  bool Contains(const FSKWorldBranchRegion& Region,const FVector& P) const;

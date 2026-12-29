@@ -6,6 +6,7 @@
 #include "SKInventoryMarketWidget.h"
 #include "SKInventoryComponent.h"
 #include "SKMarketComponent.h"
+#include "Narrative/SKDialogueQuestComponent.h"
 #include "Engine/World.h"
 #include "Blueprint/UserWidget.h"
 
@@ -30,6 +31,8 @@ void ASKGameMode::BeginPlay()
         {
             HUD->AddToViewport();
             HUD->SetPrompt(TEXT("Hadap ke sungai untuk mancing / menjala / memasang bubu"));
+            if (ASKPlayerCharacter* Player = Cast<ASKPlayerCharacter>(PC->GetPawn()))
+            { HUD->BindQuestTracker(Player->DialogueQuest); }
         }
         if (USKInventoryMarketWidget* Panel = CreateWidget<USKInventoryMarketWidget>(PC, USKInventoryMarketWidget::StaticClass()))
         {
