@@ -5,6 +5,7 @@
 #include "SKBubuComponent.h"
 #include "SKFishingComponent.h"
 #include "SKSaveManagerComponent.h"
+#include "SKSaveGame.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSKFishingSessionTest,"SungaiKalimantan.Fishing.SessionCycle",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FSKFishingSessionTest::RunTest(const FString&){
  const FSKCatchResult A=USKFishingSessionComponent::MakeCatch(TEXT("Baung"),42);
@@ -28,6 +29,7 @@ bool FSKNetBubuSaveTest::RunTest(const FString&){
  TestTrue(TEXT("save v7 valid"),USKSaveManagerComponent::IsValidSaveVersion(7));
  TestTrue(TEXT("save v8 valid"),USKSaveManagerComponent::IsValidSaveVersion(8));
  TestFalse(TEXT("save masa depan ditolak"),USKSaveManagerComponent::IsValidSaveVersion(99));
+ TestEqual(TEXT("save baru memakai versi 8"),NewObject<USKSaveGame>()->SaveVersion,8);
  auto* Fishing=NewObject<USKFishingComponent>();
  Fishing->RestoreToolForLoad(ESKTool::Jala);
  TestEqual(TEXT("load restores selected tool"),(int32)Fishing->CurrentTool,(int32)ESKTool::Jala);

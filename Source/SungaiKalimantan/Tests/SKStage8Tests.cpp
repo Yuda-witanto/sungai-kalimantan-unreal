@@ -2,6 +2,7 @@
 #include "Assets/SKProceduralMeshFactory.h"
 #include "Animation/SKAnimStateComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
+#include "SKInventoryComponent.h"
 #include "System/SKTutorialComponent.h"
 #include "System/SKAndroidGraphicsSettings.h"
 #include "System/SKProfilingBudgetComponent.h"
@@ -24,6 +25,25 @@ bool FSKStage8QuestTutorialTest::RunTest(const FString&){
  int32 Rp=0,XP=0;TestTrue(TEXT("claim"),Q->ClaimQuest("quest_baung_malam",Rp,XP));
  TestTrue(TEXT("reward"),Rp>0&&XP>0);
  TestFalse(TEXT("no double claim"),Q->ClaimQuest("quest_baung_malam",Rp,XP));
+ TestTrue(TEXT("negative reputation dialogue"),Q->NextLineForReputation("quest_baung_malam",-10).ToString().StartsWith(TEXT("Sungai perlu")));
+ TestTrue(TEXT("missing branch falls back"),Q->NextLineForReputation("quest_udang_galah",0).ToString().StartsWith(TEXT("Pengepul")));
+ TestTrue(TEXT("positive reputation dialogue"),Q->NextLineForReputation("quest_udang_galah",10).ToString().StartsWith(TEXT("Kualitas")));
+ TestTrue(TEXT("unknown quest has no dialogue"),Q->NextLine("missing_quest").IsEmpty());
+ Q->Quests[0].CompleteLines.Empty();
+ TestTrue(TEXT("missing completion line falls back"),Q->NextLine("quest_baung_malam").ToString().StartsWith(TEXT("Lubuknya")));
+ auto* RewardQ=NewObject<USKDialogueQuestComponent>();auto* Inventory=NewObject<USKInventoryComponent>();
+ Inventory->MoneyRupiah=1000;
+ TestTrue(TEXT("reward quest accepts"),RewardQ->AcceptQuest("quest_kepiting_bakau"));
+ RewardQ->RecordCatch("KepitingBakau",3);int32 RewardXP=0;
+ TestTrue(TEXT("claim applies rupiah"),RewardQ->ClaimQuestReward("quest_kepiting_bakau",Inventory,RewardXP));
+ TestEqual(TEXT("reward credited once"),Inventory->MoneyRupiah,91000);
+ TestEqual(TEXT("reward xp returned"),RewardXP,70);
+ TestFalse(TEXT("reward cannot duplicate"),RewardQ->ClaimQuestReward("quest_kepiting_bakau",Inventory,RewardXP));
+ auto* OverflowQ=NewObject<USKDialogueQuestComponent>();
+ auto* FullWallet=NewObject<USKInventoryComponent>();FullWallet->MoneyRupiah=MAX_int32;
+ OverflowQ->AcceptQuest("quest_kepiting_bakau");OverflowQ->RecordCatch("KepitingBakau",3);
+ TestFalse(TEXT("overflowing reward rejected"),OverflowQ->ClaimQuestReward("quest_kepiting_bakau",FullWallet,RewardXP));
+ TestEqual(TEXT("failed reward remains claimable"),(int32)OverflowQ->StateOf("quest_kepiting_bakau"),(int32)ESKDialogueQuestState::ReadyToClaim);
  auto* T=NewObject<USKTutorialComponent>();
  TestFalse(TEXT("wrong action"),T->ReportAction(ESKTutorialStep::Cast));
  TestTrue(TEXT("move"),T->ReportAction(ESKTutorialStep::Move));
