@@ -7,6 +7,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "System/SKRuntimeDataSubsystem.h"
+#include "System/SKLocalizationAccessibilityComponent.h"
 #include "Economy/SKReputationMarketEventComponent.h"
 #include "SungaiKalimantan.h"
 static FSKDialogueQuest Q(FName Id,const TCHAR* T,FName Npc,FName Sp,int32 C,int32 Rp,int32 XP,
@@ -113,6 +114,8 @@ bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json,const FString
    Quest.ReputationVillage=FName(*Village);
   }
   Record->TryGetStringField(TEXT("title"),Title);Quest.Title=FText::FromString(Title);
+  FString TitleEn;
+  if(Record->TryGetStringField(TEXT("title_en"),TitleEn)&&!TitleEn.TrimStartAndEnd().IsEmpty())Quest.TitleEn=FText::FromString(TitleEn);
   if(Quest.Id.IsNone()||Ids.Contains(Quest.Id)||(!NpcJson.IsEmpty()&&!NpcIds.Contains(Quest.GiverNpc)))return false;
   Ids.Add(Quest.Id);
   const TSharedPtr<FJsonObject>* Dialogue=nullptr;
@@ -132,6 +135,29 @@ bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json,const FString
    {
     if(Line.TrimStartAndEnd().IsEmpty())return false;
     (FCString::Stricmp(OptionalKey,TEXT("low_reputation"))==0?Quest.LowReputationLines:Quest.HighReputationLines).Add(FText::FromString(Line));
+   }
+  }
+  const TSharedPtr<FJsonObject>* EnglishDialogue=nullptr;
+  if(Record->TryGetObjectField(TEXT("dialogue_en"),EnglishDialogue)&&EnglishDialogue&&EnglishDialogue->IsValid())
+  {
+   const TCHAR* Keys[]={TEXT("offer"),TEXT("progress"),TEXT("complete")};
+   TArray<FText>* Lines[]={&Quest.OfferLinesEn,&Quest.ProgressLinesEn,&Quest.CompleteLinesEn};
+   for(int32 Index=0;Index<UE_ARRAY_COUNT(Keys);++Index)
+   {
+    FString Line;
+    if(!(*EnglishDialogue)->TryGetStringField(Keys[Index],Line)||Line.TrimStartAndEnd().IsEmpty())return false;
+    Lines[Index]->Add(FText::FromString(Line));
+   }
+   FString Low,High;
+   if((*EnglishDialogue)->TryGetStringField(TEXT("low_reputation"),Low))
+   {
+    if(Low.TrimStartAndEnd().IsEmpty())return false;
+    Quest.LowReputationLinesEn.Add(FText::FromString(Low));
+   }
+   if((*EnglishDialogue)->TryGetStringField(TEXT("high_reputation"),High))
+   {
+    if(High.TrimStartAndEnd().IsEmpty())return false;
+    Quest.HighReputationLinesEn.Add(FText::FromString(High));
    }
   }
   const TArray<TSharedPtr<FJsonValue>>* Prerequisites=nullptr;
@@ -262,24 +288,31 @@ bool USKDialogueQuestComponent::ClaimQuest(FName Id,int32& Rp,int32& XP){Rp=0;XP
  OnQuestChanged.Broadcast();
  return true;}
 FText USKDialogueQuestComponent::NextLine(FName Id)const{const auto*q=Find(Id);if(!q)return FText::GetEmpty();
+ const USKLocalizationAccessibilityComponent* Localization=GetOwner()?GetOwner()->FindComponentByClass<USKLocalizationAccessibilityComponent>():nullptr;
+ const bool bEnglish=Localization&&Localization->Language==TEXT("en");
+ const TArray<FText>& Offers=bEnglish&&!q->OfferLinesEn.IsEmpty()?q->OfferLinesEn:q->OfferLines;
+ const TArray<FText>& Progress=bEnglish&&!q->ProgressLinesEn.IsEmpty()?q->ProgressLinesEn:q->ProgressLines;
+ const TArray<FText>& Complete=bEnglish&&!q->CompleteLinesEn.IsEmpty()?q->CompleteLinesEn:q->CompleteLines;
  if(q->State==ESKDialogueQuestState::Locked)return FText::GetEmpty();
  if(q->State==ESKDialogueQuestState::Available){
-  if(q->OfferLines.Num())return q->OfferLines[0];
-  if(q->ProgressLines.Num())return q->ProgressLines[0];
-  return q->CompleteLines.Num()?q->CompleteLines[0]:FText::GetEmpty();}
+  if(Offers.Num())return Offers[0];
+  if(Progress.Num())return Progress[0];
+  return Complete.Num()?Complete[0]:FText::GetEmpty();}
  if(q->State==ESKDialogueQuestState::Active){
-  if(q->ProgressLines.Num())return q->ProgressLines[0];
-  if(q->OfferLines.Num())return q->OfferLines[0];
-  return q->CompleteLines.Num()?q->CompleteLines[0]:FText::GetEmpty();}
- if(q->CompleteLines.Num())return q->CompleteLines[0];
- if(q->ProgressLines.Num())return q->ProgressLines[0];
- return q->OfferLines.Num()?q->OfferLines[0]:FText::GetEmpty();}
+  if(Progress.Num())return Progress[0];
+  if(Offers.Num())return Offers[0];
+  return Complete.Num()?Complete[0]:FText::GetEmpty();}
+ if(Complete.Num())return Complete[0];
+ if(Progress.Num())return Progress[0];
+ return Offers.Num()?Offers[0]:FText::GetEmpty();}
 FText USKDialogueQuestComponent::NextLineForReputation(FName Id,int32 Reputation)const{
  const FSKDialogueQuest* Qst=Find(Id);if(!Qst)return FText::GetEmpty();
- if(Qst->ReputationThreshold>0&&Reputation<=-Qst->ReputationThreshold&&Qst->LowReputationLines.Num())
-  return Qst->LowReputationLines[0];
- if(Qst->ReputationThreshold>0&&Reputation>=Qst->ReputationThreshold&&Qst->HighReputationLines.Num())
-  return Qst->HighReputationLines[0];
+ const USKLocalizationAccessibilityComponent* Localization=GetOwner()?GetOwner()->FindComponentByClass<USKLocalizationAccessibilityComponent>():nullptr;
+ const bool bEnglish=Localization&&Localization->Language==TEXT("en");
+ const TArray<FText>& Low=bEnglish&&!Qst->LowReputationLinesEn.IsEmpty()?Qst->LowReputationLinesEn:Qst->LowReputationLines;
+ const TArray<FText>& High=bEnglish&&!Qst->HighReputationLinesEn.IsEmpty()?Qst->HighReputationLinesEn:Qst->HighReputationLines;
+ if(Qst->ReputationThreshold>0&&Reputation<=-Qst->ReputationThreshold&&Low.Num())return Low[0];
+ if(Qst->ReputationThreshold>0&&Reputation>=Qst->ReputationThreshold&&High.Num())return High[0];
  return NextLine(Id);
 }
 bool USKDialogueQuestComponent::ClaimQuestReward(FName Id,USKInventoryComponent* Inventory,int32& OutXP){
@@ -292,26 +325,30 @@ bool USKDialogueQuestComponent::ClaimQuestReward(FName Id,USKInventoryComponent*
  if(USKReputationMarketEventComponent* Reputation=Inventory->GetOwner()?
     Inventory->GetOwner()->FindComponentByClass<USKReputationMarketEventComponent>():nullptr)
   Reputation->AddReputation(Quest->ReputationVillage,Quest->RewardReputation);
- OutXP=XP;return true;
+ OutXP=XP;OnQuestRewardClaimed.Broadcast(Id);return true;
 }
 ESKDialogueQuestState USKDialogueQuestComponent::StateOf(FName Id)const{const auto*q=Find(Id);
  return q?q->State:ESKDialogueQuestState::Locked;}
 FText USKDialogueQuestComponent::GetTrackerText()const{
+ const USKLocalizationAccessibilityComponent* Localization=GetOwner()?GetOwner()->FindComponentByClass<USKLocalizationAccessibilityComponent>():nullptr;
+ const bool bEnglish=Localization&&Localization->Language==TEXT("en");
  for(const FSKDialogueQuest& Quest:Quests)
  {
   if(Quest.State!=ESKDialogueQuestState::Active&&Quest.State!=ESKDialogueQuestState::ReadyToClaim)continue;
+  const FText Title=bEnglish&&!Quest.TitleEn.IsEmpty()?Quest.TitleEn:Quest.Title;
   if(Quest.State==ESKDialogueQuestState::ReadyToClaim)
-   return FText::Format(NSLOCTEXT("SungaiKalimantan","QuestReady","{0}: siap diklaim"),Quest.Title);
+   return FText::Format(Localization?Localization->Localize(TEXT("quest_ready")):FText::FromString(TEXT("{0}: siap diklaim")),Title);
   const int32 Index=FMath::Clamp(Quest.ObjectiveIndex,0,FMath::Max(0,Quest.Objectives.Num()-1));
   const FSKDialogueQuestObjective* Objective=Quest.Objectives.IsValidIndex(Index)?&Quest.Objectives[Index]:nullptr;
   const FName Species=Objective?Objective->SpeciesId:Quest.RequiredSpecies;
   const int32 Required=Objective?Objective->RequiredCount:Quest.RequiredCount;
-  return FText::Format(NSLOCTEXT("SungaiKalimantan","QuestProgress","{0}: {1} {2}/{3}"),
-   Quest.Title,FText::FromName(Species),FText::AsNumber(Quest.Progress),FText::AsNumber(Required));
+  return FText::Format(Localization?Localization->Localize(TEXT("quest_progress")):FText::FromString(TEXT("{0}: {1} {2}/{3}")),
+   Title,FText::FromName(Species),FText::AsNumber(Quest.Progress),FText::AsNumber(Required));
  }
  for(const FSKDialogueQuest& Quest:Quests)
   if(Quest.State==ESKDialogueQuestState::Available)
-   return FText::Format(NSLOCTEXT("SungaiKalimantan","QuestAvailable","Tersedia: {0}"),Quest.Title);
+   return FText::Format(Localization?Localization->Localize(TEXT("quest_available")):FText::FromString(TEXT("Tersedia: {0}")),
+    bEnglish&&!Quest.TitleEn.IsEmpty()?Quest.TitleEn:Quest.Title);
  return FText::GetEmpty();
 }
 TArray<FSKDialogueQuestSaveState> USKDialogueQuestComponent::GetSaveState()const{

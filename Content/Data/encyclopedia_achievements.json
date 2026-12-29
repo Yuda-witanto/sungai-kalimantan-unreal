@@ -1,10 +1,11 @@
 {
   "achievements": [
-    "PenjelajahSungai",
-    "FotograferHutan",
-    "RajaBubu",
-    "PawangBaung",
-    "SahabatBakau",
-    "NelayanLegendaris"
+    {"id": "PenjelajahSungai", "category": "exploration", "threshold": 10, "reward_rupiah": 10000},
+    {"id": "FotograferHutan", "category": "exploration", "threshold": 20, "reward_rupiah": 15000},
+    {"id": "RajaBubu", "category": "fishing", "threshold": 10, "reward_rupiah": 12000},
+    {"id": "PawangBaung", "category": "fishing", "threshold": 25, "reward_rupiah": 18000},
+    {"id": "RajaPasar", "category": "market", "threshold": 10, "reward_rupiah": 20000},
+    {"id": "SahabatBakau", "category": "conservation", "threshold": 5, "reward_rupiah": 25000},
+    {"id": "NelayanLegendaris", "category": "quest", "threshold": 3, "reward_rupiah": 30000}
   ]
 }

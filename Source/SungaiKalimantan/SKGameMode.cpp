@@ -8,6 +8,7 @@
 #include "SKMarketComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
 #include "SKDayWeatherManager.h"
+#include "SKAudioManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Blueprint/UserWidget.h"
@@ -37,6 +38,14 @@ void ASKGameMode::BeginPlay()
             World->SpawnActor<ASKDayWeatherManager>(
                 ASKDayWeatherManager::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
         }
+        bool bHasAudioManager=false;
+        for(TActorIterator<ASKAudioManager> It(World);It;++It){bHasAudioManager=true;break;}
+        if(!bHasAudioManager)
+        {
+            ASKAudioManager* Audio=World->SpawnActor<ASKAudioManager>(
+                ASKAudioManager::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator);
+            if(Audio) Audio->ActivateSystem();
+        }
     }
     if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
     {
@@ -50,7 +59,7 @@ void ASKGameMode::BeginPlay()
         if (USKInventoryMarketWidget* Panel = CreateWidget<USKInventoryMarketWidget>(PC, USKInventoryMarketWidget::StaticClass()))
         {
             if (ASKPlayerCharacter* Player = Cast<ASKPlayerCharacter>(PC->GetPawn()))
-            { Panel->Bind(Player->Inventory, Player->Market); }
+            { Panel->Bind(Player->Inventory, Player->Market,Player->PhotoEncyclopedia,Player->LocalizationAccessibility); }
             Panel->AddToViewport(1);
         }
     }

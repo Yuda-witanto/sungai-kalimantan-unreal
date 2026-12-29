@@ -23,6 +23,7 @@
 #include "System/SKSaveIntegrityComponent.h"
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "SKDayWeatherManager.h"
+#include "SKMinimapComponent.h"
 #include "EngineUtils.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -75,6 +76,7 @@ ASKPlayerCharacter::ASKPlayerCharacter()
     PhotoEncyclopedia = CreateDefaultSubobject<USKPhotoEncyclopediaAchievementComponent>(TEXT("PhotoEncyclopedia"));
     LocalizationAccessibility = CreateDefaultSubobject<USKLocalizationAccessibilityComponent>(TEXT("LocalizationAccessibility"));
     SaveIntegrity = CreateDefaultSubobject<USKSaveIntegrityComponent>(TEXT("SaveIntegrity"));
+    Minimap = CreateDefaultSubobject<USKMinimapComponent>(TEXT("Minimap"));
 }
 
 void ASKPlayerCharacter::BeginPlay()
@@ -83,6 +85,7 @@ void ASKPlayerCharacter::BeginPlay()
     if (Inventory && DialogueQuest)
     {
         Inventory->OnCatchAdded.AddUniqueDynamic(this, &ASKPlayerCharacter::OnCatchAdded);
+        DialogueQuest->OnQuestRewardClaimed.AddUObject(this,&ASKPlayerCharacter::OnQuestRewardClaimed);
     }
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
@@ -92,6 +95,11 @@ void ASKPlayerCharacter::BeginPlay()
             if (MappingContext) { Subsystem->AddMappingContext(MappingContext, 0); }
         }
     }
+}
+
+void ASKPlayerCharacter::OnQuestRewardClaimed(FName)
+{
+    if(PhotoEncyclopedia) PhotoEncyclopedia->RecordQuestCompleted();
 }
 
 void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
@@ -113,6 +121,7 @@ void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
         DialogueQuest->SetEnvironmentalConditions(Rain01, FlowSpeed);
         DialogueQuest->RecordCatch(Catch.SpeciesId);
     }
+    if (PhotoEncyclopedia) { PhotoEncyclopedia->Discover(Catch.SpeciesId); }
 }
 
 void ASKPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

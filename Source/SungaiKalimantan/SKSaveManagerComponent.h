@@ -9,5 +9,5 @@ class SUNGAIKALIMANTAN_API USKSaveManagerComponent:public UActorComponent{GENERA
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") FString SlotName=TEXT("SungaiKalimantanSave");
  UFUNCTION(BlueprintCallable,Category="SungaiKalimantan") bool SaveNow(float DayMinutes);
  UFUNCTION(BlueprintCallable,Category="SungaiKalimantan") bool LoadNow(float& OutDayMinutes);
- static bool IsValidSaveVersion(int32 Version){return Version>=1&&Version<=9;}
+ static bool IsValidSaveVersion(int32 Version){return Version>=1&&Version<=10;}
 };

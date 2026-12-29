@@ -2,15 +2,29 @@
 import json
 import math
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 errs = []
 documents = {}
+
+
+def reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
 for base in (ROOT / "Data", ROOT / "Content/Data"):
     for f in sorted(base.rglob("*.json")):
         try:
-            documents[f.relative_to(ROOT).as_posix()] = json.loads(f.read_text())
+            documents[f.relative_to(ROOT).as_posix()] = json.loads(
+                f.read_text(), object_pairs_hook=reject_duplicate_keys
+            )
             print("JSON OK", f.relative_to(ROOT))
         except Exception as e:
             errs.append(f"{f}: {e}")
@@ -46,6 +60,117 @@ def nonnegative_number(item, key, path, *, positive=False):
     if not valid:
         errs.append(f"{path}: {key} must be {'positive' if positive else 'non-negative'}")
     return value if valid else None
+
+
+localization_path = "Content/Data/localization_id_en.json"
+localization = documents.get(localization_path)
+if not isinstance(localization, dict) or not isinstance(localization.get("id"), dict) or not isinstance(localization.get("en"), dict):
+    errs.append(f"{localization_path}: expected id/en string-table objects")
+else:
+    id_table, en_table = localization["id"], localization["en"]
+    if not id_table or set(id_table) != set(en_table):
+        errs.append(f"{localization_path}: ID and EN keys must be non-empty and identical")
+    for language, table in (("id", id_table), ("en", en_table)):
+        for key, value in table.items():
+            if not isinstance(key, str) or not key.strip() or not isinstance(value, str) or not value.strip():
+                errs.append(f"{localization_path}: {language} entries require non-empty string keys and values")
+
+accessibility_path = "Content/Data/accessibility.json"
+accessibility = documents.get(accessibility_path)
+if not isinstance(accessibility, dict):
+    errs.append(f"{accessibility_path}: expected an object")
+else:
+    scales = accessibility.get("text_scale")
+    if not isinstance(scales, list) or not scales or any(
+        isinstance(scale, bool) or not isinstance(scale, (int, float)) or not math.isfinite(scale) or not 1 <= scale <= 1.5
+        for scale in scales
+    ):
+        errs.append(f"{accessibility_path}: text_scale values must be in [1, 1.5]")
+    for key in ("high_contrast", "one_hand", "reduce_motion", "subtitles", "vibration", "battery_saver"):
+        if not isinstance(accessibility.get(key), bool):
+            errs.append(f"{accessibility_path}: {key} must be boolean")
+
+audio_path = "Content/Data/audio_events.json"
+audio_events = records(audio_path)
+audio_ids = set()
+types_path = ROOT / "Source/SungaiKalimantan/SKTypesStage3.h"
+audio_enum_match = re.search(r"enum\s+class\s+ESKAudioEvent\s*:\s*uint8\s*\{([^}]*)\}", types_path.read_text())
+audio_enum_ids = {
+    value.strip().split("=")[0].strip()
+    for value in audio_enum_match.group(1).split(",")
+    if value.strip()
+} if audio_enum_match else set()
+if not audio_enum_ids:
+    errs.append(f"{types_path.relative_to(ROOT)}: ESKAudioEvent enum missing")
+for index, event in enumerate(audio_events):
+    path = f"{audio_path}[{index}]"
+    if not isinstance(event, dict):
+        errs.append(f"{path}: expected object")
+        continue
+    event_id = event.get("event")
+    if not isinstance(event_id, str) or not event_id.strip() or event_id.casefold() in audio_ids:
+        errs.append(f"{path}: missing or duplicate event id")
+    else:
+        audio_ids.add(event_id.casefold())
+    if isinstance(event_id, str) and event_id not in audio_enum_ids:
+        errs.append(f"{path}: event does not reference an ESKAudioEvent value")
+    if event.get("bus") not in ("Ambience", "SFX", "Dialogue"):
+        errs.append(f"{path}: bus must be Ambience, SFX, or Dialogue")
+    if not isinstance(event.get("loop"), bool):
+        errs.append(f"{path}: loop must be boolean")
+    if not isinstance(event.get("metasound_placeholder"), str) or not event["metasound_placeholder"].strip():
+        errs.append(f"{path}: metasound_placeholder must be non-empty")
+    elif not event["metasound_placeholder"].startswith("MSK_"):
+        errs.append(f"{path}: metasound_placeholder must use the MSK_ prefix")
+    if not isinstance(event.get("source"), str) or not event["source"].strip():
+        errs.append(f"{path}: source must be non-empty")
+
+achievement_path = "Content/Data/encyclopedia_achievements.json"
+achievement_records = records(achievement_path, "achievements")
+unique_ids(achievement_records, achievement_path)
+for index, achievement in enumerate(achievement_records):
+    path = f"{achievement_path}.achievements[{index}]"
+    if not isinstance(achievement, dict):
+        errs.append(f"{path}: expected object")
+        continue
+    if achievement.get("category") not in ("exploration", "quest", "market", "conservation", "fishing"):
+        errs.append(f"{path}: unsupported category")
+    nonnegative_number(achievement, "threshold", path, positive=True)
+    nonnegative_number(achievement, "reward_rupiah", path)
+
+minimap_path = "Content/Data/minimap_markers.json"
+minimap_markers = records(minimap_path)
+unique_ids(minimap_markers, minimap_path)
+for index, marker in enumerate(minimap_markers):
+    path = f"{minimap_path}[{index}]"
+    if not isinstance(marker, dict):
+        errs.append(f"{path}: expected object")
+        continue
+    if not isinstance(marker.get("label"), str) or not marker["label"].strip():
+        errs.append(f"{path}: label must be non-empty")
+    for key in ("x", "y"):
+        value = marker.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            errs.append(f"{path}: {key} must be finite")
+    marker_id = marker.get("id")
+    if isinstance(marker_id, str) and isinstance(localization, dict) and f"minimap_{marker_id}" not in localization.get("id", {}):
+        errs.append(f"{path}: minimap marker has no ID localization key")
+
+tutorial_path = "Content/Data/tutorial.json"
+tutorial = documents.get(tutorial_path)
+expected_tutorial_steps = {"move", "look_river", "cast", "wait_bite", "hook_reel", "throw_net", "place_bubu", "collect_bubu", "sell_market", "drive_klotok"}
+if not isinstance(tutorial, dict) or not isinstance(tutorial.get("steps"), list):
+    errs.append(f"{tutorial_path}: steps must be an array")
+elif set(tutorial["steps"]) != expected_tutorial_steps or len(tutorial["steps"]) != len(expected_tutorial_steps):
+    errs.append(f"{tutorial_path}: steps must contain each onboarding action exactly once")
+if isinstance(tutorial, dict) and (tutorial.get("language") != "id" or not isinstance(tutorial.get("skippable"), bool) or tutorial.get("skippable") is not True or
+   tutorial.get("onboarding_target_minutes") != 5 or tutorial.get("contextual_help") is not True):
+    errs.append(f"{tutorial_path}: onboarding must target five minutes, default to ID, include contextual help, and be skippable")
+elif isinstance(tutorial, dict) and isinstance(localization, dict):
+    tutorial_keys = {f"tutorial_{step}" for step in tutorial["steps"]}
+    missing_tutorial_keys = tutorial_keys - set(localization["id"])
+    if missing_tutorial_keys:
+        errs.append(f"{tutorial_path}: missing localization keys {sorted(missing_tutorial_keys)}")
 
 
 species_path = "Content/Data/species.json"
@@ -156,6 +281,12 @@ for path, key in (("Content/Data/quests.json", None), ("Content/Data/dialogue_qu
                 for line_key in ("low_reputation", "high_reputation"):
                     if line_key in dialogue and (not isinstance(dialogue[line_key], str) or not dialogue[line_key].strip()):
                         errs.append(f"{record_path}: dialogue.{line_key} must be a non-empty string")
+            dialogue_en = quest.get("dialogue_en")
+            if not isinstance(quest.get("title_en"), str) or not quest["title_en"].strip() or not isinstance(dialogue_en, dict):
+                errs.append(f"{record_path}: title_en and dialogue_en translations are required")
+            elif any(not isinstance(dialogue_en.get(line_key), str) or not dialogue_en[line_key].strip()
+                     for line_key in ("offer", "progress", "complete")):
+                errs.append(f"{record_path}: dialogue_en offer/progress/complete must be non-empty strings")
             prerequisites = quest.get("prerequisites", [])
             if not isinstance(prerequisites, list) or any(not isinstance(item, str) or not item.strip() for item in prerequisites):
                 errs.append(f"{record_path}: prerequisites must contain non-empty ids")

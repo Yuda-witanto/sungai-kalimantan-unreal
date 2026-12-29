@@ -12,5 +12,7 @@
     "drive_klotok"
   ],
   "language": "id",
-  "skippable": true
+  "skippable": true,
+  "onboarding_target_minutes": 5,
+  "contextual_help": true
 }

@@ -3,6 +3,7 @@
     {
       "id": "quest_baung_malam",
       "title": "Baung Lubuk Malam",
+      "title_en": "Night pool baung",
       "giver": "nenek_rumi",
       "species": "baung",
       "count": 2,
@@ -17,11 +18,18 @@
         "progress": "Lubuknya di hilir akar besar. Sabar, jangan berisik di perahu.",
         "complete": "Nah, ini baung sungguhan. Ambil upahmu.",
         "low_reputation": "Sungai perlu dijaga dulu sebelum aku menitipkan hasil."
+      },
+      "dialogue_en": {
+        "offer": "Baung rise after rain in the deep pool. Bring me two, child.",
+        "progress": "The pool is downstream past the large roots. Be patient and quiet.",
+        "complete": "Those are proper baung. Here is your pay.",
+        "low_reputation": "We must care for the river before I can trust you with a catch."
       }
     },
     {
       "id": "quest_kepiting_bakau",
       "title": "Kepiting Bakau Pagi",
+      "title_en": "Morning mangrove crabs",
       "giver": "mak_sari",
       "species": "kepiting_bakau",
       "count": 3,
@@ -38,11 +46,17 @@
         "offer": "Warung perlu tiga kepiting bakau sebelum pasar ramai.",
         "progress": "Pasang bubu dekat lumpur bakau saat air mulai surut.",
         "complete": "Segar semua. Besok pelanggan pasti datang."
+      },
+      "dialogue_en": {
+        "offer": "The stall needs three mangrove crabs before the market gets busy.",
+        "progress": "Set a trap in the mangrove mud as the tide begins to fall.",
+        "complete": "All fresh. Customers will be here tomorrow."
       }
     },
     {
       "id": "quest_udang_galah",
       "title": "Udang Galah Pengepul",
+      "title_en": "Giant river prawns for the buyer",
       "giver": "pak_darma",
       "species": "udang_galah",
       "count": 5,
@@ -57,6 +71,12 @@
         "progress": "Bubu di lubuk tenang lebih baik daripada arus deras.",
         "complete": "Capitnya panjang, harga bagus. Kerja rapi.",
         "high_reputation": "Kualitas tangkapanmu dipercaya pasar; upah ini untuk hasil yang terjaga."
+      },
+      "dialogue_en": {
+        "offer": "The town buyer wants five giant river prawns.",
+        "progress": "A trap in a quiet deep pool is better than the fast current.",
+        "complete": "Long claws and a good price. Well done.",
+        "high_reputation": "The market trusts your careful catch; this reward recognizes that."
       }
     }
   ]
