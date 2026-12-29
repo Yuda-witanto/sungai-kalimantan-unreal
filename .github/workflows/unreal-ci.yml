@@ -1,4 +1,4 @@
-name: Cek Proyek dan Tahap 15
+name: Cek Proyek dan Tahap 16
 # Hanya cek ringan. TIDAK meng-compile Unreal dan TIDAK membuat APK.
 on: [push, pull_request]
 jobs:
@@ -10,3 +10,4 @@ jobs:
         run: |
           python3 Tools/validate_project.py
           python3 Scripts/Editor/validate_data.py
+          python3 Tools/validate_agent_config.py

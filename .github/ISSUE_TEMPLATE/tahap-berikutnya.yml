@@ -1,0 +1,46 @@
+name: Tahap berikutnya
+description: Rencanakan satu perubahan kecil untuk fase pengembangan selanjutnya.
+title: "Tahap <nomor>: <ringkasan>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kerjakan satu tugas per PR. Jangan meminta ZIP, binary asset, APK palsu,
+        secret, atau klaim build tanpa log. Untuk fase build, sertakan toolchain
+        dan log nyata.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah dan konteks
+      description: Jelaskan keadaan sekarang dan tautkan dokumen/ADR terkait.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kriteria penerimaan
+      description: Daftar hasil yang dapat diverifikasi.
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Kompatibilitas dan risiko
+      description: Catat dampak save/checksum/migrasi, data IDs/localization, Android budget, dan binary.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validasi dan bukti
+      description: Sebutkan validator/test yang harus dijalankan dan log nyata yang diperlukan untuk klaim build.
+      value: |
+        - [ ] python3 Tools/validate_project.py
+        - [ ] python3 Scripts/Editor/validate_data.py
+        - [ ] python3 Tools/validate_agent_config.py
+        - [ ] Build/test tambahan yang relevan (jelaskan bukti atau alasan dilewati)
+    validations:
+      required: true

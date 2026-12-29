@@ -202,3 +202,24 @@ Detail implementasi serta batasan UI, panen hutan, warga, asset dan pengujian
 UE 5.5 ada di `Docs/TAHAP15_MEMANCING_CRAFTING_KONSERVASI.md`. Validator Python
 dan CI memeriksa kontrak data; compile Unreal, automation C++, playtest dan APK
 belum dijalankan atau diklaim.
+
+## Tahap 16 — OmniRoute Copilot repo, lalu Unreal build
+
+OmniRoute kini disediakan sebagai custom agent profile repository resmi di
+`.github/agents/omniroute.agent.md`, bersama agen fokus Unreal Builder,
+Gameplay, dan QA Validator. OmniRoute adalah profil agent, bukan model bawaan
+Copilot atau endpoint eksternal; tidak ada kredensial/provider yang perlu
+ditambahkan. Panduan pemilihan agent, alur fase, template issue/PR, dan batas
+validasi ada di [`Docs/TAHAP16_OMNIROUTE.md`](Docs/TAHAP16_OMNIROUTE.md).
+
+Prioritas berikut adalah menyelesaikan validasi konfigurasi OmniRoute, lalu
+melakukan build Development Editor UE 5.5 dengan log nyata, dilanjutkan map/loop
+playable, baru APK dan uji perangkat Android. Proyek tetap berasosiasi dengan UE
+5.4 sampai perubahan versi dibuat secara sengaja; tahap ini tidak mengklaim
+build Unreal atau APK berhasil. Validasi lokal dan CI:
+
+```sh
+python3 Tools/validate_project.py
+python3 Scripts/Editor/validate_data.py
+python3 Tools/validate_agent_config.py
+```
