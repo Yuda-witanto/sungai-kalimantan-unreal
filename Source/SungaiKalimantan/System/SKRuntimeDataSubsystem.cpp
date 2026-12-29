@@ -1,5 +1,6 @@
 #include "System/SKRuntimeDataSubsystem.h"
 
+#include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"

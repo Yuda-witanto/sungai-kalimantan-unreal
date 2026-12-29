@@ -1,10 +1,13 @@
 #include "Narrative/SKDialogueQuestComponent.h"
 #include "SKInventoryComponent.h"
 #include "Engine/GameInstance.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "System/SKRuntimeDataSubsystem.h"
+#include "Economy/SKReputationMarketEventComponent.h"
 #include "SungaiKalimantan.h"
 static FSKDialogueQuest Q(FName Id,const TCHAR* T,FName Npc,FName Sp,int32 C,int32 Rp,int32 XP,
  const TCHAR* Offer,const TCHAR* Prog,const TCHAR* Done,const TCHAR* LowRep=nullptr,const TCHAR* HighRep=nullptr){
@@ -14,6 +17,14 @@ static FSKDialogueQuest Q(FName Id,const TCHAR* T,FName Npc,FName Sp,int32 C,int
  if(LowRep)q.LowReputationLines.Add(FText::FromString(LowRep));
  if(HighRep)q.HighReputationLines.Add(FText::FromString(HighRep));
  return q;}
+static FString NormalizeSpeciesId(FName Id)
+{
+ FString Value=Id.ToString();
+ Value.ToLowerInline();
+ Value.ReplaceInline(TEXT("_"),TEXT(""));
+ Value.ReplaceInline(TEXT("-"),TEXT(""));
+ return Value;
+}
 USKDialogueQuestComponent::USKDialogueQuestComponent(){
  Quests.Add(Q("quest_baung_malam",TEXT("Baung Lubuk Malam"),"nenek_rumi","baung",2,75000,60,
   TEXT("Baung naik selepas hujan di lubuk dalam. Bawakan dua ekor, Nak."),
@@ -46,17 +57,34 @@ void USKDialogueQuestComponent::BeginPlay()
   if(USKRuntimeDataSubsystem* Data=GI->GetSubsystem<USKRuntimeDataSubsystem>())
   {
    FString Json;
-   if(Data->GetDocument(TEXT("quests"),Json)&&!LoadQuestsJson(Json))
+   FString NpcJson;
+   if(Data->GetDocument(TEXT("quests"),Json)&&
+      (!Data->GetDocument(TEXT("npcs"),NpcJson)||!LoadQuestsJson(Json,NpcJson)))
     UE_LOG(LogSungai,Warning,TEXT("Quest data schema invalid; retaining built-in quest defaults"));
   }
 }
 
-bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json)
+bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json,const FString& NpcJson)
 {
  TSharedPtr<FJsonObject> Root;
  if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root)||!Root.IsValid())return false;
  const TArray<TSharedPtr<FJsonValue>>* Records=nullptr;
  if(!Root->TryGetArrayField(TEXT("quests"),Records)||!Records||Records->Num()==0)return false;
+ TSet<FName> NpcIds;
+ if(!NpcJson.IsEmpty())
+ {
+  TSharedPtr<FJsonValue> NpcRoot;
+  const TArray<TSharedPtr<FJsonValue>>* NpcRecords=nullptr;
+  if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(NpcJson),NpcRoot)||!NpcRoot.IsValid()||
+     !NpcRoot->TryGetArray(NpcRecords)||!NpcRecords||NpcRecords->Num()==0)return false;
+  for(const TSharedPtr<FJsonValue>& NpcValue:*NpcRecords)
+  {
+   const TSharedPtr<FJsonObject> Npc=NpcValue.IsValid()?NpcValue->AsObject():nullptr;
+   FString NpcId;
+   if(!Npc.IsValid()||!Npc->TryGetStringField(TEXT("id"),NpcId)||NpcId.IsEmpty()||NpcIds.Contains(FName(*NpcId)))return false;
+   NpcIds.Add(FName(*NpcId));
+  }
+ }
  TArray<FSKDialogueQuest> Parsed;
  TSet<FName> Ids;
  for(const TSharedPtr<FJsonValue>& Value:*Records)
@@ -64,18 +92,28 @@ bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json)
   const TSharedPtr<FJsonObject> Record=Value.IsValid()?Value->AsObject():nullptr;
   if(!Record.IsValid())return false;
   FString Id,Giver,Species,Title;
-  double Count=0,Reward=0,XP=0;
-  if(!Record->TryGetStringField(TEXT("id"),Id)||Id.IsEmpty()||
-     !Record->TryGetStringField(TEXT("giver"),Giver)||Giver.IsEmpty()||
-     !Record->TryGetStringField(TEXT("species"),Species)||Species.IsEmpty()||
+  double Count=0,Reward=0,XP=0,RewardReputation=1;
+  if(!Record->TryGetStringField(TEXT("id"),Id)||Id.TrimStartAndEnd().IsEmpty()||
+     !Record->TryGetStringField(TEXT("giver"),Giver)||Giver.TrimStartAndEnd().IsEmpty()||
+     !Record->TryGetStringField(TEXT("species"),Species)||Species.TrimStartAndEnd().IsEmpty()||
      !Record->TryGetNumberField(TEXT("count"),Count)||!FMath::IsFinite(Count)||Count<1||Count>MAX_int32||FMath::FloorToDouble(Count)!=Count||
      !Record->TryGetNumberField(TEXT("reward_rupiah"),Reward)||!FMath::IsFinite(Reward)||Reward<0||Reward>MAX_int32||FMath::FloorToDouble(Reward)!=Reward||
      !Record->TryGetNumberField(TEXT("reward_xp"),XP)||!FMath::IsFinite(XP)||XP<0||XP>MAX_int32||FMath::FloorToDouble(XP)!=XP)return false;
+  if(Record->HasField(TEXT("reward_reputation"))&&
+     (!Record->TryGetNumberField(TEXT("reward_reputation"),RewardReputation)||!FMath::IsFinite(RewardReputation)||
+      RewardReputation<-100||RewardReputation>100||FMath::FloorToDouble(RewardReputation)!=RewardReputation))return false;
   FSKDialogueQuest Quest;Quest.Id=FName(*Id);Quest.GiverNpc=FName(*Giver);
   Quest.RequiredSpecies=FName(*Species);Quest.RequiredCount=static_cast<int32>(Count);
   Quest.RewardRupiah=static_cast<int32>(Reward);Quest.RewardXP=static_cast<int32>(XP);
+  Quest.RewardReputation=static_cast<int32>(RewardReputation);
+  FString Village;
+  if(Record->HasField(TEXT("reputation_village")))
+  {
+   if(!Record->TryGetStringField(TEXT("reputation_village"),Village)||Village.TrimStartAndEnd().IsEmpty())return false;
+   Quest.ReputationVillage=FName(*Village);
+  }
   Record->TryGetStringField(TEXT("title"),Title);Quest.Title=FText::FromString(Title);
-  if(Quest.Id.IsNone()||Ids.Contains(Quest.Id))return false;
+  if(Quest.Id.IsNone()||Ids.Contains(Quest.Id)||(!NpcJson.IsEmpty()&&!NpcIds.Contains(Quest.GiverNpc)))return false;
   Ids.Add(Quest.Id);
   const TSharedPtr<FJsonObject>* Dialogue=nullptr;
   if(!Record->TryGetObjectField(TEXT("dialogue"),Dialogue)||!Dialogue||!Dialogue->IsValid())return false;
@@ -97,7 +135,9 @@ bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json)
    }
   }
   const TArray<TSharedPtr<FJsonValue>>* Prerequisites=nullptr;
-  if(Record->TryGetArrayField(TEXT("prerequisites"),Prerequisites)&&Prerequisites)
+  const bool bHasPrerequisites=Record->HasField(TEXT("prerequisites"));
+  if(bHasPrerequisites&&!Record->TryGetArrayField(TEXT("prerequisites"),Prerequisites))return false;
+  if(Prerequisites)
   {
    for(const TSharedPtr<FJsonValue>& Prerequisite:*Prerequisites)
    {
@@ -108,7 +148,9 @@ bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json)
    }
   }
   const TArray<TSharedPtr<FJsonValue>>* Objectives=nullptr;
-  if(Record->TryGetArrayField(TEXT("objectives"),Objectives)&&Objectives)
+  const bool bHasObjectives=Record->HasField(TEXT("objectives"));
+  if(bHasObjectives&&!Record->TryGetArrayField(TEXT("objectives"),Objectives))return false;
+  if(Objectives)
   {
    if(Objectives->Num()==0)return false;
    for(const TSharedPtr<FJsonValue>& ObjectiveValue:*Objectives)
@@ -116,7 +158,7 @@ bool USKDialogueQuestComponent::LoadQuestsJson(const FString& Json)
     const TSharedPtr<FJsonObject> ObjectiveRecord=ObjectiveValue.IsValid()?ObjectiveValue->AsObject():nullptr;
     FString ObjectiveSpecies;double ObjectiveCount=0;
     if(!ObjectiveRecord.IsValid()||!ObjectiveRecord->TryGetStringField(TEXT("species"),ObjectiveSpecies)||
-       ObjectiveSpecies.IsEmpty()||!ObjectiveRecord->TryGetNumberField(TEXT("count"),ObjectiveCount)||
+       ObjectiveSpecies.TrimStartAndEnd().IsEmpty()||!ObjectiveRecord->TryGetNumberField(TEXT("count"),ObjectiveCount)||
        !FMath::IsFinite(ObjectiveCount)||ObjectiveCount<1||ObjectiveCount>MAX_int32||FMath::FloorToDouble(ObjectiveCount)!=ObjectiveCount)return false;
     FSKDialogueQuestObjective Objective;Objective.SpeciesId=FName(*ObjectiveSpecies);
     Objective.RequiredCount=static_cast<int32>(ObjectiveCount);Quest.Objectives.Add(Objective);
@@ -177,22 +219,36 @@ bool USKDialogueQuestComponent::AcceptQuest(FName Id){auto*q=Find(Id);
 int32 USKDialogueQuestComponent::RecordCatch(FName Species,int32 Count){int32 Changed=0;
  if(Species.IsNone()||Count<=0)return 0;
  for(auto&q:Quests)if(q.State==ESKDialogueQuestState::Active){
-  const int32 StepCount=q.Objectives.Num();
-  const FName Target=StepCount>0&&q.ObjectiveIndex<StepCount?q.Objectives[q.ObjectiveIndex].SpeciesId:q.RequiredSpecies;
-  const int32 Needed=StepCount>0&&q.ObjectiveIndex<StepCount?q.Objectives[q.ObjectiveIndex].RequiredCount:q.RequiredCount;
-  const FSKDialogueQuestObjective* Objective=StepCount>0&&q.ObjectiveIndex<StepCount?&q.Objectives[q.ObjectiveIndex]:nullptr;
-  if(Target!=Species||Needed<=0||q.Progress<0||q.Progress>=Needed||
-     (Objective&&(CurrentRain01<Objective->MinRain01||CurrentFlowSpeedCmPerSec<Objective->MinFlowSpeedCmPerSec||
-      CurrentFlowSpeedCmPerSec>Objective->MaxFlowSpeedCmPerSec)))continue;
-  q.Progress=static_cast<int32>(FMath::Min<int64>(Needed,static_cast<int64>(q.Progress)+Count));Changed++;
-  if(q.Progress>=Needed){
-   if(StepCount>0&&q.ObjectiveIndex+1<StepCount){++q.ObjectiveIndex;q.Progress=0;}
-   else q.State=ESKDialogueQuestState::ReadyToClaim;
-  }}
+  int64 Remaining=Count;bool bProgressed=false;
+  while(Remaining>0&&q.ObjectiveIndex<q.Objectives.Num())
+  {
+   const FSKDialogueQuestObjective& Objective=q.Objectives[q.ObjectiveIndex];
+   if(NormalizeSpeciesId(Objective.SpeciesId)!=NormalizeSpeciesId(Species)||Objective.RequiredCount<=0||q.Progress<0||
+      q.Progress>=Objective.RequiredCount||CurrentRain01<Objective.MinRain01||
+      CurrentFlowSpeedCmPerSec<Objective.MinFlowSpeedCmPerSec||
+      CurrentFlowSpeedCmPerSec>Objective.MaxFlowSpeedCmPerSec)break;
+   const int32 Added=static_cast<int32>(FMath::Min<int64>(Remaining,Objective.RequiredCount-q.Progress));
+   q.Progress+=Added;Remaining-=Added;bProgressed=true;
+   if(q.Progress==Objective.RequiredCount)
+   {
+    ++q.ObjectiveIndex;
+    if(q.ObjectiveIndex>=q.Objectives.Num())
+    {
+     q.ObjectiveIndex=q.Objectives.Num();
+     q.Progress=Objective.RequiredCount;
+     q.State=ESKDialogueQuestState::ReadyToClaim;
+     break;
+    }
+    q.Progress=0;
+   }
+  }
+  if(bProgressed)++Changed;
+ }
  if(Changed>0)OnQuestChanged.Broadcast();
  return Changed;}
 bool USKDialogueQuestComponent::ClaimQuest(FName Id,int32& Rp,int32& XP){Rp=0;XP=0;auto*q=Find(Id);
  if(!q||q->RequiredCount<=0||q->RewardRupiah<0||q->RewardXP<0||
+    q->RewardReputation<-100||q->RewardReputation>100||q->ReputationVillage.IsNone()||
     q->State!=ESKDialogueQuestState::ReadyToClaim)return false;
  Rp=q->RewardRupiah;XP=q->RewardXP;q->State=ESKDialogueQuestState::Completed;
  for(FSKDialogueQuest& Next:Quests)
@@ -229,9 +285,14 @@ FText USKDialogueQuestComponent::NextLineForReputation(FName Id,int32 Reputation
 bool USKDialogueQuestComponent::ClaimQuestReward(FName Id,USKInventoryComponent* Inventory,int32& OutXP){
  OutXP=0;FSKDialogueQuest* Quest=Find(Id);
  if(!Inventory||Inventory->MoneyRupiah<0||!Quest||Quest->RewardRupiah<0||
+    Quest->RewardReputation<-100||Quest->RewardReputation>100||Quest->ReputationVillage.IsNone()||
     Quest->RewardRupiah>MAX_int32-Inventory->MoneyRupiah)return false;
  int32 Rupiah=0,XP=0;if(!ClaimQuest(Id,Rupiah,XP))return false;
- Inventory->MoneyRupiah+=Rupiah;OutXP=XP;return true;
+ Inventory->MoneyRupiah+=Rupiah;
+ if(USKReputationMarketEventComponent* Reputation=Inventory->GetOwner()?
+    Inventory->GetOwner()->FindComponentByClass<USKReputationMarketEventComponent>():nullptr)
+  Reputation->AddReputation(Quest->ReputationVillage,Quest->RewardReputation);
+ OutXP=XP;return true;
 }
 ESKDialogueQuestState USKDialogueQuestComponent::StateOf(FName Id)const{const auto*q=Find(Id);
  return q?q->State:ESKDialogueQuestState::Locked;}
@@ -272,9 +333,10 @@ bool USKDialogueQuestComponent::CanRestoreSaveState(const TArray<FSKDialogueQues
      State.Progress<0||(!bLegacyFormat&&(State.ObjectiveIndex<0||State.ObjectiveIndex>Quest->Objectives.Num()))||
      (bLegacyFormat&&State.Progress>Quest->RequiredCount)||
      ((State.State==ESKDialogueQuestState::Locked||State.State==ESKDialogueQuestState::Available)&&State.Progress!=0)||
-     (!bLegacyFormat&&State.State==ESKDialogueQuestState::Active&&State.ObjectiveIndex>=Quest->Objectives.Num()&&State.Progress>=Quest->RequiredCount)||
+     (!bLegacyFormat&&State.State==ESKDialogueQuestState::Active&&State.ObjectiveIndex>=Quest->Objectives.Num())||
      ((State.State==ESKDialogueQuestState::ReadyToClaim||State.State==ESKDialogueQuestState::Completed)&&
-      !bLegacyFormat&&State.ObjectiveIndex!=0&&State.ObjectiveIndex!=Quest->Objectives.Num()))
+      !bLegacyFormat&&(Quest->Objectives.IsEmpty()||State.ObjectiveIndex!=Quest->Objectives.Num()||
+       State.Progress!=Quest->Objectives.Last().RequiredCount)))
    return false;
   if(!bLegacyFormat&&State.ObjectiveIndex<Quest->Objectives.Num())
   {
@@ -283,6 +345,23 @@ bool USKDialogueQuestComponent::CanRestoreSaveState(const TArray<FSKDialogueQues
   }
   Seen.Add(State.Id);
  }
+ if(!bLegacyFormat)
+  for(const FSKDialogueQuestSaveState& State:SaveState)
+  {
+   const FSKDialogueQuest* Quest=Find(State.Id);
+   bool bPrerequisitesComplete=true;
+   for(const FName Prerequisite:Quest->PrerequisiteIds)
+   {
+    bool bComplete=false;
+    for(const FSKDialogueQuestSaveState& Candidate:SaveState)
+     if(Candidate.Id==Prerequisite&&Candidate.State==ESKDialogueQuestState::Completed)bComplete=true;
+    bPrerequisitesComplete=bPrerequisitesComplete&&bComplete;
+   }
+   if((State.State==ESKDialogueQuestState::Active||State.State==ESKDialogueQuestState::ReadyToClaim||
+       State.State==ESKDialogueQuestState::Completed)&&!bPrerequisitesComplete)return false;
+   if((State.State==ESKDialogueQuestState::Available||State.State==ESKDialogueQuestState::Locked)&&
+      !Quest->PrerequisiteIds.IsEmpty()&&State.State==ESKDialogueQuestState::Available&&!bPrerequisitesComplete)return false;
+  }
  return true;
 }
 bool USKDialogueQuestComponent::RestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState,bool bLegacyFormat){
@@ -302,7 +381,7 @@ bool USKDialogueQuestComponent::RestoreSaveState(const TArray<FSKDialogueQuestSa
    {
     int32 Remaining=State.Progress;
     while(Quest->ObjectiveIndex<Quest->Objectives.Num()&&
-       Quest->Objectives[Quest->ObjectiveIndex].SpeciesId==Quest->RequiredSpecies&&
+       NormalizeSpeciesId(Quest->Objectives[Quest->ObjectiveIndex].SpeciesId)==NormalizeSpeciesId(Quest->RequiredSpecies)&&
        Remaining>=Quest->Objectives[Quest->ObjectiveIndex].RequiredCount)
     {
      Remaining-=Quest->Objectives[Quest->ObjectiveIndex].RequiredCount;

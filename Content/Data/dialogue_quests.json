@@ -8,6 +8,8 @@
       "count": 2,
       "reward_rupiah": 75000,
       "reward_xp": 60,
+      "reward_reputation": 2,
+      "reputation_village": "KampungLanting",
       "prerequisites": [],
       "objectives": [{"species": "baung", "count": 2, "min_rain_01": 0.35, "max_flow_cm_s": 200}],
       "dialogue": {
@@ -25,6 +27,8 @@
       "count": 3,
       "reward_rupiah": 90000,
       "reward_xp": 70,
+      "reward_reputation": 2,
+      "reputation_village": "KampungLanting",
       "prerequisites": ["quest_baung_malam"],
       "objectives": [
         {"species": "kepiting_bakau", "count": 1},
@@ -44,6 +48,8 @@
       "count": 5,
       "reward_rupiah": 150000,
       "reward_xp": 100,
+      "reward_reputation": 3,
+      "reputation_village": "KampungLanting",
       "prerequisites": ["quest_kepiting_bakau"],
       "objectives": [{"species": "udang_galah", "count": 5, "min_flow_cm_s": 20}],
       "dialogue": {

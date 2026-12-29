@@ -30,6 +30,8 @@ USTRUCT(BlueprintType) struct FSKDialogueQuest{
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FSKDialogueQuestObjective> Objectives;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) int32 RewardRupiah=0;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) int32 RewardXP=0;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) FName ReputationVillage=TEXT("KampungLanting");
+ UPROPERTY(EditAnywhere,BlueprintReadWrite) int32 RewardReputation=1;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> OfferLines;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> ProgressLines;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) TArray<FText> CompleteLines;
@@ -65,6 +67,6 @@ class SUNGAIKALIMANTAN_API USKDialogueQuestComponent:public UActorComponent{
  bool CanRestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState,bool bLegacyFormat=false) const;
  bool RestoreSaveState(const TArray<FSKDialogueQuestSaveState>& SaveState,bool bLegacyFormat=false);
  void ResetSaveState();
- bool LoadQuestsJson(const FString& Json);
+ bool LoadQuestsJson(const FString& Json,const FString& NpcJson=FString());
 private: FSKDialogueQuest* Find(FName Id); const FSKDialogueQuest* Find(FName Id) const;
 };

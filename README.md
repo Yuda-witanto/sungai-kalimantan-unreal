@@ -137,3 +137,17 @@ dan pekerjaan yang masih belum terimplementasi ada di
 `Docs/TAHAP11_PERLUASAN_DUNIA_NPC_EKONOMI_ANDROID.md`. Validasi Python dapat
 dijalankan dengan perintah yang sama seperti Tahap 10; tes Automation C++ dan
 build Editor/APK belum dijalankan di lingkungan ini.
+
+## Tahap 12 — runtime data, patroli, quest, pasar
+
+Tahap 12 menambah pembacaan JSON runtime untuk region, NPC, dialog quest, dan
+katalog pasar, termasuk staging UFS Android; fallback C++ dipakai jika data
+tidak lolos validasi. NPC memiliki jadwal/waypoint, patrol berjarak dan dapat
+dijeda saat interaksi. Quest mendukung prasyarat, objective berurutan, tracker
+HUD, reward/reputasi sekali klaim, serta migrasi progres v8; transaksi barang
+pasar atomik menyimpan barang/stok/reputasi di save v9 dan harga mengikuti
+cuaca/arus.
+Rincian, perintah validator, automation tests, dan batasan verifikasi UE 5.5:
+`Docs/TAHAP12_RUNTIME_DATA_PATROL_QUEST_MARKET.md`. Validator proyek/data
+dijalankan; C++ automation, compile Editor, dan APK belum dijalankan di
+lingkungan ini.

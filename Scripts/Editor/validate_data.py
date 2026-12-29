@@ -140,6 +140,12 @@ for path, key in (("Content/Data/quests.json", None), ("Content/Data/dialogue_qu
             giver = quest.get("giver")
             if not isinstance(giver, str) or giver.casefold() not in npc_ids:
                 errs.append(f"{record_path}: unknown NPC giver {giver}")
+            reputation = quest.get("reward_reputation", 1)
+            if isinstance(reputation, bool) or not isinstance(reputation, int) or not -100 <= reputation <= 100:
+                errs.append(f"{record_path}: reward_reputation must be an integer in [-100, 100]")
+            village = quest.get("reputation_village", "KampungLanting")
+            if not isinstance(village, str) or not village.strip():
+                errs.append(f"{record_path}: reputation_village must be a non-empty string")
             dialogue = quest.get("dialogue")
             if not isinstance(dialogue, dict):
                 errs.append(f"{record_path}: dialogue must be an object")
@@ -153,7 +159,7 @@ for path, key in (("Content/Data/quests.json", None), ("Content/Data/dialogue_qu
             prerequisites = quest.get("prerequisites", [])
             if not isinstance(prerequisites, list) or any(not isinstance(item, str) or not item.strip() for item in prerequisites):
                 errs.append(f"{record_path}: prerequisites must contain non-empty ids")
-            elif len({item.casefold() for item in prerequisites}) != len(prerequisites) or quest.get("id", "").casefold() in {item.casefold() for item in prerequisites}:
+            elif len({item.casefold() for item in prerequisites}) != len(prerequisites) or (isinstance(quest.get("id"), str) and quest["id"].casefold() in {item.casefold() for item in prerequisites}):
                 errs.append(f"{record_path}: duplicate or self prerequisite")
             objectives = quest.get("objectives")
             if objectives is not None:

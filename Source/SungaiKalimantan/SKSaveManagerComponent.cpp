@@ -6,6 +6,7 @@
 #include "Narrative/SKDialogueQuestComponent.h"
 #include "System/SKSaveIntegrityComponent.h"
 #include "SKMarketComponent.h"
+#include "Economy/SKReputationMarketEventComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/Crc.h"
 #include "Math/UnrealMathUtility.h"
@@ -50,6 +51,9 @@ uint32 SaveDataChecksum(const USKSaveGame& Save)
   Keys.Reset();Save.MarketStock.GetKeys(Keys);
   Keys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
   for(const FName Key:Keys)Data+=FString::Printf(TEXT("|M:%s:%d"),*Key.ToString(),Save.MarketStock.FindRef(Key));
+  Keys.Reset();Save.Reputation.GetKeys(Keys);
+  Keys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(const FName Key:Keys)Data+=FString::Printf(TEXT("|R:%s:%d"),*Key.ToString(),Save.Reputation.FindRef(Key));
   for(const FSKDialogueQuestSaveState& Quest:Save.QuestStates)
    Data+=FString::Printf(TEXT("|QO:%s:%d"),*Quest.Id.ToString(),Quest.ObjectiveIndex);
  }
@@ -67,6 +71,7 @@ bool USKSaveManagerComponent::SaveNow(float DayMinutes){
  USKFishingComponent* Fish=Owner->FindComponentByClass<USKFishingComponent>();
  USKBubuComponent* Bubu=Owner->FindComponentByClass<USKBubuComponent>();
  USKMarketComponent* Market=Owner->FindComponentByClass<USKMarketComponent>();
+ USKReputationMarketEventComponent* Reputation=Owner->FindComponentByClass<USKReputationMarketEventComponent>();
  USKSaveIntegrityComponent* Integrity=Owner->FindComponentByClass<USKSaveIntegrityComponent>();
  if(!Quest||!Inv||!Fish||!Bubu||!Integrity||
     static_cast<uint8>(Fish->CurrentTool)>static_cast<uint8>(ESKTool::Bubu)||Inv->MoneyRupiah<0)return false;
@@ -77,7 +82,9 @@ bool USKSaveManagerComponent::SaveNow(float DayMinutes){
  Save->PlacedBubu=Bubu->Placed;
  Save->PlayerLocationCm=Owner->GetActorLocation(); Save->DayMinutes=DayMinutes; Save->SaveVersion=9;
  Save->Goods=Inv->Goods;
+ if(Reputation)Save->Reputation=Reputation->Reputation;
  if(Market)Save->MarketStock=Market->GetStockState();
+ for(const TPair<FName,int32>& Entry:Save->Reputation)if(Entry.Key.IsNone()||Entry.Value<-100||Entry.Value>100)return false;
  Save->QuestStates=Quest->GetSaveState();
  if(!Quest->CanRestoreSaveState(Save->QuestStates))return false;
  Save->IntegrityChecksum=Integrity->Checksum(Save->MoneyRupiah,Save->Catches.Num(),Save->SaveVersion)^
@@ -95,9 +102,11 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
  USKFishingComponent* Fishing=Owner->FindComponentByClass<USKFishingComponent>();
  USKBubuComponent* Bubu=Owner->FindComponentByClass<USKBubuComponent>();
  USKMarketComponent* Market=Owner->FindComponentByClass<USKMarketComponent>();
+ USKReputationMarketEventComponent* Reputation=Owner->FindComponentByClass<USKReputationMarketEventComponent>();
  USKDialogueQuestComponent* Quest=Owner->FindComponentByClass<USKDialogueQuestComponent>();
  if(!Inventory||!Fishing||!Bubu||!Quest)return false;
  for(const TPair<FName,int32>& Good:Save->Goods)if(Good.Key.IsNone()||Good.Value<0)return false;
+ for(const TPair<FName,int32>& Entry:Save->Reputation)if(Entry.Key.IsNone()||Entry.Value<-100||Entry.Value>100)return false;
  TArray<FSKPlacedBubu> BubuState=Save->PlacedBubu;
  if(Save->SaveVersion<8){
   BubuState.Reserve(Save->BubuLocationsCm.Num());
@@ -105,7 +114,7 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
  }
  if(!Bubu->CanRestorePlaced(BubuState))return false;
  if(Save->SaveVersion>=9&&((Market&&!Market->CanRestoreStockState(Save->MarketStock))||
-    (!Market&&Save->MarketStock.Num()>0)))return false;
+    (!Market&&Save->MarketStock.Num()>0)||(!Reputation&&Save->Reputation.Num()>0)))return false;
  if(Save->SaveVersion>=8){
   USKSaveIntegrityComponent* Integrity=Owner->FindComponentByClass<USKSaveIntegrityComponent>();
   if(!Integrity||!Quest||
@@ -122,6 +131,12 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
  {
   Inventory->Goods=Save->Goods;
   if(Market)Market->RestoreStockState(Save->MarketStock);
+  if(Reputation)Reputation->Reputation=Save->Reputation;
+ }
+ else
+ {
+  if(Market)Market->ResetStockState();
+  if(Reputation)Reputation->Reputation.Reset();
  }
  Fishing->RestoreToolForLoad(Save->CurrentTool);
  Bubu->RestorePlaced(BubuState);

@@ -2,18 +2,19 @@
 #include "SKDayWeatherManager.h"
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "System/SKRuntimeDataSubsystem.h"
-#include "Engine/CharacterMovementComponent.h"
 #include "Engine/GameInstance.h"
 #include "EngineUtils.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
-ASKNPCCharacter::ASKNPCCharacter(){PrimaryActorTick.bCanEverTick=true;PrimaryActorTick.TickInterval=0.5f;}
+ASKNPCCharacter::ASKNPCCharacter(){PrimaryActorTick.bCanEverTick=true;PrimaryActorTick.TickInterval=1.f;}
 
 void ASKNPCCharacter::BeginPlay()
 {
  Super::BeginPlay();
- if(UGameInstance* GI=GetGameInstance())
+ if(UGameInstance* GI=GetWorld()?GetWorld()->GetGameInstance():nullptr)
   if(USKRuntimeDataSubsystem* Data=GI->GetSubsystem<USKRuntimeDataSubsystem>())
   {
    FString Json;
@@ -32,12 +33,12 @@ bool ASKNPCCharacter::LoadPatrolProfileJson(const FString& Json,FName NpcId)
   const TSharedPtr<FJsonObject> Record=Value.IsValid()?Value->AsObject():nullptr;
   if(!Record.IsValid())return false;
   FString Id;
-  if(!Record->TryGetStringField(TEXT("id"),Id))return false;
+  if(!Record->TryGetStringField(TEXT("id"),Id)||Id.TrimStartAndEnd().IsEmpty())return false;
   if(FName(*Id)!=NpcId)continue;
   const TArray<TSharedPtr<FJsonValue>>* Waypoints=nullptr;
   const TArray<TSharedPtr<FJsonValue>>* Schedule=nullptr;
   if(!Record->TryGetArrayField(TEXT("patrol_waypoints_cm"),Waypoints)||!Waypoints||Waypoints->Num()==0||
-     !Record->TryGetArrayField(TEXT("schedule"),Schedule)||!Schedule)return false;
+     !Record->TryGetArrayField(TEXT("schedule"),Schedule)||!Schedule||Schedule->Num()==0)return false;
   TArray<FVector> NewWaypoints;
   for(const TSharedPtr<FJsonValue>& Waypoint:*Waypoints)
   {
@@ -72,8 +73,8 @@ float ASKNPCCharacter::ComputePatrolSpeedScale(float Rain01,float FlowSpeedCmPer
   0.15f*(FMath::Clamp(FlowSpeedCmPerSec,0.f,300.f)/300.f),0.5f,1.f);
 }
 
-void ASKNPCCharacter::BeginInteraction(){PatrolState=ESKNPCPatrolState::Interacting;}
-void ASKNPCCharacter::EndInteraction(){if(PatrolState==ESKNPCPatrolState::Interacting)PatrolState=ESKNPCPatrolState::Idle;}
+void ASKNPCCharacter::BeginInteraction(){PatrolState=ESKNPCPatrolState::Interacting;SetActorTickInterval(1.f);}
+void ASKNPCCharacter::EndInteraction(){if(PatrolState==ESKNPCPatrolState::Interacting){PatrolState=ESKNPCPatrolState::Idle;SetActorTickInterval(0.1f);}}
 
 void ASKNPCCharacter::Tick(float DeltaSeconds)
 {
@@ -82,7 +83,8 @@ void ASKNPCCharacter::Tick(float DeltaSeconds)
  APlayerController* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
  APawn* Player=PC?PC->GetPawn():nullptr;
  if(!Player||FVector::DistSquared(Player->GetActorLocation(),GetActorLocation())>
-    FMath::Square(PatrolActivationDistanceCm)){PatrolState=ESKNPCPatrolState::Idle;return;}
+    FMath::Square(PatrolActivationDistanceCm)){PatrolState=ESKNPCPatrolState::Idle;SetActorTickInterval(1.f);return;}
+ SetActorTickInterval(0.1f);
  float Hour=7.f;
  float Rain01=0.f;
  for(TActorIterator<ASKDayWeatherManager> It(GetWorld());It;++It)
@@ -94,9 +96,9 @@ void ASKNPCCharacter::Tick(float DeltaSeconds)
  bool bScheduled=false;
  for(const FSKNPCPatrolWindow& Window:PatrolSchedule)
   if(Hour>=Window.StartHour&&Hour<Window.EndHour){bScheduled=true;break;}
- if(!bScheduled){PatrolState=ESKNPCPatrolState::Idle;return;}
+ if(!bScheduled){PatrolState=ESKNPCPatrolState::Idle;SetActorTickInterval(1.f);return;}
  if(FVector::DistSquared(Player->GetActorLocation(),GetActorLocation())<=FMath::Square(InteractionRadiusCm))
- {PatrolState=ESKNPCPatrolState::Idle;return;}
+ {PatrolState=ESKNPCPatrolState::Idle;SetActorTickInterval(1.f);return;}
  int32& Index=PatrolIndex;
  const FVector Target=PatrolWaypointsCm[Index%PatrolWaypointsCm.Num()];
  FVector Direction=Target-GetActorLocation();
@@ -106,9 +108,9 @@ void ASKNPCCharacter::Tick(float DeltaSeconds)
  if(const UWorld* World=GetWorld())
   if(const USKRiverFlowFieldSubsystem* Flow=World->GetSubsystem<USKRiverFlowFieldSubsystem>())
    FlowSpeed=Flow->SampleRiver(GetActorLocation()).FlowVelocityCmPerSec.Size();
- if(UCharacterMovementComponent* Movement=GetCharacterMovement())
-  Movement->MaxWalkSpeed=PatrolSpeedCmPerSec*ComputePatrolSpeedScale(Rain01,FlowSpeed);
- AddMovementInput(Direction.GetSafeNormal());
+ const FVector Heading=Direction.GetSafeNormal();
+ SetActorRotation(Heading.Rotation());
+ AddActorWorldOffset(Heading*(PatrolSpeedCmPerSec*ComputePatrolSpeedScale(Rain01,FlowSpeed)*DeltaSeconds),true);
  PatrolState=ESKNPCPatrolState::Walking;
 }
 

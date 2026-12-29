@@ -28,6 +28,7 @@ class SUNGAIKALIMANTAN_API USKMarketComponent:public UActorComponent{GENERATED_B
  UFUNCTION(BlueprintCallable) int32 QuoteCatch(const FSKCatchResult& C) const;
  UFUNCTION(BlueprintCallable) void AdvanceMarket(float Random01);
  UFUNCTION(BlueprintCallable,Category="Market") int32 QuoteItem(FName ItemId) const;
+ bool IsMarketStateValid() const;
  UFUNCTION(BlueprintCallable,Category="Market") bool BuyItem(FName ItemId,int32 Quantity,USKInventoryComponent* Inventory);
  UFUNCTION(BlueprintCallable,Category="Market") bool SellItem(FName ItemId,int32 Quantity,USKInventoryComponent* Inventory);
  UFUNCTION(BlueprintCallable,Category="Market") void SetEnvironmentalConditions(float Rain01,float FlowSpeedCmPerSec);
@@ -37,4 +38,7 @@ class SUNGAIKALIMANTAN_API USKMarketComponent:public UActorComponent{GENERATED_B
  TMap<FName,int32> GetStockState() const;
  bool CanRestoreStockState(const TMap<FName,int32>& State) const;
  void RestoreStockState(const TMap<FName,int32>& State);
+ void ResetStockState();
+private:
+ TMap<FName,int32> InitialStock;
 };

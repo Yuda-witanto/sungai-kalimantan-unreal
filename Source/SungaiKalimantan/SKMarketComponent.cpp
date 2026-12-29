@@ -5,8 +5,10 @@
 #include "Serialization/JsonSerializer.h"
 #include "System/SKRuntimeDataSubsystem.h"
 #include "World/SKSeasonWeatherComponent.h"
+#include "SKDayWeatherManager.h"
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "Engine/GameInstance.h"
+#include "EngineUtils.h"
 
 USKMarketComponent::USKMarketComponent()
 {
@@ -16,6 +18,7 @@ USKMarketComponent::USKMarketComponent()
  Catalog.Add(Shrimp.Id,Shrimp);
  FSKMarketItem Trap;Trap.Id=TEXT("bubu_rotan");Trap.UnitPriceRupiah=45000;Trap.Stock=8;Trap.MaxStock=20;
  Catalog.Add(Trap.Id,Trap);
+ InitialStock=GetStockState();
 }
 
 void USKMarketComponent::BeginPlay()
@@ -41,18 +44,21 @@ bool USKMarketComponent::LoadCatalogJson(const FString& Json)
   const TSharedPtr<FJsonObject> Item=Value.IsValid()?Value->AsObject():nullptr;
   if(!Item.IsValid())return false;
   FString Id; double Price=0,Stock=0,MaxStock=0;
-  if(!Item->TryGetStringField(TEXT("id"),Id)||Id.IsEmpty()||
+  if(!Item->TryGetStringField(TEXT("id"),Id)||Id.TrimStartAndEnd().IsEmpty()||
      !Item->TryGetNumberField(TEXT("price_rupiah"),Price)||
      !Item->TryGetNumberField(TEXT("stock"),Stock)||
      !Item->TryGetNumberField(TEXT("max_stock"),MaxStock)||
      !FMath::IsFinite(Price)||!FMath::IsFinite(Stock)||!FMath::IsFinite(MaxStock)||
-     Price<0||Price>MAX_int32||Stock<0||Stock>MAX_int32||MaxStock<Stock||MaxStock>MAX_int32)return false;
+     Price<0||Price>MAX_int32||FMath::FloorToDouble(Price)!=Price||
+     Stock<0||Stock>MAX_int32||FMath::FloorToDouble(Stock)!=Stock||
+     MaxStock<Stock||MaxStock>MAX_int32||FMath::FloorToDouble(MaxStock)!=MaxStock)return false;
   FSKMarketItem Good;Good.Id=FName(*Id);Good.UnitPriceRupiah=static_cast<int32>(Price);
   Good.Stock=static_cast<int32>(Stock);Good.MaxStock=static_cast<int32>(MaxStock);
   if(Good.Id.IsNone()||Parsed.Contains(Good.Id))return false;
   Parsed.Add(Good.Id,Good);
  }
  Catalog=MoveTemp(Parsed);
+ InitialStock=GetStockState();
  return true;
 }
 
@@ -80,6 +86,11 @@ void USKMarketComponent::RestoreStockState(const TMap<FName,int32>& State)
  for(const TPair<FName,int32>& Pair:State)Catalog.FindChecked(Pair.Key).Stock=Pair.Value;
 }
 
+void USKMarketComponent::ResetStockState()
+{
+ if(CanRestoreStockState(InitialStock))RestoreStockState(InitialStock);
+}
+
 float USKMarketComponent::ComputeEnvironmentalMultiplier(float Rain01,float FlowSpeedCmPerSec)
 {
  if(!FMath::IsFinite(Rain01)||!FMath::IsFinite(FlowSpeedCmPerSec))return 1.f;
@@ -99,6 +110,11 @@ void USKMarketComponent::RefreshEnvironmentalConditions()
  if(const AActor* Owner=GetOwner())
  {
   if(const USKSeasonWeatherComponent* Weather=Owner->FindComponentByClass<USKSeasonWeatherComponent>())Rain=Weather->Rain01;
+  for(TActorIterator<ASKDayWeatherManager> It(Owner->GetWorld());It;++It)
+  {
+   Rain=It->Weather==ESKWeather::Hujan?0.7f:(It->Weather==ESKWeather::HujanLebat?1.f:0.f);
+   break;
+  }
   if(const UWorld* World=Owner->GetWorld())
    if(const USKRiverFlowFieldSubsystem* Flow=World->GetSubsystem<USKRiverFlowFieldSubsystem>())
     FlowSpeed=Flow->SampleRiver(Owner->GetActorLocation()).FlowVelocityCmPerSec.Size();
@@ -109,17 +125,27 @@ void USKMarketComponent::RefreshEnvironmentalConditions()
 int32 USKMarketComponent::QuoteItem(FName ItemId) const
 {
  const FSKMarketItem* Item=Catalog.Find(ItemId);
- if(!Item||Item->UnitPriceRupiah<0||!FMath::IsFinite(BaseMultiplier)||!FMath::IsFinite(EnvironmentalMultiplier))return 0;
- const double Quote=static_cast<double>(Item->UnitPriceRupiah)*FMath::Clamp(BaseMultiplier,0.f,2.f)*
+ if(!Item||Item->UnitPriceRupiah<0||!IsMarketStateValid())return 0;
+ const double Quote=static_cast<double>(Item->UnitPriceRupiah)*FMath::Clamp(BaseMultiplier,0.7f,1.4f)*
   FMath::Clamp(EnvironmentalMultiplier,0.8f,1.2f);
  return static_cast<int32>(FMath::Min<double>(FMath::FloorToDouble(Quote+0.5),MAX_int32));
+}
+
+bool USKMarketComponent::IsMarketStateValid() const
+{
+ if(!FMath::IsFinite(BaseMultiplier)||BaseMultiplier<0.7f||BaseMultiplier>1.4f||
+    !FMath::IsFinite(EnvironmentalMultiplier)||EnvironmentalMultiplier<0.8f||EnvironmentalMultiplier>1.2f)return false;
+ for(const TPair<FName,float>& Demand:DemandBySpecies)
+  if(Demand.Key.IsNone()||!FMath::IsFinite(Demand.Value)||Demand.Value<0.f)return false;
+ return true;
 }
 
 bool USKMarketComponent::BuyItem(FName ItemId,int32 Quantity,USKInventoryComponent* Inventory)
 {
  RefreshEnvironmentalConditions();
  FSKMarketItem* Item=Catalog.Find(ItemId);
- if(!Item||!Inventory||Quantity<=0||Inventory->MoneyRupiah<0||Item->Stock<Quantity)return false;
+ if(!Item||!Inventory||Quantity<=0||Inventory->MoneyRupiah<0||Item->UnitPriceRupiah<0||
+    !IsMarketStateValid()||Item->Stock<Quantity)return false;
  const int32 Unit=QuoteItem(ItemId);
  const int64 Total=static_cast<int64>(Unit)*Quantity;
  const int64 Owned=Inventory->Goods.FindRef(ItemId);
@@ -134,7 +160,8 @@ bool USKMarketComponent::SellItem(FName ItemId,int32 Quantity,USKInventoryCompon
 {
  RefreshEnvironmentalConditions();
  FSKMarketItem* Item=Catalog.Find(ItemId);
- if(!Item||!Inventory||Quantity<=0||Inventory->MoneyRupiah<0||
+ if(!Item||!Inventory||Quantity<=0||Inventory->MoneyRupiah<0||Item->UnitPriceRupiah<0||
+    !IsMarketStateValid()||
     Inventory->Goods.FindRef(ItemId)<Quantity||Item->MaxStock<Item->Stock||
     Quantity>Item->MaxStock-Item->Stock)return false;
  const int64 Total=static_cast<int64>(QuoteItem(ItemId))*Quantity;
@@ -147,7 +174,7 @@ bool USKMarketComponent::SellItem(FName ItemId,int32 Quantity,USKInventoryCompon
 }
 
 int32 USKMarketComponent::QuoteCatch(const FSKCatchResult& C) const{
- if(C.SpeciesId.IsNone()||C.ValueRupiah<0||!FMath::IsFinite(BaseMultiplier)||BaseMultiplier<0.f)return 0;
+ if(C.SpeciesId.IsNone()||C.ValueRupiah<0||!IsMarketStateValid())return 0;
  const float* Demand=DemandBySpecies.Find(C.SpeciesId);
  const float Multiplier=Demand?*Demand:1.f;
  if(!FMath::IsFinite(Multiplier)||Multiplier<0.f)return 0;

@@ -22,6 +22,8 @@
 #include "System/SKLocalizationAccessibilityComponent.h"
 #include "System/SKSaveIntegrityComponent.h"
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
+#include "SKDayWeatherManager.h"
+#include "EngineUtils.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -99,7 +101,12 @@ void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
     {
         FlowSpeed = Flow->SampleRiver(GetActorLocation()).FlowVelocityCmPerSec.Size();
     }
-    const float Rain01 = SeasonWeather ? SeasonWeather->Rain01 : 0.f;
+    float Rain01 = SeasonWeather ? SeasonWeather->Rain01 : 0.f;
+    for (TActorIterator<ASKDayWeatherManager> It(GetWorld()); It; ++It)
+    {
+        Rain01 = It->Weather == ESKWeather::Hujan ? 0.7f : (It->Weather == ESKWeather::HujanLebat ? 1.f : 0.f);
+        break;
+    }
     if (Market) { Market->SetEnvironmentalConditions(Rain01, FlowSpeed); }
     if (DialogueQuest)
     {

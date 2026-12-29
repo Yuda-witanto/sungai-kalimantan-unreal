@@ -1,6 +1,8 @@
 #include "SKWorldExpansionComponent.h"
 #include "System/SKRuntimeDataSubsystem.h"
 #include "Engine/GameInstance.h"
+#include "Dom/JsonObject.h"
+#include "Dom/JsonValue.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SungaiKalimantan.h"
@@ -47,7 +49,7 @@ bool USKWorldExpansionComponent::LoadRegionsJson(const FString& Json)
  {
   if(!Value.IsValid()||Value->Type!=EJson::String)return false;
   const FName Id(*Value->AsString());
-  if(Id.IsNone()||NewBranches.Contains(Id))return false;
+  if(Id.IsNone()||Id.ToString().TrimStartAndEnd().IsEmpty()||NewBranches.Contains(Id))return false;
   NewBranches.Add(Id);
  }
  TArray<FSKWorldBranchRegion> NewRegions;
@@ -56,7 +58,7 @@ bool USKWorldExpansionComponent::LoadRegionsJson(const FString& Json)
   const TSharedPtr<FJsonObject> Record=Value.IsValid()?Value->AsObject():nullptr;
   FString Id,Axis;double Travel=0;
   if(!Record.IsValid()||!Record->TryGetStringField(TEXT("id"),Id)||!Record->TryGetStringField(TEXT("axis"),Axis)||
-     !Record->TryGetNumberField(TEXT("travel_minutes_from_main"),Travel)||!FMath::IsFinite(Travel)||Travel<=0||
+     !Record->TryGetNumberField(TEXT("travel_minutes_from_main"),Travel)||!FMath::IsFinite(Travel)||Travel<=0||Travel>MAX_int32||
      (Axis!=TEXT("x")&&Axis!=TEXT("y")))return false;
   FSKWorldBranchRegion Region;Region.Id=FName(*Id);Region.TravelMinutesFromMain=static_cast<float>(Travel);
   Region.bBoundX=Axis==TEXT("x");Region.bBoundY=Axis==TEXT("y");
@@ -68,13 +70,13 @@ bool USKWorldExpansionComponent::LoadRegionsJson(const FString& Json)
   if(!MinValue.IsValid()||!MaxValue.IsValid())return false;
   if(MinValue->Type==EJson::Number)
   {
-   const double Number=MinValue->AsNumber();if(!FMath::IsFinite(Number))return false;
+   const double Number=MinValue->AsNumber();if(!FMath::IsFinite(Number)||FMath::Abs(Number)>TNumericLimits<float>::Max())return false;
    if(Region.bBoundX)Region.MinCm.X=static_cast<float>(Number);else Region.MinCm.Y=static_cast<float>(Number);
   }
   else if(MinValue->Type!=EJson::Null)return false;
   if(MaxValue->Type==EJson::Number)
   {
-   const double Number=MaxValue->AsNumber();if(!FMath::IsFinite(Number))return false;
+   const double Number=MaxValue->AsNumber();if(!FMath::IsFinite(Number)||FMath::Abs(Number)>TNumericLimits<float>::Max())return false;
    if(Region.bBoundX)Region.MaxCm.X=static_cast<float>(Number);else Region.MaxCm.Y=static_cast<float>(Number);
   }
   else if(MaxValue->Type!=EJson::Null)return false;

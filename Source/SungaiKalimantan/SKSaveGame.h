@@ -5,6 +5,7 @@
 #include "SKBubuComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
 #include "SKMarketComponent.h"
+#include "Economy/SKReputationMarketEventComponent.h"
 #include "SKSaveGame.generated.h"
 /** Save versi 8: state gameplay inti dan progres quest. */
 UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GENERATED_BODY() public:
@@ -19,5 +20,6 @@ UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GE
  UPROPERTY() TArray<FSKDialogueQuestSaveState> QuestStates;
  UPROPERTY() TMap<FName,int32> Goods;
  UPROPERTY() TMap<FName,int32> MarketStock;
+ UPROPERTY() TMap<FName,int32> Reputation;
  UPROPERTY() int64 IntegrityChecksum=0;
 };

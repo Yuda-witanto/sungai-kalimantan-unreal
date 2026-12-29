@@ -7,7 +7,9 @@
 #include "SKInventoryComponent.h"
 #include "SKMarketComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
+#include "SKDayWeatherManager.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Blueprint/UserWidget.h"
 
 ASKGameMode::ASKGameMode()
@@ -24,6 +26,17 @@ void ASKGameMode::BeginPlay()
     {
         World->SpawnActor<ASKProceduralWorldBuilder>(
             ASKProceduralWorldBuilder::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+        bool bHasWeatherManager = false;
+        for (TActorIterator<ASKDayWeatherManager> It(World); It; ++It)
+        {
+            bHasWeatherManager = true;
+            break;
+        }
+        if (!bHasWeatherManager)
+        {
+            World->SpawnActor<ASKDayWeatherManager>(
+                ASKDayWeatherManager::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+        }
     }
     if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
     {
