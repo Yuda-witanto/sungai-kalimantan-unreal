@@ -14,6 +14,42 @@ komputer dengan Unreal Engine 5.4 terpasang mengikuti `Docs/BUILD_ANDROID.md`.
 Peta `.umap`, mesh, material, dan audio final dibuat/diimpor di editor
 mengikuti `Docs/WORLD.md` dan `Docs/ASSETS.md` — bukan aset jadi.
 
+## Audit compile Unreal (2026-12-29)
+
+Audit statis mencakup `SungaiKalimantan.uproject`, `Config/*.ini`, target
+Game/Editor, `SungaiKalimantan.Build.cs`, serta seluruh source C++. Nama
+module/target konsisten, EnhancedInput dan module plugin yang dipakai terdaftar,
+dan nama generated header cocok dengan header refleksi. Audit tidak menemukan
+error compile yang pasti, tetapi ini **bukan bukti compile Unreal berhasil**.
+
+Validasi yang benar-benar dijalankan dari root repo:
+
+```sh
+python3 Tools/validate_project.py
+python3 Scripts/Editor/validate_data.py
+```
+
+Keduanya selesai tanpa error. Validasi tersebut memeriksa struktur/JSON, bukan
+compile C++. UnrealBuildTool dan UnrealEditor tidak tersedia di lingkungan
+audit ini, sehingga target Editor tidak dapat di-compile. Workflow CI
+`.github/workflows/unreal-ci.yml` juga hanya memvalidasi JSON, enum, dan file
+proyek; workflow itu tidak menjalankan UnrealBuildTool.
+
+Untuk verifikasi pada Windows dengan Unreal Engine 5.5, asosiasi proyek saat
+ini masih `5.4`; buka proyek dengan UE 5.5 dan konfirmasi/migrasikan asosiasi
+versi secara sengaja terlebih dahulu. Setelah itu jalankan dari Developer
+Command Prompt (ganti `<UE_5.5>` dan `<repo>` dengan lokasi instalasi dan repo):
+
+```bat
+"<UE_5.5>\Engine\Build\BatchFiles\Build.bat" SungaiKalimantanEditor Win64 Development "<repo>\SungaiKalimantan.uproject" -WaitMutex
+```
+
+Simpan log UBT dan perbaiki error yang dilaporkan sebelum menyatakan compile
+berhasil. Peta `/Game/Maps/L_SungaiKalimantan` dan Blueprint yang dirujuk
+dokumentasi belum ada sebagai asset; buat di Unreal Editor sesuai `Docs/WORLD.md`
+dan `Docs/BLUEPRINTS.md`. Ketiadaan asset ini masih perlu diverifikasi saat
+menguji startup/play, terpisah dari compile C++.
+
 ## Isi paket
 
 - `SungaiKalimantan.uproject` — proyek UE 5.4 (plugin: EnhancedInput, Water, Niagara, PCG)
