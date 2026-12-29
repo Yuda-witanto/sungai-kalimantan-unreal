@@ -165,3 +165,24 @@ Perincian implementasi, hasil validasi yang dapat dijalankan, pemeriksaan UE
 5.5 yang masih harus dilakukan, dan fitur yang sengaja belum diklaim selesai
 ada di `Docs/TAHAP13_HUD_AUDIO_LOKALISASI_AKSESIBILITAS.md`. Belum ada klaim
 compile UE, automation C++, atau APK berhasil.
+
+## Tahap 14 — visual prosedural dan budget Android
+
+`Content/Data/visual_profiles.json` menyimpan palet material gambut/region/
+musim, kualitas Low30/Balanced30/High60, efek, seed prosedural dan budget
+asset. `SKAndroidGraphicsSettings` menerapkan profil runtime dan battery saver;
+dunia placeholder memakai HISM, warna data dan culling. Shader air menyediakan
+riak/wake ringan. Tahap 14 juga memperluas validator untuk skema visual dan
+peringatan file besar. Niagara, lighting/material final, camera shake, map dan
+asset UE tetap perlu dibuat di Editor; data adalah kontrak konfigurasi dan
+bukan bukti semua efek sudah tampil. Panduan langkah UE 5.5 dan batasan:
+`Docs/TAHAP14_VISUAL_MASTERPIECE_ANDROID.md`.
+
+Validasi Python tetap:
+
+```sh
+python3 Tools/validate_project.py
+python3 Scripts/Editor/validate_data.py
+```
+
+Belum ada klaim compile Unreal, automation C++, profiling Android, atau APK.

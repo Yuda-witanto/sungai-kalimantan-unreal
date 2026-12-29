@@ -1,4 +1,4 @@
-name: Cek Proyek dan Tahap 13
+name: Cek Proyek dan Tahap 14
 # Hanya cek ringan. TIDAK meng-compile Unreal dan TIDAK membuat APK.
 on: [push, pull_request]
 jobs:
@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validasi proyek, runtime, lokalisasi, UI, audio, aksesibilitas, dan progres
+      - name: Validasi proyek, data runtime, aksesibilitas, visual, dan budget aset
         run: |
           python3 Tools/validate_project.py
           python3 Scripts/Editor/validate_data.py

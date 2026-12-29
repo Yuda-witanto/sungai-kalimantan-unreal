@@ -3,7 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "SKProceduralWorldBuilder.generated.h"
 
-class UInstancedStaticMeshComponent;
+class UHierarchicalInstancedStaticMeshComponent;
 
 /**
  * Tahap 4 — dunia prosedural runtime.
@@ -46,21 +46,27 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	UInstancedStaticMeshComponent* MakeGroup(const FName& Name, const TCHAR* MeshPath,
-		const FLinearColor& Color, bool bCastShadow, float CullDistanceCm);
-	void AddBox(UInstancedStaticMeshComponent* Group, const FVector& Center,
+	UHierarchicalInstancedStaticMeshComponent* MakeGroup(const FName& Name, const TCHAR* MeshPath,
+		const FLinearColor& Color, bool bCastShadow, float CullDistanceCm, bool bCollision);
+	FLinearColor MaterialColor(const TCHAR* Key, const FLinearColor& Fallback,
+		const TCHAR* Region = nullptr) const;
+	void LoadVisualSettings();
+	void AddBox(UHierarchicalInstancedStaticMeshComponent* Group, const FVector& Center,
 		const FVector& SizeCm, float YawDeg = 0.f);
 	void BuildRiverAndBanks();
 	void BuildDockAndHouses();
 	void BuildVegetation();
 	void BuildBoatsAndProps();
 
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> WaterGroup;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BankGroup;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> WoodGroup;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> RoofGroup;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> TrunkGroup;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> CanopyGroup;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> MangroveGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> WaterGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> BankGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> WoodGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> RoofGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> TrunkGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> CanopyGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> MangroveGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> RiparianGroup;
+	UPROPERTY() TObjectPtr<UHierarchicalInstancedStaticMeshComponent> RockGroup;
 	FRandomStream Rng;
+	FName VisualSeason = TEXT("wet");
 };

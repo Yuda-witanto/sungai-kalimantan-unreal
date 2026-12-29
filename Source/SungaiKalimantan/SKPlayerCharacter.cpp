@@ -21,6 +21,7 @@
 #include "System/SKPhotoEncyclopediaAchievementComponent.h"
 #include "System/SKLocalizationAccessibilityComponent.h"
 #include "System/SKSaveIntegrityComponent.h"
+#include "System/SKRuntimeDataSubsystem.h"
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "SKDayWeatherManager.h"
 #include "SKMinimapComponent.h"
@@ -82,6 +83,25 @@ ASKPlayerCharacter::ASKPlayerCharacter()
 void ASKPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    if (GraphicsSettings)
+    {
+        if (UGameInstance* GameInstance = GetGameInstance())
+        {
+            if (const USKRuntimeDataSubsystem* RuntimeData =
+                    GameInstance->GetSubsystem<USKRuntimeDataSubsystem>())
+            {
+                FString VisualProfiles;
+                if (RuntimeData->GetDocument(TEXT("visuals"), VisualProfiles))
+                {
+                    if (!GraphicsSettings->LoadProfilesJson(VisualProfiles))
+                    {
+                        UE_LOG(LogTemp, Warning, TEXT("SK visual profiles invalid; using C++ defaults"));
+                    }
+                }
+            }
+        }
+        GraphicsSettings->ApplyPreset(GraphicsSettings->Preset);
+    }
     if (Inventory && DialogueQuest)
     {
         Inventory->OnCatchAdded.AddUniqueDynamic(this, &ASKPlayerCharacter::OnCatchAdded);
