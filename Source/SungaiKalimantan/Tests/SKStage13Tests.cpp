@@ -90,6 +90,7 @@ bool FSKStage13AchievementAudioMinimapTest::RunTest(const FString&)
 	TestEqual(TEXT("dialogue itself remains unducked"),Audio->GetBusVolume(TEXT("Dialogue")),0.8f);
 	TestTrue(TEXT("save schema accepts v10"),USKSaveManagerComponent::IsValidSaveVersion(10));
 	TestTrue(TEXT("save schema accepts v11"),USKSaveManagerComponent::IsValidSaveVersion(11));
-	TestFalse(TEXT("save schema rejects future unsupported version"),USKSaveManagerComponent::IsValidSaveVersion(12));
+	TestTrue(TEXT("save schema accepts v12"),USKSaveManagerComponent::IsValidSaveVersion(12));
+	TestFalse(TEXT("save schema rejects future unsupported version"),USKSaveManagerComponent::IsValidSaveVersion(13));
 	return true;
 }

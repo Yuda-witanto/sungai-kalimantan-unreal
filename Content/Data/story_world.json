@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "start_node": "act1_lanting",
+  "nodes": [
+    {
+      "id": "act1_lanting",
+      "chapter": 1,
+      "text_id": "story_act1_lanting",
+      "journal_id": "journal_act1",
+      "memory_id": "memory_lanting",
+      "reputation_village": "KampungLanting",
+      "terminal": false,
+      "choices": [
+        {
+          "id": "choice_market_help",
+          "text_id": "choice_market_help",
+          "next_node": "act1_market",
+          "reputation_delta": 2,
+          "economy_delta": 2,
+          "money_delta": 500,
+          "flag": "market_support"
+        },
+        {
+          "id": "choice_fry_protection",
+          "text_id": "choice_fry_protection",
+          "next_node": "act1_market",
+          "reputation_delta": 1,
+          "conservation_delta": 3,
+          "flag": "protect_fry"
+        }
+      ]
+    },
+    {
+      "id": "act1_market",
+      "chapter": 1,
+      "text_id": "story_act1_market",
+      "journal_id": "journal_act1",
+      "memory_id": "memory_market",
+      "terminal": false,
+      "choices": [
+        {
+          "id": "choice_sell_catch",
+          "text_id": "choice_sell_catch",
+          "next_node": "act2_flood",
+          "economy_delta": 3,
+          "money_delta": 1200
+        },
+        {
+          "id": "choice_clean_dock",
+          "text_id": "choice_clean_dock",
+          "next_node": "act2_flood",
+          "conservation_delta": 2,
+          "reputation_delta": 1
+        }
+      ]
+    },
+    {
+      "id": "act2_flood",
+      "chapter": 2,
+      "text_id": "story_act2_flood",
+      "journal_id": "journal_act2",
+      "memory_id": "memory_flood",
+      "terminal": false,
+      "choices": [
+        {
+          "id": "choice_repair_klotok",
+          "text_id": "choice_repair_klotok",
+          "next_node": "act2_recovery",
+          "reputation_delta": 2,
+          "economy_delta": 1,
+          "flag": "boat_repaired"
+        },
+        {
+          "id": "choice_delay_repair",
+          "text_id": "choice_delay_repair",
+          "next_node": "act2_recovery",
+          "conservation_delta": 1,
+          "flag": "boat_damaged"
+        }
+      ]
+    },
+    {
+      "id": "act2_recovery",
+      "chapter": 2,
+      "text_id": "story_act2_recovery",
+      "journal_id": "journal_act2",
+      "memory_id": "memory_recovery",
+      "terminal": false,
+      "choices": [
+        {
+          "id": "choice_rescue_fry",
+          "text_id": "choice_rescue_fry",
+          "next_node": "act3_festival",
+          "reputation_delta": 1,
+          "conservation_delta": 4,
+          "flag": "flood_rescue"
+        },
+        {
+          "id": "choice_restore_market",
+          "text_id": "choice_restore_market",
+          "next_node": "act3_festival",
+          "reputation_delta": 2,
+          "economy_delta": 3,
+          "money_delta": 700
+        }
+      ]
+    },
+    {
+      "id": "act3_festival",
+      "chapter": 3,
+      "text_id": "story_act3_festival",
+      "journal_id": "journal_act3",
+      "memory_id": "memory_festival",
+      "terminal": false,
+      "choices": [
+        {
+          "id": "choice_share_fish",
+          "text_id": "choice_share_fish",
+          "next_node": "act3_final",
+          "reputation_delta": 2,
+          "conservation_delta": 3,
+          "flag": "shared_catch"
+        },
+        {
+          "id": "choice_expand_trade",
+          "text_id": "choice_expand_trade",
+          "next_node": "act3_final",
+          "reputation_delta": 1,
+          "economy_delta": 4,
+          "money_delta": 1500,
+          "flag": "expanded_trade"
+        }
+      ]
+    },
+    {
+      "id": "act3_final",
+      "chapter": 3,
+      "text_id": "story_act3_final",
+      "journal_id": "journal_act3",
+      "memory_id": "memory_sunset",
+      "terminal": false,
+      "choices": [
+        {
+          "id": "choice_protect_river_future",
+          "text_id": "choice_protect_river_future",
+          "next_node": "story_epilogue",
+          "reputation_delta": 1,
+          "conservation_delta": 2
+        },
+        {
+          "id": "choice_balance_river_future",
+          "text_id": "choice_balance_river_future",
+          "next_node": "story_epilogue",
+          "reputation_delta": 2,
+          "economy_delta": 2
+        }
+      ]
+    },
+    {
+      "id": "story_epilogue",
+      "chapter": 3,
+      "text_id": "story_epilogue",
+      "journal_id": "journal_act3",
+      "memory_id": "memory_sunset",
+      "terminal": true,
+      "choices": []
+    }
+  ],
+  "events": [
+    {
+      "id": "event_flood",
+      "region": "SungaiUtama",
+      "title_id": "event_flood_title",
+      "description_id": "event_flood_description",
+      "journal_id": "journal_event_flood",
+      "memory_id": "memory_flood",
+      "first_day": 2,
+      "repeat_days": 7,
+      "start_minute": 330,
+      "duration_minutes": 300,
+      "minimum_rain_01": 0.65
+    },
+    {
+      "id": "event_floating_market",
+      "region": "SungaiUtama",
+      "title_id": "event_market_title",
+      "description_id": "event_market_description",
+      "journal_id": "journal_event_market",
+      "memory_id": "memory_market",
+      "first_day": 1,
+      "repeat_days": 3,
+      "start_minute": 300,
+      "duration_minutes": 180
+    },
+    {
+      "id": "event_river_festival",
+      "region": "SungaiUtama",
+      "title_id": "event_festival_title",
+      "description_id": "event_festival_description",
+      "journal_id": "journal_event_festival",
+      "memory_id": "memory_festival",
+      "first_day": 6,
+      "repeat_days": 14,
+      "start_minute": 420,
+      "duration_minutes": 300
+    },
+    {
+      "id": "event_rare_fish",
+      "region": "MuaraBakau",
+      "title_id": "event_rare_fish_title",
+      "description_id": "event_rare_fish_description",
+      "journal_id": "journal_event_rare_fish",
+      "memory_id": "memory_rare_fish",
+      "first_day": 3,
+      "repeat_days": 5,
+      "start_minute": 540,
+      "duration_minutes": 240,
+      "minimum_conservation": 4
+    },
+    {
+      "id": "event_river_debris",
+      "region": "SungaiUtama",
+      "title_id": "event_debris_title",
+      "description_id": "event_debris_description",
+      "journal_id": "journal_event_debris",
+      "memory_id": "memory_debris",
+      "first_day": 2,
+      "repeat_days": 6,
+      "start_minute": 360,
+      "duration_minutes": 240,
+      "minimum_rain_01": 0.7
+    },
+    {
+      "id": "event_klotok_repair",
+      "region": "SungaiUtama",
+      "title_id": "event_repair_title",
+      "description_id": "event_repair_description",
+      "journal_id": "journal_event_repair",
+      "memory_id": "memory_repair",
+      "first_day": 1,
+      "repeat_days": 1,
+      "start_minute": 0,
+      "duration_minutes": 1440,
+      "required_flag": "boat_damaged"
+    }
+  ],
+  "endings": [
+    {
+      "id": "ending_river_guardian",
+      "title_id": "ending_river_guardian_title",
+      "epilogue_id": "ending_river_guardian_epilogue",
+      "journal_id": "journal_ending_guardian",
+      "minimum_quests": 2,
+      "minimum_reputation": 4,
+      "minimum_conservation": 8,
+      "minimum_economy": -100,
+      "priority": 30,
+      "fallback": false
+    },
+    {
+      "id": "ending_community_builder",
+      "title_id": "ending_community_builder_title",
+      "epilogue_id": "ending_community_builder_epilogue",
+      "journal_id": "journal_ending_community",
+      "minimum_quests": 1,
+      "minimum_reputation": 4,
+      "minimum_conservation": -100,
+      "minimum_economy": 5,
+      "priority": 20,
+      "fallback": false
+    },
+    {
+      "id": "ending_river_memory",
+      "title_id": "ending_river_memory_title",
+      "epilogue_id": "ending_river_memory_epilogue",
+      "journal_id": "journal_ending_memory",
+      "minimum_quests": 0,
+      "minimum_reputation": -100,
+      "minimum_conservation": -100,
+      "minimum_economy": -100,
+      "priority": -100,
+      "fallback": true
+    }
+  ]
+}

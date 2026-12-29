@@ -33,7 +33,8 @@ const FRuntimeDocumentSpec DocumentSpecs[] = {
 	{TEXT("fishing_spots"), TEXT("fishing_spots.json"), TEXT("spots")},
 	{TEXT("conservation"), TEXT("river_conservation.json"), TEXT("regions")},
 	{TEXT("needs"), TEXT("player_needs.json"), nullptr},
-	{TEXT("species"), TEXT("species.json"), nullptr}
+	{TEXT("species"), TEXT("species.json"), nullptr},
+	{TEXT("story_world"), TEXT("story_world.json"), nullptr}
 };
 }
 
@@ -91,6 +92,20 @@ void USKRuntimeDataSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 			const TSharedPtr<FJsonObject> Object=Root->AsObject();
 			bool bEnabled=false;
 			bValidSchema=Object.IsValid()&&Object->TryGetBoolField(TEXT("enabled"),bEnabled);
+		}
+		else if(FCString::Stricmp(Spec.Id,TEXT("story_world"))==0)
+		{
+			const TSharedPtr<FJsonObject> Object=Root->AsObject();
+			FString StartNode;
+			double SchemaVersion=0.0;
+			const TArray<TSharedPtr<FJsonValue>>* Nodes=nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Events=nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Endings=nullptr;
+			bValidSchema=Object.IsValid()&&Object->TryGetNumberField(TEXT("schema_version"),SchemaVersion)&&
+				SchemaVersion==1.0&&Object->TryGetStringField(TEXT("start_node"),StartNode)&&!StartNode.IsEmpty()&&
+				Object->TryGetArrayField(TEXT("nodes"),Nodes)&&Nodes&&Nodes->Num()>0&&
+				Object->TryGetArrayField(TEXT("events"),Events)&&Events&&
+				Object->TryGetArrayField(TEXT("endings"),Endings)&&Endings&&Endings->Num()>0;
 		}
 		else
 		{

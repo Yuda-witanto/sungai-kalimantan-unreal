@@ -5,11 +5,12 @@
 #include "SKTypesStage3.h"
 #include "SKBubuComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
+#include "Narrative/SKStoryWorldComponent.h"
 #include "SKMarketComponent.h"
 #include "Economy/SKReputationMarketEventComponent.h"
 #include "System/SKPhotoEncyclopediaAchievementComponent.h"
 #include "SKSaveGame.generated.h"
-/** Save versi 11: gameplay, crafting, konservasi, upgrade perahu, dan kebutuhan pemain. */
+/** Save versi 12: progres cerita, event dunia, kenangan, dan gameplay tahap sebelumnya. */
 UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GENERATED_BODY() public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 MoneyRupiah=0;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") TArray<FSKCatchResult> Catches;
@@ -18,7 +19,7 @@ UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GE
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") float DayMinutes=440.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") TArray<FVector> BubuLocationsCm;
  UPROPERTY() TArray<FSKPlacedBubu> PlacedBubu;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 SaveVersion=11;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="SungaiKalimantan") int32 SaveVersion=12;
  UPROPERTY() TArray<FSKDialogueQuestSaveState> QuestStates;
  UPROPERTY() TMap<FName,int32> Goods;
  UPROPERTY() TMap<FName,int32> MarketStock;
@@ -57,4 +58,5 @@ UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GE
  UPROPERTY() int32 TreesPlanted=0;
  UPROPERTY() FSKCharacterStats CharacterStats;
  UPROPERTY() bool bNeedsEnabled=true;
+ UPROPERTY() FSKStoryWorldSaveState StoryWorldState;
 };

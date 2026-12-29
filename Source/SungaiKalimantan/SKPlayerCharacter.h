@@ -16,6 +16,7 @@ class USKMarketComponent;
 class USKSaveManagerComponent;
 class USKAnimStateComponent;
 class USKDialogueQuestComponent;
+class USKStoryWorldComponent;
 class USKTutorialComponent;
 class USKAndroidGraphicsSettings;
 class USKProfilingBudgetComponent;
@@ -64,6 +65,8 @@ public:
     TObjectPtr<USKAnimStateComponent> AnimState;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SungaiKalimantan")
     TObjectPtr<USKDialogueQuestComponent> DialogueQuest;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SungaiKalimantan")
+    TObjectPtr<USKStoryWorldComponent> StoryWorld;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SungaiKalimantan")
     TObjectPtr<USKTutorialComponent> Tutorial;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SungaiKalimantan")
