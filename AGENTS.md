@@ -55,3 +55,14 @@ World/Ecology/Economy/System tahap 9 jangan dihapus saat merge. Save wajib check
 - Baca `.github/muse-instructions.md` untuk kontrak fase, data/save, localization IDs, performa Android, dan PR aman.
 - Jalankan `python3 Tools/validate_project.py`, `python3 Scripts/Editor/validate_data.py`, dan `python3 Tools/validate_agent_config.py`.
 - Setelah konfigurasi agent valid, lanjutkan build UE 5.5 dengan bukti log. Jangan mengklaim compile/APK tanpa benar-benar menjalankannya.
+
+
+## Aturan tim agen (Koordinator)
+- Baca `README.md` lalu `AGENTS.md` sebelum bekerja; laporkan temuan yang bertentangan, jangan diam-diam mengubahnya.
+- Satu issue = satu agen = satu branch = satu PR kecil. Maksimal 2 agen/PR paralel; koordinator menugaskan dan mencegah file yang sama disentuh bersamaan.
+- Dilarang commit langsung ke `main`. Semua perubahan lewat branch + PR, checks hijau, lalu merge aman.
+- Dilarang ZIP/arsip/biner/APK/asset besar baru. ZIP lama `sungai-kalimantan-unreal-v10.zip` (294 KB, Tahap 10) hanya dihapus lewat issue tersendiri setelah isinya dipastikan sudah ada sebagai file sumber.
+- Dilarang API key/token/secret di repo, issue, PR, log, atau aplikasi. OmniRoute/agy dipanggil server-side lewat dashboard/relay HTTPS; kunci tidak ditampilkan.
+- Dilarang klaim build/compile/APK berhasil tanpa log nyata yang dilampirkan/ditautkan. Tulis batasan dengan jujur.
+- Target langkah 1 berikutnya: UE 5.6 + Android SDK 36 — audit dulu (`.uproject`, workflow, `Config/Android`), jangan ubah asosiasi engine diam-diam.
+- PR wajib: ringkasan, file diubah, cara verifikasi, risiko, dan checklist tanpa ZIP/secret/klaim build.
