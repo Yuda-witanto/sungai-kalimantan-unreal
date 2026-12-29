@@ -327,6 +327,108 @@ species_ids = {
     for item in species
     if isinstance(item, dict) and isinstance(item.get("id"), str)
 }
+habitat_path = "Data/Ecology/fish_habitat.json"
+habitat_profiles = records(habitat_path, "species")
+habitat_ids = unique_ids(habitat_profiles, f"{habitat_path}.species")
+habitat_fields = (
+    ("preferredDepthCm", 0, 5000, False),
+    ("depthToleranceCm", 0, 5000, True),
+    ("preferredFlowCmPerSec", 0, 1000, False),
+    ("flowToleranceCmPerSec", 0, 1000, True),
+    ("preferredCanopy01", 0, 1, False),
+    ("peakHour", 0, 24, False),
+    ("baseWeight", 0, 1000, True),
+    ("rainBonus01", 0, 1, False),
+)
+for index, profile in enumerate(habitat_profiles):
+    path = f"{habitat_path}.species[{index}]"
+    if not isinstance(profile, dict):
+        errs.append(f"{path}: expected object")
+        continue
+    species_id = profile.get("id")
+    normalized_id = "".join(character for character in species_id.casefold() if character.isalnum()) if isinstance(species_id, str) else ""
+    if normalized_id not in species_ids:
+        errs.append(f"{path}: unknown species {species_id}")
+    for field, minimum, maximum, positive in habitat_fields:
+        value = nonnegative_number(profile, field, path, positive=positive)
+        if value is not None and not minimum <= value <= maximum:
+            errs.append(f"{path}: {field} must be in [{minimum}, {maximum}]")
+
+habitat_source = ROOT / "Source/SungaiKalimantan/Ecology/SKHabitatSpawnSubsystem.cpp"
+habitat_source_text = habitat_source.read_text(encoding="utf-8")
+source_profiles = {}
+for match in re.finditer(r'MakeProfile\s*\(\s*TEXT\("([^"]+)"\)\s*,([^)]*)\)', habitat_source_text):
+    values = []
+    for value in match.group(2).split(","):
+        try:
+            values.append(float(value.strip().removesuffix("f")))
+        except ValueError:
+            values = []
+            break
+    if len(values) == len(habitat_fields):
+        source_profiles[match.group(1).casefold()] = values
+if len(source_profiles) != len(habitat_ids):
+    errs.append(f"{habitat_path}: habitat profile count does not match the C++ fallback")
+for profile in habitat_profiles:
+    if not isinstance(profile, dict) or not isinstance(profile.get("id"), str):
+        continue
+    profile_id = profile["id"].casefold()
+    source_values = source_profiles.get(profile_id)
+    if source_values is None:
+        errs.append(f"{habitat_path}: {profile['id']} has no C++ habitat profile")
+        continue
+    for (field, _, _, _), source_value in zip(habitat_fields, source_values):
+        value = profile.get(field)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and not math.isclose(value, source_value, rel_tol=0, abs_tol=1e-6):
+            errs.append(f"{habitat_path}: {profile['id']}.{field} differs from the C++ fallback")
+biome_path = "Data/Biomes/biome_zones.json"
+biomes = documents.get(biome_path)
+biome_zones = records(biome_path, "zones")
+unique_ids(biome_zones, f"{biome_path}.zones")
+if not isinstance(biomes, dict) or biomes.get("seed") != 20261230:
+    errs.append(f"{biome_path}: deterministic seed 20261230 is required")
+zone_ranges = []
+for index, zone in enumerate(biome_zones):
+    path = f"{biome_path}.zones[{index}]"
+    if not isinstance(zone, dict):
+        errs.append(f"{path}: expected object")
+        continue
+    lower = zone.get("dBankMinM")
+    upper = zone.get("dBankMaxM")
+    if any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) for value in (lower, upper)) or lower >= upper:
+        errs.append(f"{path}: dBankMinM and dBankMaxM must be finite and ordered")
+    else:
+        zone_ranges.append((lower, upper, path))
+    if not isinstance(zone.get("surface"), str) or not zone["surface"].strip():
+        errs.append(f"{path}: surface must be a non-empty string")
+    flora = zone.get("flora")
+    if not isinstance(flora, list) or not flora:
+        errs.append(f"{path}: flora must be a non-empty array")
+    else:
+        for flora_index, plant in enumerate(flora):
+            plant_path = f"{path}.flora[{flora_index}]"
+            if not isinstance(plant, dict):
+                errs.append(f"{plant_path}: expected object")
+                continue
+            for key in ("species", "common"):
+                if not isinstance(plant.get(key), str) or not plant[key].strip():
+                    errs.append(f"{plant_path}: {key} must be a non-empty string")
+            nonnegative_number(plant, "densityPer100m2", plant_path, positive=True)
+    tilt = zone.get("phototropismTiltDeg")
+    if tilt is not None:
+        if not isinstance(tilt, dict):
+            errs.append(f"{path}: phototropismTiltDeg must be an object")
+        else:
+            minimum = nonnegative_number(tilt, "min", path)
+            maximum = nonnegative_number(tilt, "max", path)
+            if minimum is not None and maximum is not None and (minimum > maximum or maximum > 45):
+                errs.append(f"{path}: phototropism tilt must be ordered within [0, 45]")
+            if tilt.get("toward") != "river_channel":
+                errs.append(f"{path}: phototropism must tilt toward river_channel")
+zone_ranges.sort()
+for previous, current in zip(zone_ranges, zone_ranges[1:]):
+    if not math.isclose(previous[1], current[0], rel_tol=0, abs_tol=1e-6):
+        errs.append(f"{biome_path}: bank-distance zones must be contiguous ({previous[2]}, {current[2]})")
 for index, item in enumerate(species):
     path = f"{species_path}[{index}]"
     if not isinstance(item, dict):
