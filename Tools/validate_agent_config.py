@@ -179,6 +179,7 @@ def validate_markdown_links():
         for path in (
             ROOT / "README.md",
             ROOT / "Docs" / "TAHAP16_OMNIROUTE.md",
+            ROOT / "Docs" / "TAHAP19_QA_RILIS.md",
         )
         if path.is_file()
     )

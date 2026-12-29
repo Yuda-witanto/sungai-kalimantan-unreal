@@ -250,3 +250,19 @@ ending, dan localization ID/EN. Detail dan batas integrasi ada di
 [`Docs/TAHAP18_CERITA_EVENT_ENDING.md`](Docs/TAHAP18_CERITA_EVENT_ENDING.md).
 Editor UE 5.5, peta/Blueprint, playtest, dan APK tetap perlu diverifikasi
 terpisah; tidak ada klaim build berhasil.
+
+## Tahap 19 — QA dan kesiapan rilis
+
+Validator data kini memeriksa referensi dan rentang habitat ikan, kesamaan
+profil habitat JSON dengan fallback C++, serta konsistensi zona bioma dan
+fototropisme. CI push/PR menjalankan pemeriksaan tersebut bersama validator
+proyek, agent, dan packaging Android. Hasil QA, checklist rilis, serta
+batasan yang belum diverifikasi dicatat di
+[`Docs/TAHAP19_QA_RILIS.md`](Docs/TAHAP19_QA_RILIS.md).
+
+Validasi statis tidak menggantikan compile, Unreal automation, atau playtest.
+Map `.umap` belum tersedia di repo; build UE 5.5, automation C++, APK, uji
+perangkat, dan profiling Android belum dijalankan atau diklaim berhasil.
+Gunakan [`Docs/TAHAP17_ANDROID_BUILD_RELEASE.md`](Docs/TAHAP17_ANDROID_BUILD_RELEASE.md)
+untuk langkah build UE 5.5/Android yang disengaja tanpa mengubah asosiasi
+proyek UE 5.4 secara diam-diam.

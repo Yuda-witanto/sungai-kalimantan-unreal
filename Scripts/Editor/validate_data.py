@@ -328,7 +328,6 @@ species_ids = {
     if isinstance(item, dict) and isinstance(item.get("id"), str)
 }
 habitat_path = "Data/Ecology/fish_habitat.json"
-habitat = documents.get(habitat_path)
 habitat_profiles = records(habitat_path, "species")
 habitat_ids = unique_ids(habitat_profiles, f"{habitat_path}.species")
 habitat_fields = (
@@ -385,7 +384,7 @@ for profile in habitat_profiles:
 biome_path = "Data/Biomes/biome_zones.json"
 biomes = documents.get(biome_path)
 biome_zones = records(biome_path, "zones")
-biome_ids = unique_ids(biome_zones, f"{biome_path}.zones")
+unique_ids(biome_zones, f"{biome_path}.zones")
 if not isinstance(biomes, dict) or biomes.get("seed") != 20261230:
     errs.append(f"{biome_path}: deterministic seed 20261230 is required")
 zone_ranges = []
