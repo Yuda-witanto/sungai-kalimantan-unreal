@@ -1,0 +1,13 @@
+{
+  "villages": [
+    "KampungLanting",
+    "KampungBakauBaru"
+  ],
+  "events": [
+    "FestivalIkan",
+    "PasarPagi",
+    "Banjir",
+    "MusimUdang",
+    "PermintaanRestoran"
+  ]
+}

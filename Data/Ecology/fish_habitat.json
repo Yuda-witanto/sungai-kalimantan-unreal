@@ -1,0 +1,116 @@
+{
+  "note": "Cermin USKHabitatSpawnSubsystem::Initialize; ubah di sini lalu salin / impor DataTable di editor.",
+  "units": "depth cm, flow cm/s, canopy 0..1, peakHour 0..24",
+  "species": [
+    {
+      "id": "Toman",
+      "preferredDepthCm": 150,
+      "depthToleranceCm": 130,
+      "preferredFlowCmPerSec": 8,
+      "flowToleranceCmPerSec": 18,
+      "preferredCanopy01": 0.8,
+      "peakHour": 6,
+      "baseWeight": 6,
+      "rainBonus01": 0.1
+    },
+    {
+      "id": "Haruan",
+      "preferredDepthCm": 100,
+      "depthToleranceCm": 110,
+      "preferredFlowCmPerSec": 5,
+      "flowToleranceCmPerSec": 15,
+      "preferredCanopy01": 0.7,
+      "peakHour": 6,
+      "baseWeight": 16,
+      "rainBonus01": 0.2
+    },
+    {
+      "id": "Baung",
+      "preferredDepthCm": 380,
+      "depthToleranceCm": 170,
+      "preferredFlowCmPerSec": 25,
+      "flowToleranceCmPerSec": 30,
+      "preferredCanopy01": 0.4,
+      "peakHour": 20,
+      "baseWeight": 24,
+      "rainBonus01": 0.6
+    },
+    {
+      "id": "Jelawat",
+      "preferredDepthCm": 250,
+      "depthToleranceCm": 180,
+      "preferredFlowCmPerSec": 55,
+      "flowToleranceCmPerSec": 35,
+      "preferredCanopy01": 0.3,
+      "peakHour": 7,
+      "baseWeight": 22,
+      "rainBonus01": 0.2
+    },
+    {
+      "id": "Patin",
+      "preferredDepthCm": 320,
+      "depthToleranceCm": 200,
+      "preferredFlowCmPerSec": 40,
+      "flowToleranceCmPerSec": 40,
+      "preferredCanopy01": 0.3,
+      "peakHour": 18,
+      "baseWeight": 18,
+      "rainBonus01": 0.3
+    },
+    {
+      "id": "Tapah",
+      "preferredDepthCm": 420,
+      "depthToleranceCm": 160,
+      "preferredFlowCmPerSec": 20,
+      "flowToleranceCmPerSec": 25,
+      "preferredCanopy01": 0.5,
+      "peakHour": 22,
+      "baseWeight": 2,
+      "rainBonus01": 0.4
+    },
+    {
+      "id": "Arwana",
+      "preferredDepthCm": 180,
+      "depthToleranceCm": 120,
+      "preferredFlowCmPerSec": 12,
+      "flowToleranceCmPerSec": 18,
+      "preferredCanopy01": 0.9,
+      "peakHour": 6,
+      "baseWeight": 0.4,
+      "rainBonus01": 0.0
+    },
+    {
+      "id": "UdangGalah",
+      "preferredDepthCm": 220,
+      "depthToleranceCm": 180,
+      "preferredFlowCmPerSec": 18,
+      "flowToleranceCmPerSec": 25,
+      "preferredCanopy01": 0.6,
+      "peakHour": 21,
+      "baseWeight": 20,
+      "rainBonus01": 0.5
+    },
+    {
+      "id": "KepitingBakau",
+      "preferredDepthCm": 40,
+      "depthToleranceCm": 70,
+      "preferredFlowCmPerSec": 4,
+      "flowToleranceCmPerSec": 12,
+      "preferredCanopy01": 0.8,
+      "peakHour": 19,
+      "baseWeight": 18,
+      "rainBonus01": 0.3
+    },
+    {
+      "id": "Seluang",
+      "preferredDepthCm": 80,
+      "depthToleranceCm": 90,
+      "preferredFlowCmPerSec": 15,
+      "flowToleranceCmPerSec": 25,
+      "preferredCanopy01": 0.4,
+      "peakHour": 8,
+      "baseWeight": 30,
+      "rainBonus01": 0.1
+    }
+  ]
+}

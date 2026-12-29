@@ -1,0 +1,32 @@
+{
+  "species": [
+    {
+      "id": "BuayaMuara",
+      "role": "predator"
+    },
+    {
+      "id": "Biawak",
+      "role": "predator"
+    },
+    {
+      "id": "Enggang",
+      "role": "ambient"
+    },
+    {
+      "id": "Bekantan",
+      "role": "ambient"
+    },
+    {
+      "id": "Orangutan",
+      "role": "ambient"
+    },
+    {
+      "id": "Pesut",
+      "role": "ambient"
+    },
+    {
+      "id": "Kancil",
+      "role": "ambient"
+    }
+  ]
+}

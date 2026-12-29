@@ -1,0 +1,28 @@
+{
+  "profiles": {
+    "low30": {
+      "resolution_scale": 62,
+      "fps": 30,
+      "shadow": 0,
+      "foliage_percent": 35,
+      "view_m": 240,
+      "mist": false
+    },
+    "balanced30": {
+      "resolution_scale": 78,
+      "fps": 30,
+      "shadow": 1,
+      "foliage_percent": 60,
+      "view_m": 420,
+      "mist": true
+    },
+    "high60": {
+      "resolution_scale": 100,
+      "fps": 60,
+      "shadow": 3,
+      "foliage_percent": 100,
+      "view_m": 700,
+      "mist": true
+    }
+  }
+}

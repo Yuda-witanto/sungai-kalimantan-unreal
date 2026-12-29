@@ -1,0 +1,27 @@
+// Air gambut Kalimantan (blackwater): absorpsi Beer-Lambert tanin.
+// Kanal biru & hijau teredam jauh lebih cepat daripada merah-amber,
+// sehingga air dalam tampak cokelat-amber gelap, BUKAN biru Karibia.
+// Pakai dari Custom node material air: #include "/Project/PeatWater.ush"
+// (daftarkan folder Shaders/ sebagai shader directory di editor, ADR-0002).
+
+// Koefisien redaman per meter (R, G, B). Kalibrasi look-dev di editor.
+static const float3 PEAT_ABSORPTION_PER_M = float3(0.55, 1.35, 2.60);
+// Warna hamburan sedimen tersuspensi (turbidity) air gambut keruh.
+static const float3 PEAT_SCATTER_COLOR = float3(0.32, 0.20, 0.07);
+
+// Transmitansi cahaya menembus kolom air sedalam DepthM meter.
+float3 PeatWaterTransmittance(float DepthM)
+{
+	return exp(-PEAT_ABSORPTION_PER_M * max(DepthM, 0.0));
+}
+
+// Warna air akhir: dasar sungai terlihat lewat absorpsi + hamburan sedimen.
+// FoamFactor 0..1 dari tabrakan tepi (akar/kayu tumbang) di material graph.
+float3 PeatWaterColor(float3 RiverbedColor, float DepthM, float FoamFactor)
+{
+	float3 T = PeatWaterTransmittance(DepthM);
+	float3 Col = RiverbedColor * T + PEAT_SCATTER_COLOR * (1.0 - T);
+	// Edge foam: buih pucat kecokelatan, bukan putih bersih.
+	Col = lerp(Col, float3(0.62, 0.55, 0.42), saturate(FoamFactor) * 0.65);
+	return Col;
+}

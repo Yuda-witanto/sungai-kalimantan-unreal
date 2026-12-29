@@ -1,0 +1,41 @@
+#include "SKGameMode.h"
+#include "SKPlayerCharacter.h"
+#include "SKProceduralWorldBuilder.h"
+#include "SKHUDWidget.h"
+#include "SKPlayerController.h"
+#include "SKInventoryMarketWidget.h"
+#include "SKInventoryComponent.h"
+#include "SKMarketComponent.h"
+#include "Engine/World.h"
+#include "Blueprint/UserWidget.h"
+
+ASKGameMode::ASKGameMode()
+{
+    DefaultPawnClass = ASKPlayerCharacter::StaticClass();
+    PlayerControllerClass = ASKPlayerController::StaticClass();
+}
+
+void ASKGameMode::BeginPlay()
+{
+    Super::BeginPlay();
+    // Tahap 4: dunia prosedural + HUD C++ langsung tampil tanpa aset editor.
+    if (UWorld* World = GetWorld())
+    {
+        World->SpawnActor<ASKProceduralWorldBuilder>(
+            ASKProceduralWorldBuilder::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+    }
+    if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
+    {
+        if (USKHUDWidget* HUD = CreateWidget<USKHUDWidget>(PC, USKHUDWidget::StaticClass()))
+        {
+            HUD->AddToViewport();
+            HUD->SetPrompt(TEXT("Hadap ke sungai untuk mancing / menjala / memasang bubu"));
+        }
+        if (USKInventoryMarketWidget* Panel = CreateWidget<USKInventoryMarketWidget>(PC, USKInventoryMarketWidget::StaticClass()))
+        {
+            if (ASKPlayerCharacter* Player = Cast<ASKPlayerCharacter>(PC->GetPawn()))
+            { Panel->Bind(Player->Inventory, Player->Market); }
+            Panel->AddToViewport(1);
+        }
+    }
+}

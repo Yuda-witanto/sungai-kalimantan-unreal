@@ -1,0 +1,72 @@
+{
+  "note": "Cermin USKBioacousticParameterDriver::ComputeMix (MetaSounds parameter driver).",
+  "layers": [
+    {
+      "id": "cicada",
+      "common": "tonggeret",
+      "windowHours": [
+        7,
+        18.5
+      ],
+      "rainDamping": 0.7
+    },
+    {
+      "id": "hornbill",
+      "common": "enggang",
+      "windowsHours": [
+        [
+          5.5,
+          10
+        ],
+        [
+          15.5,
+          18.5
+        ]
+      ],
+      "rainDamping": 0.8
+    },
+    {
+      "id": "frog",
+      "common": "katak tepian",
+      "windowHours": [
+        17.5,
+        30
+      ],
+      "rainBoost": 0.45
+    },
+    {
+      "id": "cricket",
+      "common": "jangkrik",
+      "windowHours": [
+        17.5,
+        30
+      ],
+      "rainDamping": 0.6
+    },
+    {
+      "id": "river_flow",
+      "common": "desiran arus",
+      "driver": "d_bank + boat speed"
+    },
+    {
+      "id": "rain_canopy",
+      "common": "hujan di kanopi",
+      "driver": "rain x near-bank"
+    },
+    {
+      "id": "rain_water",
+      "common": "hujan di permukaan air",
+      "driver": "rain x open-water"
+    },
+    {
+      "id": "rain_roof",
+      "common": "hujan di atap kayu perahu",
+      "driver": "rain"
+    },
+    {
+      "id": "klotok_engine",
+      "common": "mesin klotok + kavitasi",
+      "driver": "engine RPM"
+    }
+  ]
+}

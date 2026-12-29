@@ -1,27 +1,72 @@
-# Sungai Kalimantan — Game Android Unreal Engine
+# Sungai Kalimantan — Paket Proyek Unreal Engine (Android)
 
-Game open-world bertema sungai dan hutan Kalimantan, dengan memancing,
-menjala, memasang bubu, eksplorasi, serta kehidupan desa.
+Open world sungai & hutan hujan Kalimantan: **mancing, menjala, memasang bubu**
+untuk ikan jelawat/baung/patin, udang galah, dan kepiting bakau. Siklus waktu,
+cuaca, inventaris, target harian, dan jual hasil di dermaga.
 
-## Proyek
+## Status jujur
 
-Sumber Unreal Engine 5.4 tersedia langsung di [`SungaiKalimantan/`](SungaiKalimantan/);
-buka `SungaiKalimantan/SungaiKalimantan.uproject` dengan Unreal Editor.
-Arsip proyek tersedia sebagai `sungai-kalimantan-unreal-v3.zip`.
-Panduan build Android dan kebutuhan aset ada di `SungaiKalimantan/Docs/`.
+Paket ini adalah **proyek Unreal siap dibuka & dikembangkan** (C++ gameplay,
+struktur folder, data spesies, layout dunia, dokumen aset & Blueprint).
+**APK belum dibuild**: lingkungan pembuat paket ini tidak memiliki Unreal
+Engine, Android SDK/NDK, maupun JDK, sehingga build APK harus dilakukan di
+komputer dengan Unreal Engine 5.4 terpasang mengikuti `Docs/BUILD_ANDROID.md`.
+Peta `.umap`, mesh, material, dan audio final dibuat/diimpor di editor
+mengikuti `Docs/WORLD.md` dan `Docs/ASSETS.md` — bukan aset jadi.
 
-Progres pemain kini dapat disimpan ke slot lokal perangkat (posisi, uang, dan
-hasil tangkapan) lewat fungsi Blueprint `SaveProgress`; data dimuat saat
-karakter mulai. Tidak ada sinkronisasi cloud.
+## Isi paket
 
-**Status jujur:** belum ada APK yang dibuild atau diverifikasi. Build Android
-membutuhkan Unreal Engine 5.4, Android SDK/NDK, dan JDK yang sesuai; ikuti
-`SungaiKalimantan/Docs/BUILD_ANDROID.md`.
+- `SungaiKalimantan.uproject` — proyek UE 5.4 (plugin: EnhancedInput, Water, Niagara, PCG)
+- `Source/SungaiKalimantan/` — C++: karakter pemain, komponen mancing/jala/bubu,
+  inventaris, manajer waktu-cuaca, actor bubu, tipe data spesies
+- `Content/Data/` — `species.json` (14 spesies Kalimantan), `world_layout.json`
+- `Docs/BUILD_ANDROID.md` — langkah build APK/AAB + Windows
+- `Docs/WORLD.md` — membangun peta: landscape, sungai, hutan, kampung lanting
+- `Docs/BLUEPRINTS.md` — Blueprint yang perlu dibuat di atas kelas C++
+- `Docs/ASSETS.md` — daftar aset flora/fauna/suara yang dibutuhkan + sumbernya
+- `Docs/GAMEPLAY.md` — aturan main & ekonomi
 
-## Arah pengembangan
+## Mulai cepat
 
-- Bangun vertical slice berkualitas: sungai, kampung, tiga alat tangkap,
-  spesies lokal, dan audio lingkungan.
-- Tambahkan visual realistis secara bertahap dengan perhatian pada performa
-  dan panas perangkat Android.
-- Hormati ekosistem: satwa dilindungi tampil sebagai fauna ambient, bukan target.
+1. Pasang Unreal Engine 5.4 + Visual Studio 2022 (workload Game development with C++).
+2. Klik kanan `SungaiKalimantan.uproject` → Generate Visual Studio project files → build.
+3. Buka proyek, buat peta & Blueprint mengikuti Docs, tekan Play.
+4. Build Android mengikuti `Docs/BUILD_ANDROID.md`.
+
+## Pengembangan lanjutan
+Fauna AI, perahu klotok, audio manager, quest desa, cuaca-pasang, komponen pancing/jala/bubu terpisah, ekonomi pasar, save game, data flora/fauna/quest, roadmap Android, CI validasi. APK belum dibuild.
+
+## Tahap 3
+Karakter/stamina/progresi, UI sentuh, minimap, NPC desa, pasar, crafting alat, data tangkapan detail 14 spesies, material/air/vegetasi spec, audio events. Lihat Docs/TAHAP3_KARAKTER_UI_NPC_PASAR.md. APK belum dibuild.
+
+## Tahap 4
+Dunia prosedural runtime (sungai/dermaga/rumah lanting/bakau/klotok placeholder ISM) + HUD C++ + validator. Lihat Docs/TAHAP4_DUNIA_PROSEDURAL_HUD.md. APK belum dibuild.
+
+
+## Tahap 5 — gabungan perbaikan AI lain
+Enum `ESKWeather` ganda dihapus (satu definisi di `SKTypesExtra.h`), crash angkat bubu diperbaiki (salin weak pointer sebelum `TArray::Remove`), forward declaration `UStaticMeshComponent`, include `Engine/World.h`/`Engine/LocalPlayer.h`, `AGENTS.md`, `.gitattributes` LFS, copilot-instructions, CI cek semua JSON + enum ganda. Tahap 4 (dunia prosedural + HUD) dipertahankan. APK belum dibuild, kode belum ter-compile Unreal.
+
+## Brief lengkap untuk AI / pengembang lain
+Game beneran bukan quest/captcha/web. Aplikasi Android Unreal Engine 5.4. Open world realistis Kalimantan: sungai, hutan, flora, fauna. Gameplay mancing, menjala, bubu udang/ikan/kepiting bakau. Suara hutan/sungai semirip mungkin, aset 3D realistis, optimasi Android, kembangkan sampai realistis. Jangan klaim APK tanpa bukti build. Baca `AGENTS.md` sebelum mengubah.
+
+## Tahap 6 — arsitektur Gemini
+Code-First + ADR, Hydro (flow field + buoyancy klotok), Ecology (habitat
+spawn), Fishing (line tension + cast math), Audio (bioacoustic driver),
+Data Biomes/Ecology, Scripts/Editor Python, shader air gambut
+Beer-Lambert, PCG zonasi d_bank + phototropism, copilot-instructions
+lengkap, Git LFS penuh, automation test. Lihat
+`Docs/TAHAP6_ARSITEKTUR_GEMINI.md`. APK belum dibuild, kode belum
+ter-compile Unreal.
+
+## Tahap 7 — siklus mancing playable end-to-end
+Cast -> drift arus -> bite habitat -> fight tension -> catch -> inventory ->
+jual di pasar, jala/bubu terintegrasi flow field, switching karakter/perahu
+klotok, save/load slot lokal, UI UMG inventaris/pasar, automation test.
+Lihat `Docs/TAHAP7_SIKLUS_MANCING_PLAYABLE.md`. APK belum dibuild, kode
+belum ter-compile Unreal.
+
+## Tahap 8 — aset/animasi/NPC/tutorial/Android
+Mesh prosedural runtime, anim state karakter/fauna, dialog+3 quest desa playable, tutorial 10 langkah, preset grafik Android Low/Balanced/High, profiling budget 30 fps. Lihat `Docs/TAHAP8_ASET_ANIMASI_NPC_TUTORIAL_ANDROID.md`. Sinkronisasi PR Copilot #1 ke lokal belum dilakukan (clone terhalang pemeriksaan keamanan); v8 berbasis lokal v7. APK belum dibuild.
+
+## Tahap 9 — dunia besar
+Multi-cabang, desa kedua, musim/cuaca ekstrem, fauna AI, ikan detail, toko/upgrade, reputasi/event pasar, foto/ensiklopedia/achievement, ID/EN, aksesibilitas, anti-cheat save, test luas. Lihat Docs/TAHAP9_DUNIA_BESAR.md. APK belum dibuild.

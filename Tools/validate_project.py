@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Validasi paket tanpa Unreal: JSON (Content/Data + Data), pasangan
+.h/.cpp rekursif, enum ganda, kurung seimbang, uproject UE5.4."""
+import json, pathlib, re, sys
+root = pathlib.Path(__file__).resolve().parent.parent
+errs = []
+for base in (root/"Content/Data", root/"Data"):
+    for f in sorted(base.rglob("*.json")):
+        try: json.loads(f.read_text()); print("JSON OK", f.relative_to(root))
+        except Exception as e: errs.append(f"{f.relative_to(root)}: {e}")
+src = root/"Source/SungaiKalimantan"
+cpps = sorted(src.rglob("*.cpp")); headers = sorted(src.rglob("*.h"))
+for cpp in cpps:
+    if cpp.name != "SungaiKalimantan.cpp" and not cpp.with_suffix(".h").exists():
+        # File test automation tidak punya header pasangan.
+        if "Tests" not in cpp.parts:
+            errs.append(f"tanpa header: {cpp.relative_to(root)}")
+print("CPP:", len(cpps), "H:", len(headers))
+enums = {}
+for h in headers:
+    for m in re.finditer(r"enum\s+class\s+(E\w+)", h.read_text()):
+        if m.group(1) in enums:
+            errs.append(f"enum ganda {m.group(1)}: {enums[m.group(1)]} & {h.name}")
+        enums[m.group(1)] = h.name
+for f in cpps + headers:
+    t = f.read_text()
+    if t.count("{") != t.count("}"):
+        errs.append(f"kurung tak seimbang: {f.relative_to(root)}")
+up = json.loads((root/"SungaiKalimantan.uproject").read_text())
+print("EngineAssociation:", up.get("EngineAssociation"))
+if up.get("EngineAssociation") != "5.4":
+    errs.append("EngineAssociation bukan 5.4")
+for rel in ["Source/SungaiKalimantan/Hydro/SKRiverFlowFieldSubsystem.cpp",
+            "Source/SungaiKalimantan/Hydro/SKKlotokBuoyancyComponent.cpp",
+            "Source/SungaiKalimantan/Ecology/SKHabitatSpawnSubsystem.cpp",
+            "Source/SungaiKalimantan/Fishing/SKLineTensionComponent.cpp",
+            "Source/SungaiKalimantan/Audio/SKBioacousticParameterDriver.cpp",
+            "Shaders/PeatWater.ush", "Docs/ADR/0001-code-first-orkestrasi-ai.md",
+            "Source/SungaiKalimantan/Fishing/SKFishingSessionComponent.cpp",
+            "Source/SungaiKalimantan/SKPlayerController.cpp",
+            "Source/SungaiKalimantan/SKSaveManagerComponent.cpp",
+            "Source/SungaiKalimantan/SKInventoryMarketWidget.cpp",
+            "Docs/TAHAP7_SIKLUS_MANCING_PLAYABLE.md",
+            "Source/SungaiKalimantan/Assets/SKProceduralMeshFactory.cpp",
+            "Source/SungaiKalimantan/Animation/SKAnimStateComponent.cpp",
+            "Source/SungaiKalimantan/Narrative/SKDialogueQuestComponent.cpp",
+            "Source/SungaiKalimantan/System/SKTutorialComponent.cpp",
+            "Source/SungaiKalimantan/System/SKAndroidGraphicsSettings.cpp",
+            "Source/SungaiKalimantan/System/SKProfilingBudgetComponent.cpp",
+            "Docs/TAHAP8_ASET_ANIMASI_NPC_TUTORIAL_ANDROID.md",
+            "Source/SungaiKalimantan/World/SKWorldExpansionComponent.cpp",
+            "Source/SungaiKalimantan/Ecology/SKFaunaEcosystemComponent.cpp",
+            "Source/SungaiKalimantan/System/SKSaveIntegrityComponent.cpp",
+            "Docs/TAHAP9_DUNIA_BESAR.md"]:
+    if not (root/rel).exists(): errs.append(f"hilang: {rel}")
+print("ERROR:", errs if errs else "tidak ada")
+sys.exit(1 if errs else 0)

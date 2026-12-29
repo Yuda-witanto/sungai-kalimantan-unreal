@@ -1,0 +1,16 @@
+{
+  "steps": [
+    "move",
+    "look_river",
+    "cast",
+    "wait_bite",
+    "hook_reel",
+    "throw_net",
+    "place_bubu",
+    "collect_bubu",
+    "sell_market",
+    "drive_klotok"
+  ],
+  "language": "id",
+  "skippable": true
+}

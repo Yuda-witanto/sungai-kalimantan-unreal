@@ -1,51 +1,16 @@
-name: Unreal project validation
-
+name: Cek Proyek
+# Hanya cek ringan. TIDAK meng-compile Unreal dan TIDAK membuat APK.
 on: [push, pull_request]
-
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate game data and package
+      - name: Validasi semua JSON
+        run: for f in Content/Data/*.json; do python3 -m json.tool "$f" >/dev/null || { echo "JSON rusak - $f"; exit 1; }; done
+      - name: Cek nama enum ganda
         run: |
-          python3 - <<'PY'
-          import json
-          import math
-          from pathlib import Path
-          from zipfile import ZipFile
-
-          project = Path("SungaiKalimantan")
-          data_dir = project / "Content/Data"
-          for path in data_dir.glob("*.json"):
-              json.loads(path.read_text(encoding="utf-8"))
-
-          species = json.loads((data_dir / "species.json").read_text(encoding="utf-8"))
-          quests = json.loads((data_dir / "quests.json").read_text(encoding="utf-8"))
-          species_ids = {row["id"] for row in species}
-          assert len(species_ids) == len(species)
-          assert len({quest["id"] for quest in quests}) == len(quests)
-          for row in species:
-              assert 0 < row["minWeightKg"] <= row["maxWeightKg"]
-              assert math.isfinite(row["minWeightKg"]) and math.isfinite(row["maxWeightKg"])
-              assert row["pricePerKg"] >= 0
-              for key in ("rodWeight", "netWeight", "trapWeight"):
-                  assert row[key] >= 0 and math.isfinite(row[key])
-          for key in ("rodWeight", "netWeight", "trapWeight"):
-              assert sum(row[key] for row in species) > 0
-          for quest in quests:
-              assert quest["target"] in species_ids
-              assert quest["count"] > 0 and quest["reward"] >= 0
-
-          with ZipFile("sungai-kalimantan-unreal-v3.zip") as archive:
-              for path in project.rglob("*"):
-                  if path.is_file():
-                      name = path.as_posix()
-                      assert archive.read(name) == path.read_bytes(), name
-          PY
-      - name: Check Unreal project and automation tests
-        run: |
-          test -f SungaiKalimantan/SungaiKalimantan.uproject
-          grep -q '5.4' SungaiKalimantan/SungaiKalimantan.uproject
-          test -f SungaiKalimantan/Source/SungaiKalimantan/Tests/SKFishingComponentTests.cpp
-          test -f SungaiKalimantan/Source/SungaiKalimantan/Tests/SKCharacterStatsTests.cpp
+          dup=$(grep -rhoE 'enum class +[A-Za-z_]+' Source | awk '{print $3}' | sort | uniq -d)
+          test -z "$dup" || { echo "Enum ganda: $dup"; exit 1; }
+      - name: Cek file proyek
+        run: test -f SungaiKalimantan.uproject && grep -q '5.4' SungaiKalimantan.uproject

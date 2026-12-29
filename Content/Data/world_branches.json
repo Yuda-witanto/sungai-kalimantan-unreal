@@ -1,0 +1,22 @@
+{
+  "branches": [
+    "SungaiUtama",
+    "AnakSungaiHulu",
+    "MuaraBakau",
+    "RawaGambut",
+    "DanauTapah"
+  ],
+  "villages": [
+    "KampungLanting",
+    "KampungBakauBaru"
+  ],
+  "pois": [
+    "Dermaga",
+    "PasarPagi",
+    "TokoAlat",
+    "Warung",
+    "PosJagaHutan",
+    "LubukBaung",
+    "SarangEnggang"
+  ]
+}

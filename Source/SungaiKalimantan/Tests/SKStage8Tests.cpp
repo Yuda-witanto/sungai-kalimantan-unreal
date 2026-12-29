@@ -1,0 +1,30 @@
+#include "Misc/AutomationTest.h"
+#include "Assets/SKProceduralMeshFactory.h"
+#include "Animation/SKAnimStateComponent.h"
+#include "Narrative/SKDialogueQuestComponent.h"
+#include "System/SKTutorialComponent.h"
+#include "System/SKAndroidGraphicsSettings.h"
+#include "System/SKProfilingBudgetComponent.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSKStage8QuestTutorialTest,"SungaiKalimantan.Stage8.QuestTutorial",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSKStage8QuestTutorialTest::RunTest(const FString&){
+ auto* Q=NewObject<USKDialogueQuestComponent>();
+ TestTrue(TEXT("accept"),Q->AcceptQuest("quest_baung_malam"));
+ TestEqual(TEXT("catch"),Q->RecordCatch("baung",2),1);
+ int32 Rp=0,XP=0;TestTrue(TEXT("claim"),Q->ClaimQuest("quest_baung_malam",Rp,XP));
+ TestTrue(TEXT("reward"),Rp>0&&XP>0);
+ TestFalse(TEXT("no double claim"),Q->ClaimQuest("quest_baung_malam",Rp,XP));
+ auto* T=NewObject<USKTutorialComponent>();
+ TestFalse(TEXT("wrong action"),T->ReportAction(ESKTutorialStep::Cast));
+ TestTrue(TEXT("move"),T->ReportAction(ESKTutorialStep::Move));
+ return true;}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSKStage8AnimGraphicsTest,"SungaiKalimantan.Stage8.AnimGraphicsBudget",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSKStage8AnimGraphicsTest::RunTest(const FString&){
+ auto* A=NewObject<USKAnimStateComponent>();
+ TestEqual(TEXT("run"),(int32)A->UpdateCharacter(600,false,ESKCharacterAnimState::Idle),(int32)ESKCharacterAnimState::Run);
+ TestEqual(TEXT("flee"),(int32)A->UpdateFauna(300,true,false,false,12),(int32)ESKFaunaAnimState::Flee);
+ TestTrue(TEXT("low preset"),USKAndroidGraphicsSettings::ProfileFor(ESKGraphicsPreset::Low30).ResolutionScale<70.f);
+ TestEqual(TEXT("hot recommend"),(int32)USKAndroidGraphicsSettings::RecommendFor(20,45),(int32)ESKGraphicsPreset::Low30);
+ auto* B=NewObject<USKProfilingBudgetComponent>();
+ TestTrue(TEXT("budget warning"),B->Evaluate(50,900,2000000,900).Num()>=3);
+ TestTrue(TEXT("mesh budget"),USKProceduralMeshFactory::EstimatedTriangles(ESKProceduralAsset::RumahLanting)<=300);
+ return true;}

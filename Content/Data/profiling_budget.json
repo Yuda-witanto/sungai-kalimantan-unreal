@@ -1,0 +1,11 @@
+{
+  "target_device_class": "Android menengah / OPPO Reno6",
+  "frame_ms": 33.3,
+  "game_thread_ms": 12,
+  "render_thread_ms": 14,
+  "gpu_ms": 24,
+  "draw_calls": 650,
+  "triangles_visible": 900000,
+  "texture_memory_mb": 650,
+  "active_fauna": 60
+}

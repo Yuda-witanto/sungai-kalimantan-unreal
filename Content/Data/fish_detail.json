@@ -1,0 +1,24 @@
+{
+  "species": [
+    "Toman",
+    "Haruan",
+    "Baung",
+    "Jelawat",
+    "Tapah",
+    "Arwana",
+    "UdangGalah",
+    "KepitingBakau",
+    "Patin",
+    "Lais",
+    "Sepat",
+    "Gurami"
+  ],
+  "fields": [
+    "kg",
+    "length_cm",
+    "age_years",
+    "condition",
+    "trophy",
+    "release_bonus"
+  ]
+}

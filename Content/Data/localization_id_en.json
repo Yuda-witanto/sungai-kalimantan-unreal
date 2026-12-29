@@ -1,0 +1,14 @@
+{
+  "id": {
+    "Fish": "Mancing",
+    "Net": "Jala",
+    "Trap": "Bubu",
+    "Market": "Pasar"
+  },
+  "en": {
+    "Fish": "Fish",
+    "Net": "Cast net",
+    "Trap": "Trap",
+    "Market": "Market"
+  }
+}

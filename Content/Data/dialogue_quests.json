@@ -1,0 +1,28 @@
+{
+  "quests": [
+    {
+      "id": "quest_baung_malam",
+      "giver": "nelayan_tua",
+      "species": "baung",
+      "count": 2,
+      "reward_rupiah": 75000,
+      "reward_xp": 60
+    },
+    {
+      "id": "quest_kepiting_bakau",
+      "giver": "ibu_warung",
+      "species": "kepiting_bakau",
+      "count": 3,
+      "reward_rupiah": 90000,
+      "reward_xp": 70
+    },
+    {
+      "id": "quest_udang_galah",
+      "giver": "pengepul",
+      "species": "udang_galah",
+      "count": 5,
+      "reward_rupiah": 150000,
+      "reward_xp": 100
+    }
+  ]
+}

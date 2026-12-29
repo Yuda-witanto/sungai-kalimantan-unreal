@@ -1,0 +1,15 @@
+{
+  "text_scale": [
+    1.0,
+    1.25,
+    1.5
+  ],
+  "high_contrast": true,
+  "one_hand": true,
+  "vibration": true,
+  "colorblind_modes": [
+    "protan",
+    "deutan",
+    "tritan"
+  ]
+}

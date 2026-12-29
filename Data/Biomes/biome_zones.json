@@ -1,0 +1,94 @@
+{
+  "units": "meters; d_bank signed distance to bank, negative in water",
+  "seed": 20261230,
+  "zones": [
+    {
+      "id": "shallow_tide",
+      "dBankMinM": -3,
+      "dBankMaxM": 3,
+      "surface": "wet_mud_rvt",
+      "flora": [
+        {
+          "species": "Nypa fruticans",
+          "common": "nipah",
+          "densityPer100m2": 14
+        },
+        {
+          "species": "Pandanus helicopus",
+          "common": "rasau",
+          "densityPer100m2": 9
+        },
+        {
+          "species": "Rhizophora apiculata",
+          "common": "bakau",
+          "densityPer100m2": 7
+        }
+      ],
+      "props": [
+        "driftwood_mossy",
+        "pneumatophore_roots"
+      ]
+    },
+    {
+      "id": "riparian",
+      "dBankMinM": 3,
+      "dBankMaxM": 18,
+      "surface": "mud_to_leaf_litter",
+      "phototropismTiltDeg": {
+        "min": 4,
+        "max": 14,
+        "toward": "river_channel"
+      },
+      "flora": [
+        {
+          "species": "Pandanus spp.",
+          "common": "pandan sungai",
+          "densityPer100m2": 11
+        },
+        {
+          "species": "Calamus spp.",
+          "common": "rotan",
+          "densityPer100m2": 8
+        },
+        {
+          "species": "Nephrolepis biserrata",
+          "common": "pakis",
+          "densityPer100m2": 22
+        }
+      ]
+    },
+    {
+      "id": "peat_forest",
+      "dBankMinM": 18,
+      "dBankMaxM": 80,
+      "surface": "peat_leaf_litter",
+      "canopyLayers": [
+        "emergent",
+        "canopy",
+        "understory"
+      ],
+      "flora": [
+        {
+          "species": "Shorea spp.",
+          "common": "meranti",
+          "densityPer100m2": 4
+        },
+        {
+          "species": "Eusideroxylon zwageri",
+          "common": "ulin",
+          "densityPer100m2": 2
+        },
+        {
+          "species": "Dyera costulata",
+          "common": "jelutung",
+          "densityPer100m2": 3
+        },
+        {
+          "species": "Gonystylus bancanus",
+          "common": "ramin",
+          "densityPer100m2": 3
+        }
+      ]
+    }
+  ]
+}
