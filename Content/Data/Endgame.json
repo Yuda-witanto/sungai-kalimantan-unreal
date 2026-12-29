@@ -1,0 +1,9 @@
+{
+  "version": 20,
+  "expeditions": [
+    {"id": "hulu_sungai", "name_id": "Ekspedisi Hulu Sungai", "name_en": "Upstream Expedition", "required_reputation": 80, "reward": "kosmetik_perahu_emas"},
+    {"id": "penjaga_mangrove", "name_id": "Penjaga Mangrove", "name_en": "Mangrove Guardian", "required_conservation": 90, "reward": "lencana_konservasi"}
+  ],
+  "features": {"photo_mode": true, "exploration_journal": true, "lifetime_statistics": true, "final_achievements": true},
+  "omniroute": {"enabled_by_default": false, "opt_in_required": true, "relay_https_only": true, "offline_fallback": true, "api_key_in_client": false}
+}
