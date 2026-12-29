@@ -17,6 +17,18 @@ bool USKBubuComponent::PlaceBubuAt(const FVector& TargetCm){
  const FSKRiverSample S=River?River->SampleRiver(TargetCm):FSKRiverSample();
  if(River&&!S.bInRiver)return false;
  FSKPlacedBubu B;B.LocationCm=TargetCm;B.DepthCm=S.DepthCm;B.DistanceToBankCm=S.DistanceToBankCm;Placed.Add(B);return true;}
+bool USKBubuComponent::CanRestorePlaced(const TArray<FSKPlacedBubu>& Saved)const{
+ if(MaxBubu<0||Saved.Num()>MaxBubu)return false;
+ for(const FSKPlacedBubu& B:Saved)
+  if(!FMath::IsFinite(B.LocationCm.X)||!FMath::IsFinite(B.LocationCm.Y)||!FMath::IsFinite(B.LocationCm.Z)||
+     !FMath::IsFinite(B.SoakSeconds)||B.SoakSeconds<0.f||
+     !FMath::IsFinite(B.DepthCm)||B.DepthCm<0.f||!FMath::IsFinite(B.DistanceToBankCm))return false;
+ return true;
+}
+bool USKBubuComponent::RestorePlaced(const TArray<FSKPlacedBubu>& Saved){
+ if(!CanRestorePlaced(Saved))return false;
+ Placed=Saved;return true;
+}
 TArray<FSKCatchResult> USKBubuComponent::CollectNearest(const FVector& PlayerCm,USKInventoryComponent* Inventory,int32 Seed){
  TArray<FSKCatchResult> Loot; int32 Best=INDEX_NONE; float BestDist=1200.f;
  for(int32 i=0;i<Placed.Num();++i){const float D=FVector::Dist(PlayerCm,Placed[i].LocationCm);

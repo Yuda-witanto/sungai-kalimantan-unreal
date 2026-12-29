@@ -15,6 +15,13 @@ void USKFishingComponent::SetTool(ESKTool NewTool)
     if (State == EState::Idle) { CurrentTool = NewTool; }
 }
 
+void USKFishingComponent::RestoreToolForLoad(ESKTool NewTool)
+{
+    State = EState::Idle;
+    StateTimer = 0.f;
+    CurrentTool = NewTool;
+}
+
 FVector USKFishingComponent::AimPoint(float Distance) const
 {
     const AActor* Owner = GetOwner();

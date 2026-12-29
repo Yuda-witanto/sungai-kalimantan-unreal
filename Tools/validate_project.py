@@ -51,7 +51,8 @@ for rel in ["Source/SungaiKalimantan/Hydro/SKRiverFlowFieldSubsystem.cpp",
             "Source/SungaiKalimantan/World/SKWorldExpansionComponent.cpp",
             "Source/SungaiKalimantan/Ecology/SKFaunaEcosystemComponent.cpp",
             "Source/SungaiKalimantan/System/SKSaveIntegrityComponent.cpp",
-            "Docs/TAHAP9_DUNIA_BESAR.md"]:
+            "Docs/TAHAP9_DUNIA_BESAR.md",
+            "Docs/TAHAP10_STABILISASI_GAMEPLAY_SAVE_TEST.md"]:
     if not (root/rel).exists(): errs.append(f"hilang: {rel}")
 print("ERROR:", errs if errs else "tidak ada")
 sys.exit(1 if errs else 0)

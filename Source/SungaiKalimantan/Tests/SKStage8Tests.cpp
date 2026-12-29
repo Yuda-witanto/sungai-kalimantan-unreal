@@ -9,6 +9,17 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSKStage8QuestTutorialTest,"SungaiKalimantan.St
 bool FSKStage8QuestTutorialTest::RunTest(const FString&){
  auto* Q=NewObject<USKDialogueQuestComponent>();
  TestTrue(TEXT("accept"),Q->AcceptQuest("quest_baung_malam"));
+ TestEqual(TEXT("negative catch ignored"),Q->RecordCatch("baung",-1),0);
+ TestEqual(TEXT("single catch progresses quest"),Q->RecordCatch("baung",1),1);
+ const TArray<FSKDialogueQuestSaveState> InProgress=Q->GetSaveState();
+ auto* Restored=NewObject<USKDialogueQuestComponent>();
+ TestTrue(TEXT("quest state restores"),Restored->RestoreSaveState(InProgress));
+ TestEqual(TEXT("progress restored"),Restored->GetSaveState()[0].Progress,1);
+ TArray<FSKDialogueQuestSaveState> InvalidState=InProgress;
+ InvalidState[0].Progress=-1;
+ TestFalse(TEXT("invalid quest state rejected"),Restored->RestoreSaveState(InvalidState));
+ TestTrue(TEXT("crab quest accepts"),Q->AcceptQuest("quest_kepiting_bakau"));
+ TestEqual(TEXT("crab catch maps to quest"),Q->RecordCatch("KepitingBakau",1),1);
  TestEqual(TEXT("catch"),Q->RecordCatch("baung",2),1);
  int32 Rp=0,XP=0;TestTrue(TEXT("claim"),Q->ClaimQuest("quest_baung_malam",Rp,XP));
  TestTrue(TEXT("reward"),Rp>0&&XP>0);

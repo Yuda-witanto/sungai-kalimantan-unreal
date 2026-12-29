@@ -34,6 +34,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")
     void SetTool(ESKTool NewTool);
+    void RestoreToolForLoad(ESKTool NewTool);
 
     /** Tombol aksi utama (sentuh / Spasi). Perilaku tergantung state. */
     UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan")

@@ -3,6 +3,7 @@
 #include "Fishing/SKFishingSessionComponent.h"
 #include "SKNetComponent.h"
 #include "SKBubuComponent.h"
+#include "SKFishingComponent.h"
 #include "SKSaveManagerComponent.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSKFishingSessionTest,"SungaiKalimantan.Fishing.SessionCycle",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FSKFishingSessionTest::RunTest(const FString&){
@@ -25,6 +26,18 @@ bool FSKNetBubuSaveTest::RunTest(const FString&){
  TestTrue(TEXT("bubu tepian lebih cocok"),
   USKBubuComponent::BubuSuitability(150.f,-150.f,10.f)>USKBubuComponent::BubuSuitability(150.f,-900.f,90.f));
  TestTrue(TEXT("save v7 valid"),USKSaveManagerComponent::IsValidSaveVersion(7));
+ TestTrue(TEXT("save v8 valid"),USKSaveManagerComponent::IsValidSaveVersion(8));
  TestFalse(TEXT("save masa depan ditolak"),USKSaveManagerComponent::IsValidSaveVersion(99));
+ auto* Fishing=NewObject<USKFishingComponent>();
+ Fishing->RestoreToolForLoad(ESKTool::Jala);
+ TestEqual(TEXT("load restores selected tool"),(int32)Fishing->CurrentTool,(int32)ESKTool::Jala);
+ auto* Bubu=NewObject<USKBubuComponent>();
+ FSKPlacedBubu Placement;Placement.LocationCm=FVector(100,200,0);Placement.SoakSeconds=45.f;
+ TArray<FSKPlacedBubu> Placements;Placements.Add(Placement);
+ TestTrue(TEXT("load restores exact bubu state"),Bubu->RestorePlaced(Placements));
+ TestEqual(TEXT("bubu soak time restored"),Bubu->Placed[0].SoakSeconds,45.f);
+ Placements[0].SoakSeconds=-1.f;
+ TestFalse(TEXT("invalid bubu state rejected"),Bubu->RestorePlaced(Placements));
+ TestEqual(TEXT("failed bubu restore preserves state"),Bubu->Placed[0].SoakSeconds,45.f);
  return true;}
 #endif

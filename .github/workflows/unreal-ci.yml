@@ -6,11 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validasi semua JSON
-        run: for f in Content/Data/*.json; do python3 -m json.tool "$f" >/dev/null || { echo "JSON rusak - $f"; exit 1; }; done
-      - name: Cek nama enum ganda
+      - name: Validasi proyek dan data gameplay
         run: |
-          dup=$(grep -rhoE 'enum class +[A-Za-z_]+' Source | awk '{print $3}' | sort | uniq -d)
-          test -z "$dup" || { echo "Enum ganda: $dup"; exit 1; }
-      - name: Cek file proyek
-        run: test -f SungaiKalimantan.uproject && grep -q '5.4' SungaiKalimantan.uproject
+          python3 Tools/validate_project.py
+          python3 Scripts/Editor/validate_data.py
