@@ -1,0 +1,12 @@
+{
+  "paket": "Aset Demo Sungai Kalimantan",
+  "versi": "1.0.0",
+  "format": "SVG prosedural (teks, tanpa ZIP/biner)",
+  "aset": [
+    {"file": "poster-demo.svg", "ukuran": [1920, 1080], "guna": "key art/menu utama"},
+    {"file": "logo.svg", "ukuran": [1200, 480], "guna": "logo/splash"},
+    {"file": "ikon-demo.svg", "ukuran": [768, 256], "guna": "sprite HUD: perahu, ikan, mangrove, peta, pancing, daun", "sel": [128, 256]}
+  ],
+  "palet": {"sungai": "#0e7c86", "daun": "#2e7d32", "pasir": "#e9c46a", "senja": "#f4a261", "malam": "#123524"},
+  "impor_unreal": "Render SVG ke PNG di luar repo, impor sebagai Texture2D, jangan commit PNG besar."
+}
