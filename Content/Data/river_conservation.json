@@ -1,0 +1,15 @@
+{
+  "regions": [
+    {"id": "SungaiUtama", "water_quality": 55.0, "trash": 8},
+    {"id": "AnakSungaiHulu", "water_quality": 72.0, "trash": 4},
+    {"id": "MuaraBakau", "water_quality": 48.0, "trash": 12},
+    {"id": "RawaGambut", "water_quality": 64.0, "trash": 6},
+    {"id": "DanauTapah", "water_quality": 70.0, "trash": 3}
+  ],
+  "actions": [
+    {"id": "angkat_sampah", "cost": 0, "quality_gain": 2.0, "reputation": 2},
+    {"id": "tanam_bakau", "cost": 1, "item": "bibit_bakau", "quality_gain": 3.0, "reputation": 3},
+    {"id": "tanam_pohon", "cost": 1, "item": "bibit_pohon", "quality_gain": 1.5, "reputation": 2}
+  ],
+  "quality_effects": {"fish_activity_min": 0.75, "fish_activity_max": 1.25, "price_bonus_max": 0.15}
+}

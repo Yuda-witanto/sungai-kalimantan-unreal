@@ -1,0 +1,9 @@
+{
+  "spots": [
+    {"id": "LubukBaung", "region": "SungaiUtama", "species": ["Baung", "Jelawat", "Patin"], "hours": [17.0, 23.0], "rain": [0.0, 1.0], "activity": 1.2},
+    {"id": "AnakHulu", "region": "AnakSungaiHulu", "species": ["Haruan", "Toman", "Seluang", "Sepat"], "hours": [5.0, 11.0], "rain": [0.0, 0.7], "activity": 1.15},
+    {"id": "RawaGambut", "region": "RawaGambut", "species": ["Haruan", "Betok", "BelutRawa"], "hours": [16.0, 23.0], "rain": [0.2, 1.0], "activity": 1.1},
+    {"id": "MuaraBakau", "region": "MuaraBakau", "species": ["UdangGalah", "KepitingBakau", "UdangSungai"], "hours": [4.0, 10.0], "rain": [0.0, 1.0], "activity": 1.25},
+    {"id": "DanauTapah", "region": "DanauTapah", "species": ["Tapah", "Belida", "Patin"], "hours": [18.0, 24.0], "rain": [0.0, 0.8], "activity": 0.9}
+  ]
+}

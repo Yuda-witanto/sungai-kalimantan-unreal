@@ -52,9 +52,13 @@ for rel in ["Source/SungaiKalimantan/Hydro/SKRiverFlowFieldSubsystem.cpp",
             "Source/SungaiKalimantan/Ecology/SKFaunaEcosystemComponent.cpp",
             "Source/SungaiKalimantan/System/SKSaveIntegrityComponent.cpp",
             "Source/SungaiKalimantan/System/SKRuntimeDataSubsystem.cpp",
+            "Source/SungaiKalimantan/Ecology/SKRiverConservationComponent.cpp",
+            "Source/SungaiKalimantan/Ecology/SKRiverConservationComponent.h",
+            "Source/SungaiKalimantan/Tests/SKStage15Tests.cpp",
             "Docs/TAHAP9_DUNIA_BESAR.md",
             "Docs/TAHAP10_STABILISASI_GAMEPLAY_SAVE_TEST.md",
-            "Docs/TAHAP12_RUNTIME_DATA_PATROL_QUEST_MARKET.md"]:
+            "Docs/TAHAP12_RUNTIME_DATA_PATROL_QUEST_MARKET.md",
+            "Docs/TAHAP15_MEMANCING_CRAFTING_KONSERVASI.md"]:
     if not (root/rel).exists(): errs.append(f"hilang: {rel}")
 for rel in ["Source/SungaiKalimantan/SKHUDWidget.cpp",
             "Source/SungaiKalimantan/SKMinimapComponent.cpp",
@@ -71,6 +75,9 @@ for rel in ["Source/SungaiKalimantan/SKHUDWidget.cpp",
             "Content/Data/encyclopedia_achievements.json",
             "Content/Data/minimap_markers.json",
             "Content/Data/tutorial.json",
+            "Content/Data/fishing_spots.json",
+            "Content/Data/river_conservation.json",
+            "Content/Data/player_needs.json",
             "Docs/TAHAP13_HUD_AUDIO_LOKALISASI_AKSESIBILITAS.md"]:
     if not (root/rel).exists(): errs.append(f"hilang: {rel}")
 game_ini = (root/"Config/DefaultGame.ini").read_text()

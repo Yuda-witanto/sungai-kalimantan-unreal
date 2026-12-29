@@ -15,7 +15,8 @@ TArray<FSKCatchResult> USKNetComponent::ThrowNetAt(const FVector& TargetCm,USKIn
  if(River&&!S.bInRiver) return Loot;
  float Weight=1.f; FSKHabitatQuery Q;
  if(Habitat){Q=Habitat->QueryAt(TargetCm,TimeOfDayHours,0.f,0.6f);for(float W:Habitat->ComputeWeights(Q))Weight+=W;}
- const int32 Count=NetCatchCount(S.DepthCm,S.FlowVelocityCmPerSec.Size2D(),Weight);
+ const int32 BaseCount=NetCatchCount(S.DepthCm,S.FlowVelocityCmPerSec.Size2D(),Weight);
+ const int32 Count=BaseCount<=0?0:FMath::Clamp(BaseCount+FMath::Clamp(BonusCatchCapacity,0,2),1,8);
  for(int32 i=0;i<Count;++i){FName Species=Habitat?Habitat->PickSpecies(Q,Seed+i*131):FName(TEXT("Seluang"));
   FSKCatchResult C=USKFishingSessionComponent::MakeCatch(Species,Seed+i*977);
   C.WeightKg*=0.45f; C.ValueRupiah=FMath::Max(500,FMath::RoundToInt(C.ValueRupiah*0.45f/500.f)*500);

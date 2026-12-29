@@ -61,6 +61,7 @@
     "minWeightKg": 1.2,
     "maxWeightKg": 6.0,
     "pricePerKg": 75000,
+    "rare": true,
     "rodWeight": 6,
     "netWeight": 0,
     "trapWeight": 0
@@ -72,7 +73,20 @@
     "minWeightKg": 0.8,
     "maxWeightKg": 3.5,
     "pricePerKg": 180000,
+    "rare": true,
     "rodWeight": 4,
+    "netWeight": 0,
+    "trapWeight": 0
+  },
+  {
+    "id": "Arwana",
+    "name": "Arwana Air Tawar",
+    "category": "ikan",
+    "minWeightKg": 0.5,
+    "maxWeightKg": 2.0,
+    "pricePerKg": 500000,
+    "rare": true,
+    "rodWeight": 2,
     "netWeight": 0,
     "trapWeight": 0
   },
@@ -152,5 +166,17 @@
     "rodWeight": 0,
     "netWeight": 0,
     "trapWeight": 12
+  },
+  {
+    "id": "Tapah",
+    "name": "Ikan Tapah",
+    "category": "ikan",
+    "minWeightKg": 1.0,
+    "maxWeightKg": 8.0,
+    "pricePerKg": 120000,
+    "rare": true,
+    "rodWeight": 2,
+    "netWeight": 0,
+    "trapWeight": 0
   }
 ]

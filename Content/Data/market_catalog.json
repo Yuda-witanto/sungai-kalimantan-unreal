@@ -2,6 +2,25 @@
   "items": [
     {"id": "umpan_cacing", "price_rupiah": 2500, "stock": 40, "max_stock": 100},
     {"id": "umpan_udang_kecil", "price_rupiah": 5000, "stock": 25, "max_stock": 80},
-    {"id": "bubu_rotan", "price_rupiah": 45000, "stock": 8, "max_stock": 20}
+    {"id": "bubu_rotan", "price_rupiah": 45000, "stock": 8, "max_stock": 20},
+    {"id": "Rotan", "price_rupiah": 3000, "stock": 30, "max_stock": 80},
+    {"id": "Bambu", "price_rupiah": 2500, "stock": 30, "max_stock": 80},
+    {"id": "KayuUlin", "price_rupiah": 8000, "stock": 20, "max_stock": 50},
+    {"id": "SeratNilon", "price_rupiah": 2500, "stock": 30, "max_stock": 80},
+    {"id": "Kawat", "price_rupiah": 4000, "stock": 25, "max_stock": 60},
+    {"id": "KainJala", "price_rupiah": 3500, "stock": 25, "max_stock": 60},
+    {"id": "DaunNipah", "price_rupiah": 1500, "stock": 40, "max_stock": 100},
+    {"id": "Resin", "price_rupiah": 5000, "stock": 20, "max_stock": 50},
+    {"id": "UmpanCacing", "price_rupiah": 1500, "stock": 30, "max_stock": 80},
+    {"id": "UmpanUdangKecil", "price_rupiah": 2500, "stock": 25, "max_stock": 60},
+    {"id": "IkanAsap", "price_rupiah": 6000, "stock": 20, "max_stock": 50},
+    {"id": "bubu_kawat", "price_rupiah": 60000, "stock": 8, "max_stock": 20},
+    {"id": "jala_kecil", "price_rupiah": 35000, "stock": 8, "max_stock": 20},
+    {"id": "pancing_bambu", "price_rupiah": 20000, "stock": 8, "max_stock": 20},
+    {"id": "bekal_nelayan", "price_rupiah": 12000, "stock": 15, "max_stock": 40},
+    {"id": "bibit_bakau", "price_rupiah": 5000, "stock": 20, "max_stock": 60},
+    {"id": "bibit_pohon", "price_rupiah": 4000, "stock": 20, "max_stock": 60},
+    {"id": "kit_perbaikan_perahu", "price_rupiah": 18000, "stock": 10, "max_stock": 30},
+    {"id": "perangkap_kepiting", "price_rupiah": 50000, "stock": 6, "max_stock": 16}
   ]
 }

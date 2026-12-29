@@ -22,6 +22,9 @@ class USKProfilingBudgetComponent;
 class USKProceduralMeshFactory;
 class USKWorldExpansionComponent; class USKSeasonWeatherComponent; class USKFaunaEcosystemComponent; class USKFishDetailComponent; class USKToolShopUpgradeComponent; class USKReputationMarketEventComponent; class USKPhotoEncyclopediaAchievementComponent; class USKLocalizationAccessibilityComponent; class USKSaveIntegrityComponent;
 class USKMinimapComponent;
+class USKCraftingComponent;
+class USKCharacterStatsComponent;
+class USKRiverConservationComponent;
 class UInputMappingContext;
 class UInputAction;
 
@@ -80,6 +83,10 @@ public:
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKLocalizationAccessibilityComponent> LocalizationAccessibility;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKSaveIntegrityComponent> SaveIntegrity;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKMinimapComponent> Minimap;
+    UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKCraftingComponent> Crafting;
+    UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKCharacterStatsComponent> CharacterStats;
+    UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<USKRiverConservationComponent> Conservation;
+    UFUNCTION(BlueprintCallable,Category="SungaiKalimantan|Needs") bool EatCraftedMeal();
     // Enhanced Input (diisi di BP_PlayerCharacter)
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
     TObjectPtr<UInputMappingContext> MappingContext;

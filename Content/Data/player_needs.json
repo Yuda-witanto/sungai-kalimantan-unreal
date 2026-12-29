@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "hunger_loss_per_minute": 0.15,
+  "stamina_regen_per_minute_resting": 12.0,
+  "stamina_loss_per_minute_swimming": 18.0,
+  "meal_hunger_restore": 30.0,
+  "meal_stamina_restore": 20.0,
+  "dock_rest_stamina_per_minute": 25.0,
+  "minimum_hunger_for_activity": 5.0
+}

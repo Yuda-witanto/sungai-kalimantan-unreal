@@ -6,7 +6,7 @@
 #include "SKTypesStage3.generated.h"
 /** Tahap 3: karakter, NPC, pasar, crafting, progresi, minimap, audio events. */
 UENUM(BlueprintType) enum class ESKNPCRole:uint8{Pengepul,PembuatAlat,NelayanTua,IbuWarung,KepalaDesa,AnakSungai};
-UENUM(BlueprintType) enum class ESKMaterial:uint8{Rotan,Bambu,KayuUlin,SeratNilon,Kawat,KainJala,UmpanCacing,UmpanUdangKecil,DaunNipah,Resin};
+UENUM(BlueprintType) enum class ESKMaterial:uint8{Rotan,Bambu,KayuUlin,SeratNilon,Kawat,KainJala,UmpanCacing,UmpanUdangKecil,DaunNipah,Resin,IkanAsap};
 UENUM(BlueprintType) enum class ESKAudioEvent:uint8{AmbienceHutanSiang,AmbienceHutanMalam,SungaiArus,HujanDaun,BurungEnggang,BurungRangkong,KatakRawa,JangkrikMalam,PerahuKlotok,JalaTebar,JalaTarik,BubuPasang,BubuAngkat,PancingLempar,IkanSambar,KepitingCapit,UdangLompat,PasarPagi,DialogDesa,PetirJauh};
 USTRUCT(BlueprintType) struct FSKCharacterStats{GENERATED_BODY()
  UPROPERTY(EditAnywhere,BlueprintReadWrite)float Stamina=100.f;

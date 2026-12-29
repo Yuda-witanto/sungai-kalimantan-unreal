@@ -24,6 +24,7 @@ class SUNGAIKALIMANTAN_API USKMarketComponent:public UActorComponent{GENERATED_B
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Market") TMap<FName,FSKMarketItem> Catalog;
  UPROPERTY(EditAnywhere,BlueprintReadWrite) float BaseMultiplier=1.f;
  UPROPERTY(BlueprintReadOnly,Category="Market") float EnvironmentalMultiplier=1.f;
+ UPROPERTY(BlueprintReadOnly,Category="Market") float ConservationMultiplier=1.f;
  virtual void BeginPlay() override;
  UFUNCTION(BlueprintCallable) int32 QuoteCatch(const FSKCatchResult& C) const;
  UFUNCTION(BlueprintCallable) void AdvanceMarket(float Random01);

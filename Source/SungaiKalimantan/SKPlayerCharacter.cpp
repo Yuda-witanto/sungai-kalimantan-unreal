@@ -25,6 +25,9 @@
 #include "Hydro/SKRiverFlowFieldSubsystem.h"
 #include "SKDayWeatherManager.h"
 #include "SKMinimapComponent.h"
+#include "SKCraftingComponent.h"
+#include "SKCharacterStatsComponent.h"
+#include "Ecology/SKRiverConservationComponent.h"
 #include "EngineUtils.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -78,6 +81,9 @@ ASKPlayerCharacter::ASKPlayerCharacter()
     LocalizationAccessibility = CreateDefaultSubobject<USKLocalizationAccessibilityComponent>(TEXT("LocalizationAccessibility"));
     SaveIntegrity = CreateDefaultSubobject<USKSaveIntegrityComponent>(TEXT("SaveIntegrity"));
     Minimap = CreateDefaultSubobject<USKMinimapComponent>(TEXT("Minimap"));
+    Crafting = CreateDefaultSubobject<USKCraftingComponent>(TEXT("Crafting"));
+    CharacterStats = CreateDefaultSubobject<USKCharacterStatsComponent>(TEXT("CharacterStats"));
+    Conservation = CreateDefaultSubobject<USKRiverConservationComponent>(TEXT("Conservation"));
 }
 
 void ASKPlayerCharacter::BeginPlay()
@@ -96,6 +102,19 @@ void ASKPlayerCharacter::BeginPlay()
                     if (!GraphicsSettings->LoadProfilesJson(VisualProfiles))
                     {
                         UE_LOG(LogTemp, Warning, TEXT("SK visual profiles invalid; using C++ defaults"));
+                    }
+                    if(UGameInstance* GameInstance=GetGameInstance())
+                    {
+                        if(const USKRuntimeDataSubsystem* RuntimeData=GameInstance->GetSubsystem<USKRuntimeDataSubsystem>())
+                        {
+                            FString Json;
+                            if(Crafting&&RuntimeData->GetDocument(TEXT("crafting"),Json)&&!Crafting->LoadRecipesJson(Json))
+                                UE_LOG(LogTemp,Warning,TEXT("SK crafting recipes invalid; crafting stays unavailable"));
+                            if(ToolShop&&RuntimeData->GetDocument(TEXT("upgrades"),Json)&&!ToolShop->LoadUpgradeDataJson(Json))
+                                UE_LOG(LogTemp,Warning,TEXT("SK boat upgrades invalid; C++ defaults remain active"));
+                            if(CharacterStats&&RuntimeData->GetDocument(TEXT("needs"),Json)&&!CharacterStats->LoadNeedsJson(Json))
+                                UE_LOG(LogTemp,Warning,TEXT("SK player needs invalid; C++ defaults remain active"));
+                        }
                     }
                 }
             }
@@ -120,6 +139,14 @@ void ASKPlayerCharacter::BeginPlay()
 void ASKPlayerCharacter::OnQuestRewardClaimed(FName)
 {
     if(PhotoEncyclopedia) PhotoEncyclopedia->RecordQuestCompleted();
+}
+
+bool ASKPlayerCharacter::EatCraftedMeal()
+{
+    if(!CharacterStats||!Crafting||Crafting->ItemCount(TEXT("bekal_nelayan"))<=0||
+       !CharacterStats->bNeedsEnabled||
+       (CharacterStats->Stats.Hunger>=100.f&&CharacterStats->Stats.Stamina>=100.f))return false;
+    return Crafting->ConsumeItem(TEXT("bekal_nelayan"),1)&&CharacterStats->EatMeal();
 }
 
 void ASKPlayerCharacter::OnCatchAdded(const FSKCatchResult& Catch)
@@ -185,13 +212,17 @@ void ASKPlayerCharacter::OnPrimary()
         if (FishingSession->Phase == ESKFishingPhase::Bite)
         {
             if(Tutorial)Tutorial->ReportAction(ESKTutorialStep::WaitBite);
-            if(FishingSession->Hook()&&Tutorial)Tutorial->ReportAction(ESKTutorialStep::HookAndReel);
+            if(FishingSession->HookAtTiming(FishingSession->HookTiming01())&&Tutorial)Tutorial->ReportAction(ESKTutorialStep::HookAndReel);
         }
         else if (FishingSession->Phase == ESKFishingPhase::Fight)
         { FishingSession->SetReelInput(1.f);if(Tutorial)Tutorial->ReportAction(ESKTutorialStep::HookAndReel); }
         else { FishingSession->BeginCast(Target); Tutorial->ReportAction(ESKTutorialStep::Cast); }
         break;
-    case ESKTool::Jala: Net->ThrowNetAt(Target, Inventory, 20261230); Tutorial->ReportAction(ESKTutorialStep::ThrowNet); break;
+    case ESKTool::Jala:
+        Net->BonusCatchCapacity=ToolShop?ToolShop->BoatEffects().NetCapacity:0;
+        Net->ThrowNetAt(Target, Inventory, 20261230);
+        Tutorial->ReportAction(ESKTutorialStep::ThrowNet);
+        break;
     case ESKTool::Bubu:
         {
         const TArray<FSKCatchResult> Collected=Bubu->CollectNearest(GetActorLocation(), Inventory, 20261230);

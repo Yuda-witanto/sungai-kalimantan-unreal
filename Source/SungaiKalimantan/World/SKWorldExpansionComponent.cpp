@@ -21,6 +21,7 @@ USKWorldExpansionComponent::USKWorldExpansionComponent()
  const float Limit=TNumericLimits<float>::Max();
  AddYRegion(TEXT("AnakSungaiHulu"),18000.f,Limit,18.f);
  AddYRegion(TEXT("MuaraBakau"),-Limit,-18000.f,24.f);
+ AddYRegion(TEXT("DanauTapah"),6000.f,16000.f,28.f);
  AddXRegion(TEXT("RawaGambut"),12000.f,Limit,14.f);
 }
 

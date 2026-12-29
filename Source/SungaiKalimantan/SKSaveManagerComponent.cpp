@@ -1,11 +1,16 @@
 #include "SKSaveManagerComponent.h"
 #include "SKSaveGame.h"
+#include "SKPlayerController.h"
 #include "SKInventoryComponent.h"
 #include "SKFishingComponent.h"
 #include "SKBubuComponent.h"
 #include "Narrative/SKDialogueQuestComponent.h"
 #include "System/SKSaveIntegrityComponent.h"
 #include "SKMarketComponent.h"
+#include "SKCraftingComponent.h"
+#include "SKCharacterStatsComponent.h"
+#include "Economy/SKToolShopUpgradeComponent.h"
+#include "Ecology/SKRiverConservationComponent.h"
 #include "Economy/SKReputationMarketEventComponent.h"
 #include "System/SKPhotoEncyclopediaAchievementComponent.h"
 #include "System/SKLocalizationAccessibilityComponent.h"
@@ -85,6 +90,39 @@ uint32 SaveDataChecksum(const USKSaveGame& Save)
    Save.bHighContrast?1:0,Save.bOneHand?1:0,Save.bReduceMotion?1:0,
    Save.bSubtitles?1:0,Save.bVibration?1:0,Save.bBatterySaver?1:0);
  }
+ if(Save.SaveVersion>=11)
+ {
+  TArray<FName> Names;
+  TArray<ESKMaterial> Materials;Save.CraftingMaterials.GetKeys(Materials);
+  Materials.Sort([](ESKMaterial A,ESKMaterial B){return static_cast<uint8>(A)<static_cast<uint8>(B);});
+  for(ESKMaterial Material:Materials)
+   Data+=FString::Printf(TEXT("|CM:%d:%d"),static_cast<uint8>(Material),Save.CraftingMaterials.FindRef(Material));
+  TArray<FName> Keys;Save.CraftedItems.GetKeys(Keys);
+  Keys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(FName Key:Keys)Data+=FString::Printf(TEXT("|CI:%s:%d"),*Key.ToString(),Save.CraftedItems.FindRef(Key));
+  for(FName Recipe:Save.CraftQueue)Data+=FString::Printf(TEXT("|CQ:%s"),*Recipe.ToString());
+  Data+=FString::Printf(TEXT("|CA:%s:%.9g"),*Save.ActiveCraft.ToString(),Save.CraftSecondsRemaining);
+  Keys.Reset();Save.BoatUpgradeLevels.GetKeys(Keys);
+  Keys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(FName Key:Keys)Data+=FString::Printf(TEXT("|BU:%s:%d"),*Key.ToString(),Save.BoatUpgradeLevels.FindRef(Key));
+  Keys.Reset();Save.ConservationQuality.GetKeys(Keys);
+  Keys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(FName Key:Keys)Data+=FString::Printf(TEXT("|WQ:%s:%.9g"),*Key.ToString(),Save.ConservationQuality.FindRef(Key));
+  Keys.Reset();Save.ConservationTrash.GetKeys(Keys);
+  Keys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(FName Key:Keys)Data+=FString::Printf(TEXT("|CT:%s:%d"),*Key.ToString(),Save.ConservationTrash.FindRef(Key));
+  Keys.Reset();Save.ConservationTrees.GetKeys(Keys);
+  Keys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(FName Key:Keys)Data+=FString::Printf(TEXT("|TR:%s:%d"),*Key.ToString(),Save.ConservationTrees.FindRef(Key));
+  Names=Save.ConservationEventIdsV11.Array();
+  Names.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(FName Name:Names)Data+=FString::Printf(TEXT("|CE11:%s"),*Name.ToString());
+  Data+=FString::Printf(TEXT("|CST:%.9g:%.9g:%.9g:%.9g:%d:%d:%d"),
+   Save.CharacterStats.Stamina,Save.CharacterStats.Hunger,Save.CharacterStats.SwimSpeed,
+   Save.CharacterStats.CarryCapacityKg,Save.CharacterStats.Level,Save.CharacterStats.Experience,
+   Save.bNeedsEnabled?1:0);
+  Data+=FString::Printf(TEXT("|CON:%d:%d"),Save.TrashCollected,Save.TreesPlanted);
+ }
  return FCrc::StrCrc32(*Data);
 }
 }
@@ -103,14 +141,19 @@ bool USKSaveManagerComponent::SaveNow(float DayMinutes){
  USKSaveIntegrityComponent* Integrity=Owner->FindComponentByClass<USKSaveIntegrityComponent>();
  USKPhotoEncyclopediaAchievementComponent* Achievements=Owner->FindComponentByClass<USKPhotoEncyclopediaAchievementComponent>();
  USKLocalizationAccessibilityComponent* Accessibility=Owner->FindComponentByClass<USKLocalizationAccessibilityComponent>();
+ USKCraftingComponent* Crafting=Owner->FindComponentByClass<USKCraftingComponent>();
+ USKToolShopUpgradeComponent* ToolShop=Owner->FindComponentByClass<USKToolShopUpgradeComponent>();
+ USKRiverConservationComponent* Conservation=Owner->FindComponentByClass<USKRiverConservationComponent>();
+ USKCharacterStatsComponent* CharacterStats=Owner->FindComponentByClass<USKCharacterStatsComponent>();
  if(!Quest||!Inv||!Fish||!Bubu||!Integrity||!Achievements||!Accessibility||
+    !Crafting||!ToolShop||!Conservation||!CharacterStats||
     static_cast<uint8>(Fish->CurrentTool)>static_cast<uint8>(ESKTool::Bubu)||Inv->MoneyRupiah<0)return false;
  for(const FSKCatchResult& Catch:Inv->Catches)if(!IsValidCatch(Catch))return false;
  for(const TPair<FName,int32>& Good:Inv->Goods)if(Good.Key.IsNone()||Good.Value<0)return false;
  Save->MoneyRupiah=Inv->MoneyRupiah;Save->Catches=Inv->Catches;Save->CurrentTool=Fish->CurrentTool;
  if(!Bubu->CanRestorePlaced(Bubu->Placed))return false;
  Save->PlacedBubu=Bubu->Placed;
- Save->PlayerLocationCm=Owner->GetActorLocation(); Save->DayMinutes=DayMinutes; Save->SaveVersion=10;
+ Save->PlayerLocationCm=Owner->GetActorLocation(); Save->DayMinutes=DayMinutes; Save->SaveVersion=11;
  Save->Goods=Inv->Goods;
  if(Reputation)Save->Reputation=Reputation->Reputation;
  if(Market)Save->MarketStock=Market->GetStockState();
@@ -129,6 +172,26 @@ bool USKSaveManagerComponent::SaveNow(float DayMinutes){
  Save->bHighContrast=Accessibility->bHighContrast;Save->bOneHand=Accessibility->bOneHand;
  Save->bReduceMotion=Accessibility->bReduceMotion;Save->bSubtitles=Accessibility->bSubtitles;
  Save->bVibration=Accessibility->bVibration;Save->bBatterySaver=Accessibility->bBatterySaver;
+ Crafting->ExportState(Save->CraftingMaterials,Save->CraftedItems,Save->CraftQueue,
+  Save->ActiveCraft,Save->CraftSecondsRemaining);
+ Save->BoatUpgradeLevels=ToolShop->Levels;
+ Conservation->ExportState(Save->ConservationQuality,Save->ConservationTrash,
+  Save->ConservationTrees,Save->ConservationEventIdsV11,Save->TrashCollected,Save->TreesPlanted);
+ Save->CharacterStats=CharacterStats->Stats;Save->bNeedsEnabled=CharacterStats->bNeedsEnabled;
+ if(!Crafting->CanRestoreState(Save->CraftingMaterials,Save->CraftedItems,Save->CraftQueue,
+    Save->ActiveCraft,Save->CraftSecondsRemaining)||
+    !Conservation->CanRestoreState(Save->ConservationQuality,Save->ConservationTrash,
+    Save->ConservationTrees,Save->ConservationEventIdsV11,Save->TrashCollected,Save->TreesPlanted)||
+    !FMath::IsFinite(Save->CharacterStats.Stamina)||Save->CharacterStats.Stamina<0||Save->CharacterStats.Stamina>100||
+    !FMath::IsFinite(Save->CharacterStats.Hunger)||Save->CharacterStats.Hunger<0||Save->CharacterStats.Hunger>100||
+    !FMath::IsFinite(Save->CharacterStats.SwimSpeed)||Save->CharacterStats.SwimSpeed<=0||
+    !FMath::IsFinite(Save->CharacterStats.CarryCapacityKg)||Save->CharacterStats.CarryCapacityKg<=0||
+    Save->CharacterStats.Level<1||Save->CharacterStats.Experience<0)return false;
+ for(const TPair<ESKMaterial,int32>& Material:Save->CraftingMaterials)
+  if(static_cast<uint8>(Material.Key)>static_cast<uint8>(ESKMaterial::IkanAsap))return false;
+ for(const TPair<FName,int32>& Upgrade:Save->BoatUpgradeLevels)
+  if(Upgrade.Key.IsNone()||!ToolShop->UpgradeDefinitions.Contains(Upgrade.Key)||
+     Upgrade.Value<0||Upgrade.Value>ToolShop->MaxLevel)return false;
  if(Save->PhotoCount<0||Save->QuestsCompleted<0||Save->MarketSales<0||Save->ConservationActions<0||Save->BubuCatches<0||
     (Save->Language!=TEXT("id")&&Save->Language!=TEXT("en"))||!FMath::IsFinite(Save->TextScale)||
     Save->TextScale<1.f||Save->TextScale>1.5f)return false;
@@ -157,7 +220,12 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
  USKDialogueQuestComponent* Quest=Owner->FindComponentByClass<USKDialogueQuestComponent>();
  USKPhotoEncyclopediaAchievementComponent* Achievements=Owner->FindComponentByClass<USKPhotoEncyclopediaAchievementComponent>();
  USKLocalizationAccessibilityComponent* Accessibility=Owner->FindComponentByClass<USKLocalizationAccessibilityComponent>();
- if(!Inventory||!Fishing||!Bubu||!Quest||!Achievements||!Accessibility)return false;
+ USKCraftingComponent* Crafting=Owner->FindComponentByClass<USKCraftingComponent>();
+ USKToolShopUpgradeComponent* ToolShop=Owner->FindComponentByClass<USKToolShopUpgradeComponent>();
+ USKRiverConservationComponent* Conservation=Owner->FindComponentByClass<USKRiverConservationComponent>();
+ USKCharacterStatsComponent* CharacterStats=Owner->FindComponentByClass<USKCharacterStatsComponent>();
+ if(!Inventory||!Fishing||!Bubu||!Quest||!Achievements||!Accessibility||
+    (Save->SaveVersion>=11&&(!Crafting||!ToolShop||!Conservation||!CharacterStats)))return false;
  for(const TPair<FName,int32>& Good:Save->Goods)if(Good.Key.IsNone()||Good.Value<0)return false;
  for(const TPair<FName,int32>& Entry:Save->Reputation)if(Entry.Key.IsNone()||Entry.Value<-100||Entry.Value>100)return false;
  if(Save->SaveVersion>=10)
@@ -171,6 +239,23 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
   for(FName Id:Save->AchievementIds)if(Id.IsNone())return false;
   for(FName Id:Save->ClaimedAchievementRewards)if(Id.IsNone()||!Save->AchievementIds.Contains(Id))return false;
   for(FName Id:Save->ConservationEventIds)if(Id.IsNone())return false;
+ }
+ if(Save->SaveVersion>=11)
+ {
+  if(!Crafting->CanRestoreState(Save->CraftingMaterials,Save->CraftedItems,Save->CraftQueue,
+      Save->ActiveCraft,Save->CraftSecondsRemaining)||
+     !Conservation->CanRestoreState(Save->ConservationQuality,Save->ConservationTrash,
+      Save->ConservationTrees,Save->ConservationEventIdsV11,Save->TrashCollected,Save->TreesPlanted)||
+     !FMath::IsFinite(Save->CharacterStats.Stamina)||Save->CharacterStats.Stamina<0||Save->CharacterStats.Stamina>100||
+     !FMath::IsFinite(Save->CharacterStats.Hunger)||Save->CharacterStats.Hunger<0||Save->CharacterStats.Hunger>100||
+     !FMath::IsFinite(Save->CharacterStats.SwimSpeed)||Save->CharacterStats.SwimSpeed<=0||
+     !FMath::IsFinite(Save->CharacterStats.CarryCapacityKg)||Save->CharacterStats.CarryCapacityKg<=0||
+     Save->CharacterStats.Level<1||Save->CharacterStats.Experience<0)return false;
+  for(const TPair<ESKMaterial,int32>& Entry:Save->CraftingMaterials)
+   if(static_cast<uint8>(Entry.Key)>static_cast<uint8>(ESKMaterial::IkanAsap))return false;
+  for(const TPair<FName,int32>& Upgrade:Save->BoatUpgradeLevels)
+   if(Upgrade.Key.IsNone()||!ToolShop->UpgradeDefinitions.Contains(Upgrade.Key)||
+      Upgrade.Value<0||Upgrade.Value>ToolShop->MaxLevel)return false;
  }
  TArray<FSKPlacedBubu> BubuState=Save->PlacedBubu;
  if(Save->SaveVersion<8){
@@ -189,6 +274,18 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
  }
  if(!Owner->GetActorLocation().Equals(Save->PlayerLocationCm,KINDA_SMALL_NUMBER)&&
     !Owner->SetActorLocation(Save->PlayerLocationCm))return false;
+ if(Save->SaveVersion>=11)
+ {
+  if(!Crafting->RestoreState(Save->CraftingMaterials,Save->CraftedItems,Save->CraftQueue,
+      Save->ActiveCraft,Save->CraftSecondsRemaining)||
+     !Conservation->RestoreState(Save->ConservationQuality,Save->ConservationTrash,
+      Save->ConservationTrees,Save->ConservationEventIdsV11,Save->TrashCollected,Save->TreesPlanted))return false;
+  ToolShop->Levels=Save->BoatUpgradeLevels;CharacterStats->Stats=Save->CharacterStats;
+  CharacterStats->bNeedsEnabled=Save->bNeedsEnabled;CharacterStats->SetRestingAtDock(false);
+  if(ASKPlayerController* PlayerController=Cast<ASKPlayerController>(
+      UGameplayStatics::GetPlayerController(Owner->GetWorld(),0)))
+   PlayerController->RefreshBoatUpgradeEffects();
+ }
  if(Save->SaveVersion>=8)Quest->RestoreSaveState(Save->QuestStates,Save->SaveVersion<9);
  else Quest->ResetSaveState();
  Inventory->RestoreState(Save->Catches,Save->MoneyRupiah);
