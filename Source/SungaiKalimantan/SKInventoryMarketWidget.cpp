@@ -8,6 +8,7 @@
 #include "Components/TextBlock.h"
 #include "System/SKPhotoEncyclopediaAchievementComponent.h"
 #include "System/SKLocalizationAccessibilityComponent.h"
+#include "System/SKTutorialComponent.h"
 void USKInventoryMarketWidget::NativeConstruct(){
  Super::NativeConstruct(); USafeZone* Safe=NewObject<USafeZone>(this);UCanvasPanel* Canvas=NewObject<UCanvasPanel>(this);Safe->AddChild(Canvas);WidgetTree->RootWidget=Safe;
  auto Label=[this,Canvas](const FString& Text,FVector2D Pos,int32 Size){
@@ -23,8 +24,9 @@ void USKInventoryMarketWidget::NativeConstruct(){
  if(UCanvasPanelSlot* S=Canvas->AddChildToCanvas(SellButton)){S->SetPosition(FVector2D(32,570));S->SetSize(FVector2D(240,56));}
  Refresh();}
 void USKInventoryMarketWidget::Bind(USKInventoryComponent* InInventory,USKMarketComponent* InMarket,
- USKPhotoEncyclopediaAchievementComponent* InAchievements,USKLocalizationAccessibilityComponent* InAccessibility){
- Inventory=InInventory;Market=InMarket;Achievements=InAchievements;Accessibility=InAccessibility;
+ USKPhotoEncyclopediaAchievementComponent* InAchievements,USKLocalizationAccessibilityComponent* InAccessibility,
+ USKTutorialComponent* InTutorial){
+ Inventory=InInventory;Market=InMarket;Achievements=InAchievements;Accessibility=InAccessibility;Tutorial=InTutorial;
  if(Accessibility){
   if(HeaderText)HeaderText->SetText(Accessibility->Localize(TEXT("market_title")));
   if(SellButtonText)SellButtonText->SetText(Accessibility->Localize(TEXT("market_sell_all")));
@@ -46,4 +48,4 @@ void USKInventoryMarketWidget::Refresh(){
   FText::Format(Accessibility->Localize(TEXT("market_total")),FText::AsNumber(Inventory->MoneyRupiah),FText::AsNumber(Total)):
   FText::FromString(FString::Printf(TEXT("Uang Rp%d · Total pasar Rp%d"),Inventory->MoneyRupiah,Total)));}
 void USKInventoryMarketWidget::OnSellClicked(){
- if(Inventory){const int32 Sold=Inventory->SellAllAtMarket(Market);if(Sold>0&&Achievements)Achievements->RecordMarketSale();} Refresh();}
+ if(Inventory){const int32 Sold=Inventory->SellAllAtMarket(Market);if(Sold>0){if(Achievements)Achievements->RecordMarketSale();if(Tutorial)Tutorial->ReportAction(ESKTutorialStep::SellAtMarket);}} Refresh();}

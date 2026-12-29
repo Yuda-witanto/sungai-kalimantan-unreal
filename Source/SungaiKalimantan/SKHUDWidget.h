@@ -7,8 +7,11 @@ class UTextBlock;
 class UProgressBar;
 class USafeZone;
 class UBorder;
+class UCanvasPanel;
+class UButton;
 class ASKPlayerCharacter;
 class ASKDayWeatherManager;
+class ASKAudioManager;
 class USKDialogueQuestComponent;
 class USKLocalizationAccessibilityComponent;
 
@@ -30,6 +33,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan|UI")
 	void SetPrompt(const FString& Text);
 	void SetNotification(const FString& Text);
+	UFUNCTION(BlueprintCallable,Category="SungaiKalimantan|UI")
 	void SetDialogue(const FText& Speaker, const FText& Line);
 	void BindQuestTracker(USKDialogueQuestComponent* Quest);
 
@@ -47,6 +51,7 @@ private:
 	UPROPERTY() TObjectPtr<UBorder> DialoguePanel;
 	UPROPERTY() TObjectPtr<UTextBlock> DialogueSpeakerText;
 	UPROPERTY() TObjectPtr<UTextBlock> DialogueLineText;
+	UPROPERTY() TObjectPtr<UButton> DialogueContinueButton;
 	UPROPERTY() TObjectPtr<UTextBlock> QuestText;
 	UPROPERTY() TObjectPtr<UCanvasPanel> MiniMapCanvas;
 	UPROPERTY() TObjectPtr<UTextBlock> PlayerMapMarker;
@@ -54,6 +59,7 @@ private:
 	UPROPERTY() TObjectPtr<UProgressBar> StaminaBar;
 	UPROPERTY() TObjectPtr<ASKPlayerCharacter> PlayerCharacter;
 	UPROPERTY() TObjectPtr<ASKDayWeatherManager> WeatherManager;
+	UPROPERTY() TObjectPtr<ASKAudioManager> AudioManager;
 	UPROPERTY() TObjectPtr<USKDialogueQuestComponent> QuestComponent;
 	UPROPERTY() TObjectPtr<USKLocalizationAccessibilityComponent> Accessibility;
 	FTimerHandle StatusTimer;
@@ -61,4 +67,6 @@ private:
 	bool bHighContrast = false;
 	void RefreshWorldStatus();
 	void RefreshQuestTracker();
+	void HandleDialogueLine(FName Speaker,const FText& Line);
+	UFUNCTION() void OnDialogueContinueClicked();
 };

@@ -57,6 +57,8 @@ class SUNGAIKALIMANTAN_API USKDialogueQuestComponent:public UActorComponent{
  FOnQuestChanged OnQuestChanged;
  DECLARE_MULTICAST_DELEGATE_OneParam(FOnQuestRewardClaimed,FName);
  FOnQuestRewardClaimed OnQuestRewardClaimed;
+ DECLARE_MULTICAST_DELEGATE_TwoParams(FOnDialogueLine,FName,const FText&);
+ FOnDialogueLine OnDialogueLine;
  USKDialogueQuestComponent();
  virtual void BeginPlay() override;
  UPROPERTY(BlueprintReadOnly) TArray<FSKDialogueQuest> Quests;

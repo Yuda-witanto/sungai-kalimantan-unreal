@@ -48,7 +48,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSKStage13AchievementAudioMinimapTest,
 bool FSKStage13AchievementAudioMinimapTest::RunTest(const FString&)
 {
 	USKPhotoEncyclopediaAchievementComponent* Achievements=NewObject<USKPhotoEncyclopediaAchievementComponent>();
-	const FString Json=TEXT("{\"achievements\":[{\"id\":\"Explorer\",\"category\":\"exploration\",\"threshold\":2,\"reward_rupiah\":100}]}");
+	const FString Json=TEXT("{\"achievements\":[{\"id\":\"Explorer\",\"category\":\"exploration\",\"threshold\":2,\"reward_rupiah\":100},{\"id\":\"PawangBaung\",\"category\":\"fishing\",\"threshold\":2,\"reward_rupiah\":10},{\"id\":\"RajaBubu\",\"category\":\"fishing\",\"threshold\":2,\"reward_rupiah\":10}]}");
 	TestTrue(TEXT("achievement definitions load"),Achievements->LoadAchievementsJson(Json));
 	TestTrue(TEXT("new region is recorded"),Achievements->RecordExploration(TEXT("UpperRiver")));
 	TestFalse(TEXT("same region cannot inflate progress"),Achievements->RecordExploration(TEXT("UpperRiver")));
@@ -66,6 +66,11 @@ bool FSKStage13AchievementAudioMinimapTest::RunTest(const FString&)
 	TestTrue(TEXT("conservation action is counted once"),Achievements->RecordConservationAction(TEXT("replant-01")));
 	TestFalse(TEXT("duplicate conservation event is rejected"),Achievements->RecordConservationAction(TEXT("replant-01")));
 	TestEqual(TEXT("conservation counter stays unique"),Achievements->ConservationActions,1);
+	Achievements->RecordSpeciesCatch(TEXT("baung"));
+	Achievements->RecordSpeciesCatch(TEXT("baung"));
+	TestTrue(TEXT("baung achievement unlocks from catches"),Achievements->Achievements.Contains(TEXT("PawangBaung")));
+	Achievements->RecordBubuCatch(1);Achievements->RecordBubuCatch(1);
+	TestTrue(TEXT("bubu achievement unlocks from collected traps"),Achievements->Achievements.Contains(TEXT("RajaBubu")));
 
 	USKMinimapComponent* Minimap=NewObject<USKMinimapComponent>();
 	TestEqual(TEXT("nearest known landmark resolves"),Minimap->NearestMarker(FVector(100,50,0)).Id,FName(TEXT("dermaga")));

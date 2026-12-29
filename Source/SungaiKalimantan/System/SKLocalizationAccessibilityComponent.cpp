@@ -12,7 +12,7 @@ USKLocalizationAccessibilityComponent::USKLocalizationAccessibilityComponent()
   TEXT("hud_time"),TEXT("hud_flow"),TEXT("weather_clear"),TEXT("weather_cloudy"),TEXT("weather_rain"),TEXT("weather_heavy_rain"),TEXT("weather_fog"),
   TEXT("hud_money"),TEXT("hud_reputation"),TEXT("hud_compass"),TEXT("market_title"),TEXT("market_sell_all"),
   TEXT("minimap_dermaga"),TEXT("minimap_pasar"),TEXT("minimap_kampung_lanting"),TEXT("minimap_bakau"),TEXT("minimap_rawa"),TEXT("minimap_hulu"),TEXT("minimap_title"),
-  TEXT("market_empty"),TEXT("market_total"),TEXT("quest_ready"),TEXT("quest_progress"),TEXT("quest_available"),TEXT("tutorial_move"),TEXT("tutorial_look_river"),
+  TEXT("market_empty"),TEXT("market_total"),TEXT("dialog_continue"),TEXT("quest_ready"),TEXT("quest_progress"),TEXT("quest_available"),TEXT("tutorial_move"),TEXT("tutorial_look_river"),
   TEXT("tutorial_cast"),TEXT("tutorial_wait_bite"),TEXT("tutorial_hook_reel"),TEXT("tutorial_throw_net"),
   TEXT("tutorial_place_bubu"),TEXT("tutorial_collect_bubu"),TEXT("tutorial_sell_market"),
   TEXT("tutorial_drive_klotok"),TEXT("tutorial_done")};
@@ -20,7 +20,7 @@ USKLocalizationAccessibilityComponent::USKLocalizationAccessibilityComponent()
   TEXT("Waktu"),TEXT("Arus"),TEXT("Cerah"),TEXT("Mendung"),TEXT("Hujan"),TEXT("Hujan lebat"),TEXT("Kabut"),
   TEXT("Uang"),TEXT("Reputasi"),TEXT("Kompas"),TEXT("Keranjang & Pasar Pengepul"),TEXT("Jual Semua"),
   TEXT("Dermaga"),TEXT("Pasar Pagi"),TEXT("Kampung Lanting"),TEXT("Hutan Bakau"),TEXT("Rawa"),TEXT("Hulu Sungai"),TEXT("Sungai · peta"),
-  TEXT("Keranjang kosong"),TEXT("Uang Rp{0} · Total pasar Rp{1}"),TEXT("{0}: siap diklaim"),TEXT("{0}: {1} {2}/{3}"),TEXT("Tersedia: {0}"),
+  TEXT("Keranjang kosong"),TEXT("Uang Rp{0} · Total pasar Rp{1}"),TEXT("Lanjutkan"),TEXT("{0}: siap diklaim"),TEXT("{0}: {1} {2}/{3}"),TEXT("Tersedia: {0}"),
   TEXT("Geser joystick kiri untuk berjalan ke dermaga."),TEXT("Usap layar kanan, hadapkan kamera ke sungai."),
   TEXT("Pilih pancing, tekan tombol aksi untuk melempar umpan."),TEXT("Tunggu umpan hanyut mengikuti arus dan disambar ikan."),
   TEXT("Saat sambar, tekan aksi lalu tahan gulung tanpa memutus senar."),TEXT("Pilih jala dan tebar di air tenang dekat tepian."),

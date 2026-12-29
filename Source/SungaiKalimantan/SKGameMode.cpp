@@ -59,7 +59,7 @@ void ASKGameMode::BeginPlay()
         if (USKInventoryMarketWidget* Panel = CreateWidget<USKInventoryMarketWidget>(PC, USKInventoryMarketWidget::StaticClass()))
         {
             if (ASKPlayerCharacter* Player = Cast<ASKPlayerCharacter>(PC->GetPawn()))
-            { Panel->Bind(Player->Inventory, Player->Market,Player->PhotoEncyclopedia,Player->LocalizationAccessibility); }
+            { Panel->Bind(Player->Inventory, Player->Market,Player->PhotoEncyclopedia,Player->LocalizationAccessibility,Player->Tutorial); }
             Panel->AddToViewport(1);
         }
     }

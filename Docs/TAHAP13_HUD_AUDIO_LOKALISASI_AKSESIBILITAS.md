@@ -26,7 +26,8 @@
   sound class, graph MetaSound, rekaman lapangan atau playback final; tidak ada
   aset biner audio baru.
 - Achievement mencakup region eksplorasi, foto, quest, transaksi pasar, dan
-  aksi konservasi yang dapat dipanggil gameplay. Counter/region, discovery,
+  aksi konservasi yang dapat dipanggil gameplay; baung dan hasil bubu memiliki
+  jalur unlock dari tangkapan aktual. Counter/region, discovery,
   achievement terbuka dan klaim hadiah sekali pakai disimpan dalam save v10
   serta checksum. Klaim ditolak saat duplikat, ID tidak dikenal, atau overflow.
   Reward achievement hanya diberikan melalui API klaim eksplisit; belum ada

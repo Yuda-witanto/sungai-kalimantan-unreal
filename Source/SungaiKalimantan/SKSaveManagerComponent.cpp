@@ -67,6 +67,9 @@ uint32 SaveDataChecksum(const USKSaveGame& Save)
   Names=Save.VisitedRegions.Array();
   Names.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
   for(const FName Name:Names)Data+=FString::Printf(TEXT("|V:%s"),*Name.ToString());
+  TArray<FName> SpeciesKeys;Save.SpeciesCatchCounts.GetKeys(SpeciesKeys);
+  SpeciesKeys.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
+  for(const FName Species:SpeciesKeys)Data+=FString::Printf(TEXT("|SC:%s:%d"),*Species.ToString(),Save.SpeciesCatchCounts.FindRef(Species));
   Names=Save.AchievementIds.Array();
   Names.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
   for(const FName Name:Names)Data+=FString::Printf(TEXT("|A:%s"),*Name.ToString());
@@ -76,9 +79,9 @@ uint32 SaveDataChecksum(const USKSaveGame& Save)
   Names=Save.ConservationEventIds.Array();
   Names.Sort([](const FName& A,const FName& B){return A.ToString()<B.ToString();});
   for(const FName Name:Names)Data+=FString::Printf(TEXT("|CE:%s"),*Name.ToString());
-  Data+=FString::Printf(TEXT("|S:%d:%d:%d:%d:%d:%s:%.9g:%d:%d:%d:%d:%d:%d"),
+  Data+=FString::Printf(TEXT("|S:%d:%d:%d:%d:%d:%d:%s:%.9g:%d:%d:%d:%d:%d:%d"),
    Save.PhotoCount,Save.QuestsCompleted,Save.MarketSales,Save.ConservationActions,
-   Save.Language==TEXT("en")?1:0, *Save.Language.ToString(), Save.TextScale,
+   Save.BubuCatches,Save.Language==TEXT("en")?1:0, *Save.Language.ToString(), Save.TextScale,
    Save.bHighContrast?1:0,Save.bOneHand?1:0,Save.bReduceMotion?1:0,
    Save.bSubtitles?1:0,Save.bVibration?1:0,Save.bBatterySaver?1:0);
  }
@@ -116,19 +119,22 @@ bool USKSaveManagerComponent::SaveNow(float DayMinutes){
  if(!Quest->CanRestoreSaveState(Save->QuestStates))return false;
  Save->DiscoveredSpecies=Achievements->Discovered;Save->AchievementIds=Achievements->Achievements;
  Save->VisitedRegions=Achievements->VisitedRegions;
+ Save->SpeciesCatchCounts=Achievements->SpeciesCatchCounts;
  Save->ClaimedAchievementRewards=Achievements->ClaimedRewards;
  Save->ConservationEventIds=Achievements->ConservationEventIds;
  Save->PhotoCount=Achievements->Photos;Save->QuestsCompleted=Achievements->QuestsCompleted;
  Save->MarketSales=Achievements->MarketSales;Save->ConservationActions=Achievements->ConservationActions;
+ Save->BubuCatches=Achievements->BubuCatches;
  Save->Language=Accessibility->Language;Save->TextScale=Accessibility->TextScale;
  Save->bHighContrast=Accessibility->bHighContrast;Save->bOneHand=Accessibility->bOneHand;
  Save->bReduceMotion=Accessibility->bReduceMotion;Save->bSubtitles=Accessibility->bSubtitles;
  Save->bVibration=Accessibility->bVibration;Save->bBatterySaver=Accessibility->bBatterySaver;
- if(Save->PhotoCount<0||Save->QuestsCompleted<0||Save->MarketSales<0||Save->ConservationActions<0||
+ if(Save->PhotoCount<0||Save->QuestsCompleted<0||Save->MarketSales<0||Save->ConservationActions<0||Save->BubuCatches<0||
     (Save->Language!=TEXT("id")&&Save->Language!=TEXT("en"))||!FMath::IsFinite(Save->TextScale)||
     Save->TextScale<1.f||Save->TextScale>1.5f)return false;
  for(FName Id:Save->DiscoveredSpecies)if(Id.IsNone())return false;
  for(FName Id:Save->VisitedRegions)if(Id.IsNone())return false;
+ for(const TPair<FName,int32>& Entry:Save->SpeciesCatchCounts)if(Entry.Key.IsNone()||Entry.Value<0)return false;
  for(FName Id:Save->AchievementIds)if(Id.IsNone())return false;
  for(FName Id:Save->ClaimedAchievementRewards)if(Id.IsNone()||!Save->AchievementIds.Contains(Id))return false;
  for(FName Id:Save->ConservationEventIds)if(Id.IsNone())return false;
@@ -156,11 +162,12 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
  for(const TPair<FName,int32>& Entry:Save->Reputation)if(Entry.Key.IsNone()||Entry.Value<-100||Entry.Value>100)return false;
  if(Save->SaveVersion>=10)
  {
-  if(Save->PhotoCount<0||Save->QuestsCompleted<0||Save->MarketSales<0||Save->ConservationActions<0||
+  if(Save->PhotoCount<0||Save->QuestsCompleted<0||Save->MarketSales<0||Save->ConservationActions<0||Save->BubuCatches<0||
      (Save->Language!=TEXT("id")&&Save->Language!=TEXT("en"))||!FMath::IsFinite(Save->TextScale)||
      Save->TextScale<1.f||Save->TextScale>1.5f)return false;
   for(FName Id:Save->DiscoveredSpecies)if(Id.IsNone())return false;
   for(FName Id:Save->VisitedRegions)if(Id.IsNone())return false;
+  for(const TPair<FName,int32>& Entry:Save->SpeciesCatchCounts)if(Entry.Key.IsNone()||Entry.Value<0)return false;
   for(FName Id:Save->AchievementIds)if(Id.IsNone())return false;
   for(FName Id:Save->ClaimedAchievementRewards)if(Id.IsNone()||!Save->AchievementIds.Contains(Id))return false;
   for(FName Id:Save->ConservationEventIds)if(Id.IsNone())return false;
@@ -198,11 +205,12 @@ bool USKSaveManagerComponent::LoadNow(float& OutDayMinutes){
  }
  if(Save->SaveVersion>=10)
  {
-  Achievements->Discovered=Save->DiscoveredSpecies;Achievements->VisitedRegions=Save->VisitedRegions;Achievements->Achievements=Save->AchievementIds;
+  Achievements->Discovered=Save->DiscoveredSpecies;Achievements->VisitedRegions=Save->VisitedRegions;Achievements->SpeciesCatchCounts=Save->SpeciesCatchCounts;Achievements->Achievements=Save->AchievementIds;
   Achievements->ClaimedRewards=Save->ClaimedAchievementRewards;
   Achievements->ConservationEventIds=Save->ConservationEventIds;
   Achievements->Photos=Save->PhotoCount;Achievements->QuestsCompleted=Save->QuestsCompleted;
   Achievements->MarketSales=Save->MarketSales;Achievements->ConservationActions=Save->ConservationActions;
+  Achievements->BubuCatches=Save->BubuCatches;
   Accessibility->SetLanguage(Save->Language);
   Accessibility->SetAccessibility(Save->TextScale,Save->bHighContrast,Save->bReduceMotion,
    Save->bSubtitles,Save->bVibration,Save->bOneHand,Save->bBatterySaver);

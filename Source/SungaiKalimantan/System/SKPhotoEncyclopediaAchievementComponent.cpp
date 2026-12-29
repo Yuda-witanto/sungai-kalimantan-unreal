@@ -59,7 +59,21 @@ bool USKPhotoEncyclopediaAchievementComponent::RecordExploration(FName Region)
 {
  if(Region.IsNone())return false;
  const bool bNew=!VisitedRegions.Contains(Region);VisitedRegions.Add(Region);
- UnlockAtThreshold(TEXT("PenjelajahSungai"),VisitedRegions.Num(),5);return bNew;
+ UnlockAtThreshold(TEXT("PenjelajahSungai"),VisitedRegions.Num(),4);return bNew;
+}
+bool USKPhotoEncyclopediaAchievementComponent::RecordSpeciesCatch(FName Species)
+{
+ if(Species.IsNone())return false;
+ const int32 Count=SpeciesCatchCounts.FindRef(Species);
+ if(Count<MAX_int32)SpeciesCatchCounts.Add(Species,Count+1);
+ Discover(Species);
+ if(Species==TEXT("baung"))UnlockAtThreshold(TEXT("PawangBaung"),SpeciesCatchCounts.FindRef(Species),25);
+ return true;
+}
+bool USKPhotoEncyclopediaAchievementComponent::RecordBubuCatch(int32 Count)
+{
+ if(Count<=0||BubuCatches>MAX_int32-Count)return false;
+ BubuCatches+=Count;UnlockAtThreshold(TEXT("RajaBubu"),BubuCatches,10);return true;
 }
 void USKPhotoEncyclopediaAchievementComponent::TakePhoto(){if(Photos<MAX_int32)++Photos;UnlockAtThreshold(TEXT("FotograferHutan"),Photos,20);}
 bool USKPhotoEncyclopediaAchievementComponent::Unlock(FName Id){ if(Id.IsNone())return false;bool New=!Achievements.Contains(Id); Achievements.Add(Id); return New; }

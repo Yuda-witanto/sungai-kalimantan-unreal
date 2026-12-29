@@ -2,6 +2,7 @@
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/Border.h"
+#include "Components/Button.h"
 #include "Components/ProgressBar.h"
 #include "Components/SafeZone.h"
 #include "Components/TextBlock.h"
@@ -10,6 +11,7 @@
 #include "Narrative/SKDialogueQuestComponent.h"
 #include "SKPlayerCharacter.h"
 #include "SKDayWeatherManager.h"
+#include "SKAudioManager.h"
 #include "SKMinimapComponent.h"
 #include "World/SKWorldExpansionComponent.h"
 #include "System/SKLocalizationAccessibilityComponent.h"
@@ -56,6 +58,7 @@ void USKHUDWidget::NativeConstruct()
 		BindQuestTracker(PlayerCharacter->DialogueQuest);
 	}
 	for (TActorIterator<ASKDayWeatherManager> It(GetWorld()); It; ++It) { WeatherManager=*It; break; }
+	for (TActorIterator<ASKAudioManager> It(GetWorld()); It; ++It) { AudioManager=*It; break; }
 	TextScale=Accessibility?FMath::Clamp(Accessibility->TextScale,1.f,1.5f):1.f;
 	bHighContrast=Accessibility&&Accessibility->bHighContrast;
 	ClockWeatherText = MakeLabel(this, Canvas, TEXT("07:20 · Cerah · Arus 0 cm/s"), FVector2D(20.f, 16.f), 20,TextScale,FAnchors(),FVector2D::ZeroVector,bHighContrast);
@@ -99,6 +102,12 @@ void USKHUDWidget::NativeConstruct()
 	}
 	DialogueBox->AddChildToVerticalBox(DialogueSpeakerText);
 	DialogueBox->AddChildToVerticalBox(DialogueLineText);
+	DialogueContinueButton=NewObject<UButton>(this);
+	UTextBlock* ContinueText=NewObject<UTextBlock>(this);
+	ContinueText->SetText(Accessibility?Accessibility->Localize(TEXT("dialog_continue")):FText::FromString(TEXT("Lanjutkan")));
+	DialogueContinueButton->AddChild(ContinueText);
+	DialogueContinueButton->OnClicked.AddDynamic(this,&USKHUDWidget::OnDialogueContinueClicked);
+	DialogueBox->AddChildToVerticalBox(DialogueContinueButton);
 	DialoguePanel->SetContent(DialogueBox);
 	DialoguePanel->SetVisibility(ESlateVisibility::Collapsed);
 	if(UCanvasPanelSlot* Slot=Canvas->AddChildToCanvas(DialoguePanel))
@@ -124,15 +133,19 @@ void USKHUDWidget::NativeConstruct()
 void USKHUDWidget::NativeDestruct()
 {
 	if(GetWorld()) GetWorld()->GetTimerManager().ClearTimer(StatusTimer);
-	if(QuestComponent) QuestComponent->OnQuestChanged.RemoveAll(this);
+	if(QuestComponent){QuestComponent->OnQuestChanged.RemoveAll(this);QuestComponent->OnDialogueLine.RemoveAll(this);}
 	Super::NativeDestruct();
 }
 
 void USKHUDWidget::BindQuestTracker(USKDialogueQuestComponent* Quest)
 {
-	if (QuestComponent) { QuestComponent->OnQuestChanged.RemoveAll(this); }
+	if (QuestComponent) { QuestComponent->OnQuestChanged.RemoveAll(this);QuestComponent->OnDialogueLine.RemoveAll(this); }
 	QuestComponent = Quest;
-	if (QuestComponent) { QuestComponent->OnQuestChanged.AddUObject(this, &USKHUDWidget::RefreshQuestTracker); }
+	if (QuestComponent)
+	{
+		QuestComponent->OnQuestChanged.AddUObject(this, &USKHUDWidget::RefreshQuestTracker);
+		QuestComponent->OnDialogueLine.AddUObject(this,&USKHUDWidget::HandleDialogueLine);
+	}
 	RefreshQuestTracker();
 }
 
@@ -242,4 +255,15 @@ void USKHUDWidget::SetDialogue(const FText& Speaker,const FText& Line)
 	DialogueSpeakerText->SetText(Speaker);DialogueLineText->SetText(Line);
 	DialogueLineText->SetAutoWrapText(true);
 	DialoguePanel->SetVisibility(Line.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
+	if(AudioManager)AudioManager->SetDialogActive(!Line.IsEmpty());
+}
+
+void USKHUDWidget::HandleDialogueLine(FName Speaker,const FText& Line)
+{
+	SetDialogue(FText::FromName(Speaker),Line);
+}
+
+void USKHUDWidget::OnDialogueContinueClicked()
+{
+	SetDialogue(FText::GetEmpty(),FText::GetEmpty());
 }

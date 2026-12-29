@@ -25,12 +25,14 @@ UCLASS(Blueprintable) class SUNGAIKALIMANTAN_API USKSaveGame:public USaveGame{GE
  UPROPERTY() int64 IntegrityChecksum=0;
  UPROPERTY() TSet<FName> DiscoveredSpecies;
  UPROPERTY() TSet<FName> VisitedRegions;
+ UPROPERTY() TMap<FName,int32> SpeciesCatchCounts;
  UPROPERTY() TSet<FName> AchievementIds;
  UPROPERTY() TSet<FName> ClaimedAchievementRewards;
  UPROPERTY() int32 PhotoCount=0;
  UPROPERTY() int32 QuestsCompleted=0;
  UPROPERTY() int32 MarketSales=0;
  UPROPERTY() int32 ConservationActions=0;
+ UPROPERTY() int32 BubuCatches=0;
  UPROPERTY() TSet<FName> ConservationEventIds;
  UPROPERTY() FName Language=TEXT("id");
  UPROPERTY() float TextScale=1.f;

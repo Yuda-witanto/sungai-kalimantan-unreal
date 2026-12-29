@@ -137,6 +137,14 @@ for index, achievement in enumerate(achievement_records):
         errs.append(f"{path}: unsupported category")
     nonnegative_number(achievement, "threshold", path, positive=True)
     nonnegative_number(achievement, "reward_rupiah", path)
+world_for_exploration = documents.get("Content/Data/world_branches.json")
+if isinstance(world_for_exploration, dict):
+    branch_regions = world_for_exploration.get("branch_regions")
+    explorer = next((item for item in achievement_records if isinstance(item, dict) and item.get("id") == "PenjelajahSungai"), None)
+    if isinstance(branch_regions, list) and isinstance(explorer, dict):
+        reachable_regions = len(branch_regions) + 1
+        if isinstance(explorer.get("threshold"), (int, float)) and explorer["threshold"] > reachable_regions:
+            errs.append(f"{achievement_path}: PenjelajahSungai threshold exceeds reachable region count")
 
 minimap_path = "Content/Data/minimap_markers.json"
 minimap_markers = records(minimap_path)

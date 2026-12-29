@@ -241,7 +241,9 @@ bool USKDialogueQuestComponent::AcceptQuest(FName Id){auto*q=Find(Id);
     q->State!=ESKDialogueQuestState::Available)return false;
  for(const FName Prerequisite:q->PrerequisiteIds)
   if(StateOf(Prerequisite)!=ESKDialogueQuestState::Completed)return false;
- q->State=ESKDialogueQuestState::Active;OnQuestChanged.Broadcast();return true;}
+ const FText Offer=NextLine(Id);
+ q->State=ESKDialogueQuestState::Active;
+ OnDialogueLine.Broadcast(q->GiverNpc,Offer);OnQuestChanged.Broadcast();return true;}
 int32 USKDialogueQuestComponent::RecordCatch(FName Species,int32 Count){int32 Changed=0;
  if(Species.IsNone()||Count<=0)return 0;
  for(auto&q:Quests)if(q.State==ESKDialogueQuestState::Active){
@@ -268,7 +270,7 @@ int32 USKDialogueQuestComponent::RecordCatch(FName Species,int32 Count){int32 Ch
     q.Progress=0;
    }
   }
-  if(bProgressed)++Changed;
+  if(bProgressed){++Changed;OnDialogueLine.Broadcast(q.GiverNpc,NextLine(q.Id));}
  }
  if(Changed>0)OnQuestChanged.Broadcast();
  return Changed;}
@@ -325,7 +327,7 @@ bool USKDialogueQuestComponent::ClaimQuestReward(FName Id,USKInventoryComponent*
  if(USKReputationMarketEventComponent* Reputation=Inventory->GetOwner()?
     Inventory->GetOwner()->FindComponentByClass<USKReputationMarketEventComponent>():nullptr)
   Reputation->AddReputation(Quest->ReputationVillage,Quest->RewardReputation);
- OutXP=XP;OnQuestRewardClaimed.Broadcast(Id);return true;
+ OutXP=XP;OnDialogueLine.Broadcast(Quest->GiverNpc,NextLine(Id));OnQuestRewardClaimed.Broadcast(Id);return true;
 }
 ESKDialogueQuestState USKDialogueQuestComponent::StateOf(FName Id)const{const auto*q=Find(Id);
  return q?q->State:ESKDialogueQuestState::Locked;}
