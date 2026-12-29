@@ -1,33 +1,27 @@
 # Sungai Kalimantan — Game Android Unreal Engine
 
-Proyek game Android yang dibuat dengan Unreal Engine, bertema sungai-sungai di Kalimantan, Indonesia.
+Game open-world bertema sungai dan hutan Kalimantan, dengan memancing,
+menjala, memasang bubu, eksplorasi, serta kehidupan desa.
 
-## Tentang proyek
+## Proyek
 
-- Fokus: game saja, untuk platform Android.
-- Engine: Unreal Engine.
-- Tema: Sungai Kalimantan.
-- Paket proyek: `sungai-kalimantan-unreal.zip` di repo ini.
+Sumber Unreal Engine 5.4 tersedia langsung di [`SungaiKalimantan/`](SungaiKalimantan/);
+buka `SungaiKalimantan/SungaiKalimantan.uproject` dengan Unreal Editor.
+Arsip proyek tersedia sebagai `sungai-kalimantan-unreal-v3.zip`.
+Panduan build Android dan kebutuhan aset ada di `SungaiKalimantan/Docs/`.
 
-## Cara membuka proyek
+Progres pemain kini dapat disimpan ke slot lokal perangkat (posisi, uang, dan
+hasil tangkapan) lewat fungsi Blueprint `SaveProgress`; data dimuat saat
+karakter mulai. Tidak ada sinkronisasi cloud.
 
-1. Unduh dan ekstrak `sungai-kalimantan-unreal.zip`.
-2. Buka file proyek Unreal (`.uproject`) dari hasil ekstrak dengan Unreal Editor.
-3. Atur target platform ke Android, lalu build/package dari Unreal Editor.
+**Status jujur:** belum ada APK yang dibuild atau diverifikasi. Build Android
+membutuhkan Unreal Engine 5.4, Android SDK/NDK, dan JDK yang sesuai; ikuti
+`SungaiKalimantan/Docs/BUILD_ANDROID.md`.
 
-Repo ini public agar bisa meminta bantuan AI lain untuk mengembangkan game ini.
+## Arah pengembangan
 
-
-## Brief lengkap untuk AI / pengembang lain
-
-Baca bagian ini agar langsung paham tanpa perlu dijelaskan ulang:
-
-- Ini **game beneran**, bukan quest, bukan captcha, dan bukan web.
-- Targetnya **aplikasi Android** yang dibuat dengan **Unreal Engine**.
-- Dunia game: **open world realistis Kalimantan** — sungai, hutan, flora, dan fauna khas Kalimantan.
-- Gameplay utama: **mancing, menjala, dan memasang bubu** untuk menangkap udang, ikan, dan kepiting bakau.
-- Audio: suara hutan dan sungai dibuat **semirip mungkin** dengan aslinya.
-- Visual: gunakan **aset 3D realistis**.
-- Performa: wajib **optimasi Android** (ringan, lancar di HP).
-- Arah pengembangan: kembangkan terus **sampai realistis**.
-- Kejujuran hasil: **jangan klaim ada APK tanpa bukti build** yang nyata.
+- Bangun vertical slice berkualitas: sungai, kampung, tiga alat tangkap,
+  spesies lokal, dan audio lingkungan.
+- Tambahkan visual realistis secara bertahap dengan perhatian pada performa
+  dan panas perangkat Android.
+- Hormati ekosistem: satwa dilindungi tampil sebagai fauna ambient, bukan target.

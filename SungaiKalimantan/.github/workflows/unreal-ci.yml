@@ -1,0 +1,11 @@
+name: Unreal CI
+on: [push,pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON
+        run: python3 -m json.tool Content/Data/species.json >/dev/null && python3 -m json.tool Content/Data/flora.json >/dev/null && python3 -m json.tool Content/Data/fauna.json >/dev/null && python3 -m json.tool Content/Data/quests.json >/dev/null
+      - name: Check project
+        run: test -f SungaiKalimantan.uproject && grep -q '5.4' SungaiKalimantan.uproject

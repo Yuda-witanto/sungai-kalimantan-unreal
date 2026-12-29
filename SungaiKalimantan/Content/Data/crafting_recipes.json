@@ -1,0 +1,61 @@
+[
+  {
+    "id": "bubu_rotan",
+    "name": "Bubu Rotan",
+    "ingredients": {
+      "Rotan": 6,
+      "DaunNipah": 2
+    },
+    "seconds": 120,
+    "level": 1
+  },
+  {
+    "id": "bubu_kawat",
+    "name": "Bubu Kawat",
+    "ingredients": {
+      "Kawat": 4,
+      "Bambu": 2
+    },
+    "seconds": 90,
+    "level": 3
+  },
+  {
+    "id": "jala_kecil",
+    "name": "Jala Kecil",
+    "ingredients": {
+      "KainJala": 3,
+      "SeratNilon": 4
+    },
+    "seconds": 180,
+    "level": 2
+  },
+  {
+    "id": "pancing_bambu",
+    "name": "Pancing Bambu",
+    "ingredients": {
+      "Bambu": 2,
+      "SeratNilon": 1
+    },
+    "seconds": 60,
+    "level": 1
+  },
+  {
+    "id": "umpan_cacing",
+    "name": "Umpan Cacing",
+    "ingredients": {
+      "UmpanCacing": 5
+    },
+    "seconds": 10,
+    "level": 1
+  },
+  {
+    "id": "perangkap_kepiting",
+    "name": "Perangkap Kepiting Bakau",
+    "ingredients": {
+      "Kawat": 3,
+      "KayuUlin": 2
+    },
+    "seconds": 150,
+    "level": 4
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "Orangutan",
+    "habitat": "Hutan",
+    "role": "dilindungi-ambient"
+  },
+  {
+    "id": "Bekantan",
+    "habitat": "Bakau",
+    "role": "ambient"
+  },
+  {
+    "id": "Enggang",
+    "habitat": "Hutan",
+    "role": "ambient"
+  },
+  {
+    "id": "BuayaMuara",
+    "habitat": "SungaiBesar",
+    "role": "bahaya"
+  },
+  {
+    "id": "PesutMahakam",
+    "habitat": "SungaiBesar",
+    "role": "dilindungi-ambient"
+  },
+  {
+    "id": "Kancil",
+    "habitat": "Hutan",
+    "role": "ambient"
+  },
+  {
+    "id": "RusaSambar",
+    "habitat": "Hutan",
+    "role": "ambient"
+  },
+  {
+    "id": "KatakPohon",
+    "habitat": "Rawa",
+    "role": "suara"
+  },
+  {
+    "id": "KupuKupuRaja",
+    "habitat": "Hutan",
+    "role": "ambient"
+  },
+  {
+    "id": "LebahHutan",
+    "habitat": "Hutan",
+    "role": "ambient"
+  }
+]

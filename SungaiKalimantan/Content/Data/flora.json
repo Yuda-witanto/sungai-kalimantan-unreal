@@ -1,0 +1,62 @@
+[
+  {
+    "id": "Ulin",
+    "habitat": "Hutan",
+    "density": 1.0
+  },
+  {
+    "id": "Meranti",
+    "habitat": "Hutan",
+    "density": 1.0
+  },
+  {
+    "id": "Kapur",
+    "habitat": "Hutan",
+    "density": 1.0
+  },
+  {
+    "id": "Bakau",
+    "habitat": "Bakau",
+    "density": 1.0
+  },
+  {
+    "id": "Nipah",
+    "habitat": "Bakau",
+    "density": 1.0
+  },
+  {
+    "id": "Rumbia",
+    "habitat": "Rawa",
+    "density": 1.0
+  },
+  {
+    "id": "Pandan",
+    "habitat": "AnakSungai",
+    "density": 1.0
+  },
+  {
+    "id": "Rotan",
+    "habitat": "Hutan",
+    "density": 1.0
+  },
+  {
+    "id": "KantongSemar",
+    "habitat": "Rawa",
+    "density": 1.0
+  },
+  {
+    "id": "AnggrekHitam",
+    "habitat": "Hutan",
+    "density": 1.0
+  },
+  {
+    "id": "Teratai",
+    "habitat": "Danau",
+    "density": 1.0
+  },
+  {
+    "id": "EcengGondok",
+    "habitat": "SungaiBesar",
+    "density": 1.0
+  }
+]
