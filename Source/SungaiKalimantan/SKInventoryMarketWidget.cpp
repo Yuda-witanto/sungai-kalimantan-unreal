@@ -9,8 +9,8 @@
 #include "System/SKPhotoEncyclopediaAchievementComponent.h"
 #include "System/SKLocalizationAccessibilityComponent.h"
 #include "System/SKTutorialComponent.h"
-void USKInventoryMarketWidget::NativeConstruct(){
- Super::NativeConstruct(); USafeZone* Safe=NewObject<USafeZone>(this);UCanvasPanel* Canvas=NewObject<UCanvasPanel>(this);Safe->AddChild(Canvas);WidgetTree->RootWidget=Safe;
+void USKInventoryMarketWidget::NativeConstruct(){Super::NativeConstruct();Refresh();} void USKInventoryMarketWidget::NativeOnInitialized(){
+ Super::NativeOnInitialized(); USafeZone* Safe=NewObject<USafeZone>(this);UCanvasPanel* Canvas=NewObject<UCanvasPanel>(this);Safe->AddChild(Canvas);WidgetTree->RootWidget=Safe;
  auto Label=[this,Canvas](const FString& Text,FVector2D Pos,int32 Size){
   UTextBlock* L=NewObject<UTextBlock>(this); L->SetText(FText::FromString(Text));
   FSlateFontInfo Font=L->GetFont(); Font.Size=Size; L->SetFont(Font);
@@ -20,7 +20,7 @@ void USKInventoryMarketWidget::NativeConstruct(){
  TotalText=Label(TEXT("Total pasar: Rp0"),FVector2D(32,520),24);
  SellButton=NewObject<UButton>(this);
  SellButtonText=NewObject<UTextBlock>(this); SellButtonText->SetText(FText::FromString(TEXT("Jual Semua")));
- SellButton->AddChild(SellButtonText); SellButton->OnClicked.AddDynamic(this,&USKInventoryMarketWidget::OnSellClicked);
+ SellButton->AddChild(SellButtonText); SellButton->OnClicked.AddUniqueDynamic(this,&USKInventoryMarketWidget::OnSellClicked);
  if(UCanvasPanelSlot* S=Canvas->AddChildToCanvas(SellButton)){S->SetPosition(FVector2D(32,570));S->SetSize(FVector2D(240,56));}
  Refresh();}
 void USKInventoryMarketWidget::Bind(USKInventoryComponent* InInventory,USKMarketComponent* InMarket,
@@ -31,9 +31,9 @@ void USKInventoryMarketWidget::Bind(USKInventoryComponent* InInventory,USKMarket
   if(HeaderText)HeaderText->SetText(Accessibility->Localize(TEXT("market_title")));
   if(SellButtonText)SellButtonText->SetText(Accessibility->Localize(TEXT("market_sell_all")));
   for(UTextBlock* Text:{HeaderText,ListText,TotalText,SellButtonText})if(Text){FSlateFontInfo Font=Text->GetFont();Font.Size=FMath::Clamp(FMath::RoundToInt(Font.Size*Accessibility->TextScale),12,48);Text->SetFont(Font);}
-  if(UCanvasPanelSlot* Slot=Cast<UCanvasPanelSlot>(SellButton->Slot);Slot&&Accessibility->bOneHand)
-  {Slot->SetAnchors(FAnchors(1.f,1.f,1.f,1.f));Slot->SetAlignment(FVector2D(1.f,1.f));Slot->SetPosition(FVector2D(-24.f,-24.f));Slot->SetSize(FVector2D(260.f,64.f));}
-  if(Accessibility->bHighContrast)SellButton->SetBackgroundColor(FLinearColor(1.f,0.82f,0.1f));
+  if(UCanvasPanelSlot* ButtonCanvasSlot=SellButton?Cast<UCanvasPanelSlot>(SellButton->Slot):nullptr;ButtonCanvasSlot&&Accessibility->bOneHand)
+  {ButtonCanvasSlot->SetAnchors(FAnchors(1.f,1.f,1.f,1.f));ButtonCanvasSlot->SetAlignment(FVector2D(1.f,1.f));ButtonCanvasSlot->SetPosition(FVector2D(-24.f,-24.f));ButtonCanvasSlot->SetSize(FVector2D(260.f,64.f));}
+  if(Accessibility->bHighContrast&&SellButton)SellButton->SetBackgroundColor(FLinearColor(1.f,0.82f,0.1f));
  }
  Refresh();}
 void USKInventoryMarketWidget::Refresh(){
