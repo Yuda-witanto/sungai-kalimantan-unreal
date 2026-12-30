@@ -33,19 +33,19 @@ static UTextBlock* MakeLabel(UUserWidget* Owner, UCanvasPanel* Canvas,
 	Label->SetFont(Font);
 	Label->SetColorAndOpacity(FSlateColor(bHighContrast?FLinearColor(1.f,0.9f,0.2f):FLinearColor::White));
 	Label->SetShadowOffset(FVector2D(1.f, 1.f));
-	if (UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(Label))
+	if (UCanvasPanelSlot* CanvasSlot = Canvas->AddChildToCanvas(Label))
 	{
-		Slot->SetPosition(Pos);
-		Slot->SetAnchors(Anchors);
-		Slot->SetAlignment(Alignment);
-		Slot->SetAutoSize(true);
+		CanvasSlot->SetPosition(Pos);
+		CanvasSlot->SetAnchors(Anchors);
+		CanvasSlot->SetAlignment(Alignment);
+		CanvasSlot->SetAutoSize(true);
 	}
 	return Label;
 }
 
-void USKHUDWidget::NativeConstruct()
+void USKHUDWidget::NativeConstruct() { Super::NativeConstruct(); } void USKHUDWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	SafeZone = NewObject<USafeZone>(this);
 	UCanvasPanel* Canvas = NewObject<UCanvasPanel>(this);
 	SafeZone->AddChild(Canvas);
@@ -72,10 +72,10 @@ void USKHUDWidget::NativeConstruct()
 	MiniMapPanel->SetBrushColor(FLinearColor(0.02f,0.04f,0.03f,0.86f));
 	MiniMapCanvas=NewObject<UCanvasPanel>(this);
 	MiniMapPanel->SetContent(MiniMapCanvas);
-	if(UCanvasPanelSlot* Slot=Canvas->AddChildToCanvas(MiniMapPanel))
+	if(UCanvasPanelSlot* CanvasSlot=Canvas->AddChildToCanvas(MiniMapPanel))
 	{
-		Slot->SetAnchors(FAnchors(1.f,0.f,1.f,0.f));Slot->SetAlignment(FVector2D(1.f,0.f));
-		Slot->SetPosition(FVector2D(-20.f,20.f));Slot->SetSize(FVector2D(190.f,190.f));
+		CanvasSlot->SetAnchors(FAnchors(1.f,0.f,1.f,0.f));CanvasSlot->SetAlignment(FVector2D(1.f,0.f));
+		CanvasSlot->SetPosition(FVector2D(-20.f,20.f));CanvasSlot->SetSize(FVector2D(190.f,190.f));
 	}
 	MakeLabel(this,MiniMapCanvas,Accessibility?Accessibility->Localize(TEXT("minimap_title")).ToString():TEXT("Sungai · peta"),
 		FVector2D(8.f,4.f),14,TextScale,FAnchors(),FVector2D::ZeroVector,bHighContrast);
@@ -106,24 +106,24 @@ void USKHUDWidget::NativeConstruct()
 	UTextBlock* ContinueText=NewObject<UTextBlock>(this);
 	ContinueText->SetText(Accessibility?Accessibility->Localize(TEXT("dialog_continue")):FText::FromString(TEXT("Lanjutkan")));
 	DialogueContinueButton->AddChild(ContinueText);
-	DialogueContinueButton->OnClicked.AddDynamic(this,&USKHUDWidget::OnDialogueContinueClicked);
+	DialogueContinueButton->OnClicked.AddUniqueDynamic(this,&USKHUDWidget::OnDialogueContinueClicked);
 	DialogueBox->AddChildToVerticalBox(DialogueContinueButton);
 	DialoguePanel->SetContent(DialogueBox);
 	DialoguePanel->SetVisibility(ESlateVisibility::Collapsed);
-	if(UCanvasPanelSlot* Slot=Canvas->AddChildToCanvas(DialoguePanel))
+	if(UCanvasPanelSlot* CanvasSlot=Canvas->AddChildToCanvas(DialoguePanel))
 	{
-		Slot->SetAnchors(FAnchors(0.5f,0.5f,0.5f,0.5f));Slot->SetAlignment(FVector2D(0.5f,0.5f));
-		Slot->SetPosition(FVector2D(0.f,100.f));Slot->SetSize(FVector2D(760.f,180.f));
+		CanvasSlot->SetAnchors(FAnchors(0.5f,0.5f,0.5f,0.5f));CanvasSlot->SetAlignment(FVector2D(0.5f,0.5f));
+		CanvasSlot->SetPosition(FVector2D(0.f,100.f));CanvasSlot->SetSize(FVector2D(760.f,180.f));
 	}
 	RefreshQuestTracker();
 
 	StaminaBar = NewObject<UProgressBar>(this);
 	StaminaBar->SetPercent(1.f);
 	StaminaBar->SetFillColorAndOpacity(bHighContrast?FLinearColor(1.f,0.85f,0.f):FLinearColor(0.25f, 0.75f, 0.35f));
-	if (UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(StaminaBar))
+	if (UCanvasPanelSlot* CanvasSlot = Canvas->AddChildToCanvas(StaminaBar))
 	{
-		Slot->SetPosition(FVector2D(20.f, 154.f));
-		Slot->SetSize(FVector2D(250.f, 18.f));
+		CanvasSlot->SetPosition(FVector2D(20.f, 154.f));
+		CanvasSlot->SetSize(FVector2D(250.f, 18.f));
 	}
 	RefreshWorldStatus();
 	GetWorld()->GetTimerManager().SetTimer(StatusTimer,this,&USKHUDWidget::RefreshWorldStatus,
@@ -215,8 +215,8 @@ void USKHUDWidget::RefreshWorldStatus()
 	if(PlayerMapMarker&&PlayerCharacter->Minimap)
 	{
 		const FVector2D UV=PlayerCharacter->Minimap->WorldToMinimapUV(PlayerCharacter->GetActorLocation());
-		if(UCanvasPanelSlot* Slot=Cast<UCanvasPanelSlot>(PlayerMapMarker->Slot))
-			Slot->SetPosition(FVector2D(12.f+UV.X*160.f,26.f+UV.Y*150.f));
+		if(UCanvasPanelSlot* CanvasSlot=Cast<UCanvasPanelSlot>(PlayerMapMarker->Slot))
+			CanvasSlot->SetPosition(FVector2D(12.f+UV.X*160.f,26.f+UV.Y*150.f));
 	}
 }
 

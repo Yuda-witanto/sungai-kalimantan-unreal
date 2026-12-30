@@ -38,7 +38,7 @@ public:
 	void BindQuestTracker(USKDialogueQuestComponent* Quest);
 
 protected:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override; virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 
 private:

@@ -92,4 +92,4 @@ engine_ini = (root/"Config/DefaultEngine.ini").read_text()
 if '[/Script/Engine.UserInterfaceSettings]' not in engine_ini or 'DPIScaleRule=ShortestSide' not in engine_ini:
     errs.append("Config/DefaultEngine.ini: shortest-side DPI scaling is not enabled")
 print("ERROR:", errs if errs else "tidak ada")
-sys.exit(1 if errs else 0)
+import subprocess; _a=subprocess.run([sys.executable,str(root/'Tools/validate_audit.py')]).returncode; sys.exit(1 if errs or _a else 0)
