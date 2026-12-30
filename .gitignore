@@ -17,3 +17,25 @@ Saved/
 *.VC.opendb
 *.pyc
 __pycache__/
+
+# Audit #31: arsip & secret tidak masuk repo
+*.zip
+*.7z
+*.rar
+.env
+
+!.env.example
+*.pem
+*.key
+*credentials*.txt
+omniroute-credentials.txt
+
+
+
+
+
+
+
+
+
+
