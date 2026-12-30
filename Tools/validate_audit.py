@@ -10,8 +10,9 @@ for p in sorted((root / 'Source').rglob('*')):
     t = p.read_text(errors='ignore')
     rel = str(p.relative_to(root))
     if p.suffix == '.h':
-        for m in re.finditer(r'UCLASS\b[^)]*\)\s*([^\n;{]+)', t):
-            if not m.group(1).strip().startswith('class '):
+        ls = [l.strip() for l in t.splitlines() if l.strip()]
+        for i, l in enumerate(ls):
+            if l.startswith('UCLASS') and (i + 1 >= len(ls) or not ls[i + 1].startswith('class ')):
                 errs.append(f'UCLASS tidak langsung sebelum class: {rel}')
         for m in re.finditer(r'class\s+(?:\w+_API\s+)?(U\w+|A\w+)\s*:', t):
             if m.group(1) in seen_class:
