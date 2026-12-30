@@ -36,5 +36,5 @@ public:
     TArray<FSKCatchResult> Catches;
 
     UPROPERTY(BlueprintReadOnly, Category = "SungaiKalimantan")
-    int32 MoneyRupiah = 0;
+    int32 MoneyRupiah = 0; UPROPERTY(BlueprintReadOnly, Category = "SungaiKalimantan|Market") TMap<FName, int32> Goods; UFUNCTION(BlueprintCallable, Category = "SungaiKalimantan|Market") int32 GetGoodCount(FName ItemId) const { return Goods.FindRef(ItemId); } DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCatchAdded, const FSKCatchResult&, Catch); UPROPERTY(BlueprintAssignable, Category = "SungaiKalimantan") FOnCatchAdded OnCatchAdded;
 };
