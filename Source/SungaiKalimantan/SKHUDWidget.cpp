@@ -106,7 +106,7 @@ void USKHUDWidget::NativeConstruct() { Super::NativeConstruct(); } void USKHUDWi
 	UTextBlock* ContinueText=NewObject<UTextBlock>(this);
 	ContinueText->SetText(Accessibility?Accessibility->Localize(TEXT("dialog_continue")):FText::FromString(TEXT("Lanjutkan")));
 	DialogueContinueButton->AddChild(ContinueText);
-	DialogueContinueButton->OnClicked.AddDynamic(this,&USKHUDWidget::OnDialogueContinueClicked);
+	DialogueContinueButton->OnClicked.AddUniqueDynamic(this,&USKHUDWidget::OnDialogueContinueClicked);
 	DialogueBox->AddChildToVerticalBox(DialogueContinueButton);
 	DialoguePanel->SetContent(DialogueBox);
 	DialoguePanel->SetVisibility(ESlateVisibility::Collapsed);
