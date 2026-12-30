@@ -10,7 +10,7 @@ UCLASS() class SUNGAIKALIMANTAN_API USKInventoryMarketWidget:public UUserWidget{
   USKTutorialComponent* InTutorial=nullptr);
  UFUNCTION(BlueprintCallable,Category="SungaiKalimantan|UI") void Refresh();
 protected:
- virtual void NativeConstruct() override;
+ virtual void NativeOnInitialized() override; virtual void NativeConstruct() override;
 private:
  UPROPERTY() TObjectPtr<USKInventoryComponent> Inventory;
  UPROPERTY() TObjectPtr<USKMarketComponent> Market;
