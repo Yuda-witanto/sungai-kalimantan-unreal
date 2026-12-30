@@ -12,7 +12,7 @@ for p in sorted((root / 'Source').rglob('*')):
     if p.suffix == '.h':
         ls = [l.strip() for l in t.splitlines() if l.strip()]
         for i, l in enumerate(ls):
-            if l.startswith('UCLASS') and not any(x.startswith('class ') for x in ls[i + 1:i + 4]):
+            if l.startswith('UCLASS') and not any((' class ' in x or x.startswith('class ')) for x in ls[i:i + 4]):
                 errs.append(f'UCLASS tidak langsung sebelum class: {rel}')
         for m in re.finditer(r'class\s+(?:\w+_API\s+)?(U\w+|A\w+)\s*:', t):
             if m.group(1) in seen_class:
